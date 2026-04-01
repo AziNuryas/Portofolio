@@ -315,11 +315,12 @@
     }
 
     .nav-inner {
-      padding: 8px 6px;
-      border-radius: 20px;
+      padding: 10px 8px; /* Much thicker padding */
+      border-radius: 18px; /* Squarish corners */
       width: 100%;
       display: flex;
       justify-content: space-between;
+      gap: 2px;
     }
 
     .nav-links {
@@ -331,13 +332,13 @@
 
     .nav-link {
       flex: 1;
-      padding: 8px 0;
+      padding: 10px 0; /* More height */
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      border-radius: 14px;
+      gap: 6px;
+      border-radius: 12px;
     }
 
     .nav-icon-wrap {
@@ -345,34 +346,34 @@
       align-items: center;
       justify-content: center;
       transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-      /* Force icon size up slightly on mobile */
-      transform: scale(1.1);
+      /* Massive icon size up on mobile */
+      transform: scale(1.25);
     }
     
     .nav-link.active .nav-icon-wrap {
-      transform: translateY(-2px) scale(1.25);
+      transform: translateY(-3px) scale(1.4);
     }
 
     .nav-label {
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.05em;
       line-height: 1;
     }
 
     .nav-sep { 
-      height: 36px; 
-      margin: auto 6px;
+      height: 40px; 
+      margin: auto 8px;
     }
 
     .nav-theme {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
     }
     
     .nav-pill {
-      border-radius: 14px;
+      border-radius: 12px;
     }
     
     /* Move shadow angle to top for bottom dock */
