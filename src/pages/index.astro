@@ -1,0 +1,24 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TopDock from '../components/TopDock.svelte';
+import Hero from '../components/Hero.svelte';
+import About from '../components/About.svelte';
+import Services from '../components/Services.svelte';
+import Projects from '../components/Projects.svelte';
+import Timeline from '../components/Timeline.svelte';
+import Contact from '../components/Contact.svelte';
+import WAFloat from '../components/WAFloat.svelte';
+---
+
+<Layout title="Azi Nuryas | Full-Stack Developer & Designer">
+	<main>
+		<TopDock client:load />
+		<Hero client:load />
+		<About client:visible />
+		<Services client:visible />
+		<Timeline client:visible />
+		<Projects client:visible />
+		<Contact client:visible />
+		<WAFloat client:load />
+	</main>
+</Layout>

@@ -2,14 +2,13 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>Azi Nuryas — Vibe Coder</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
 
     <style>
         :root {
@@ -18,20 +17,19 @@
             --acc: #818cf8;
             --acc2: #a78bfa;
             --neon: #00ffa3;
-            --neon2: #7c3aed;
             --dark: #060610;
             --dark2: #0a0a1a;
-            --dark3: #0f0f20;
-            --card: rgba(255,255,255,0.03);
             --light: #e2e8f0;
             --muted: rgba(226,232,240,0.45);
             --border: rgba(110,231,183,0.15);
-            --code: #1e1e2e;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        html { scroll-behavior: smooth; }
+        
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 80px;
+        }
 
         body {
             font-family: 'Outfit', sans-serif;
@@ -40,17 +38,15 @@
             overflow-x: hidden;
         }
 
-        h1, h2, h3 { font-family: 'Outfit', sans-serif; }
-        code, .mono { font-family: 'Space Mono', monospace; }
+        /* Optimasi performa */
+        .glass-card, .card-lift, .tech-chip, .nav-link, .glow-btn {
+            will-change: transform;
+        }
 
-
-
-        /* ====== SCROLLBAR ====== */
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-track { background: var(--dark); }
         ::-webkit-scrollbar-thumb { background: linear-gradient(var(--p2), var(--acc)); border-radius: 2px; }
 
-        /* ====== ANIMATED BG GRID ====== */
         .bg-grid {
             position: fixed;
             inset: 0;
@@ -67,22 +63,14 @@
             100% { background-position: 60px 60px; }
         }
 
-        /* ====== SCANLINES ====== */
         .scanlines {
             position: fixed;
             inset: 0;
             z-index: 1;
             pointer-events: none;
-            background: repeating-linear-gradient(
-                0deg,
-                transparent,
-                transparent 2px,
-                rgba(0,255,163,0.008) 2px,
-                rgba(0,255,163,0.008) 4px
-            );
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,163,0.008) 2px, rgba(0,255,163,0.008) 4px);
         }
 
-        /* ====== NOISE OVERLAY ====== */
         .noise {
             position: fixed;
             inset: 0;
@@ -92,7 +80,6 @@
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
         }
 
-        /* ====== GLOW ORBS ====== */
         .orb {
             position: fixed;
             border-radius: 50%;
@@ -106,7 +93,7 @@
             66% { transform: translate(-20px,15px) scale(0.95); }
         }
 
-        /* ====== NAVBAR — FLOATING ROUNDED-RECT ====== */
+        /* NAVBAR */
         #navbar {
             position: fixed;
             top: 16px;
@@ -119,21 +106,10 @@
             padding: 10px 14px;
             border-radius: 20px;
             background: rgba(6,6,16,0.82);
-            backdrop-filter: blur(28px) saturate(200%);
+            backdrop-filter: blur(28px);
             border: 1px solid rgba(110,231,183,0.2);
-            box-shadow:
-                0 0 0 1px rgba(255,255,255,0.05) inset,
-                0 24px 60px -8px rgba(0,255,163,0.18),
-                0 8px 32px rgba(0,0,0,0.6);
+            box-shadow: 0 24px 60px -8px rgba(0,255,163,0.18);
             white-space: nowrap;
-        }
-
-        .nav-divider {
-            width: 1px;
-            height: 26px;
-            background: linear-gradient(to bottom, transparent, rgba(110,231,183,0.25), transparent);
-            margin: 0 6px;
-            flex-shrink: 0;
         }
 
         .nav-link {
@@ -143,9 +119,8 @@
             font-weight: 500;
             color: rgba(226,232,240,0.5);
             text-decoration: none;
-            transition: all 0.22s ease;
-            letter-spacing: 0.01em;
-            position: relative;
+            transition: all 0.2s ease;
+            cursor: pointer;
         }
         .nav-link:hover {
             color: var(--dark);
@@ -164,13 +139,10 @@
             color: var(--dark);
             font-size: 0.85rem;
             font-weight: 800;
-            border: none;
-            cursor: pointer;
             text-decoration: none;
-            transition: all 0.3s ease;
-            letter-spacing: 0.03em;
-            margin-left: 2px;
+            transition: all 0.2s ease;
             box-shadow: 0 0 18px rgba(0,255,163,0.3);
+            cursor: pointer;
         }
         .nav-cta:hover {
             transform: scale(1.04);
@@ -187,103 +159,117 @@
             background: rgba(255,255,255,0.04);
             border: 1px solid rgba(110,231,183,0.12);
             color: rgba(226,232,240,0.5);
-            font-size: 0.85rem;
             cursor: pointer;
-            transition: all 0.25s ease;
-            flex-shrink: 0;
+            transition: all 0.2s ease;
         }
         .nav-icon-btn:hover {
             background: rgba(110,231,183,0.12);
-            border-color: rgba(110,231,183,0.35);
             color: var(--p2);
         }
 
         /* Light Mode */
         body.light-mode {
             --dark: #f0fdf8;
-            --dark2: #e0faf1;
-            --dark3: #d1fae5;
             --light: #0a1628;
             --muted: rgba(10,22,40,0.5);
-            --border: rgba(16,185,129,0.2);
         }
         body.light-mode #navbar {
             background: rgba(240,253,248,0.88);
-            border-color: rgba(16,185,129,0.25);
         }
         body.light-mode .glass-card {
             background: rgba(255,255,255,0.75);
-            border-color: rgba(16,185,129,0.15);
         }
-        body.light-mode .glass {
-            background: rgba(255,255,255,0.5);
-        }
-        body.light-mode .nav-link { color: rgba(10,22,40,0.55); }
-        body.light-mode .nav-icon-btn { color: rgba(10,22,40,0.5); }
-        body.light-mode .orb { opacity: 0.4; }
         body.light-mode .bg-grid {
             background-image:
                 linear-gradient(rgba(16,185,129,0.06) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(16,185,129,0.06) 1px, transparent 1px);
         }
-        body.light-mode ::-webkit-scrollbar-track { background: #f0fdf8; }
-        body.light-mode .terminal { background: #e8f5f0; border-color: rgba(16,185,129,0.2); }
-        body.light-mode .terminal-bar { background: #d1f5e8; }
-        body.light-mode #mob-nav { background: rgba(240,253,248,0.92); }
 
-        /* ====== MOBILE NAV ====== */
+        /* Mobile */
         @media (max-width: 860px) {
             #navbar { display: none; }
-            body { padding-top: 0; }
+            #mob-nav { display: flex !important; }
         }
         @media (min-width: 861px) {
-            body { padding-top: 90px; font-size: 16px; }
+            body { padding-top: 90px; }
             #mob-nav { display: none !important; }
         }
 
         #mob-nav {
-            position: fixed; top: 0; left: 0; right: 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
             z-index: 9999;
             padding: 14px 20px;
             background: rgba(6,6,16,0.85);
             backdrop-filter: blur(20px);
             border-bottom: 1px solid var(--border);
-            display: flex; justify-content: space-between; align-items: center;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
         }
 
-        /* ====== GLASS CARD ====== */
-        .glass {
-            background: rgba(255,255,255,0.03);
-            border: 1px solid rgba(110,231,183,0.12);
-            backdrop-filter: blur(12px);
+        #mob-drawer {
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            background: rgba(6,6,16,0.98);
+            backdrop-filter: blur(30px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            transform: translateY(-100%);
+            transition: transform 0.3s ease;
         }
+        #mob-drawer.open {
+            transform: translateY(0);
+        }
+        .mob-nav-link {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: rgba(226,232,240,0.6);
+            text-decoration: none;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+        .mob-nav-link:hover {
+            color: var(--p2);
+        }
+
+        /* Utility Classes */
         .glass-card {
             background: rgba(10,10,26,0.6);
             border: 1px solid rgba(110,231,183,0.12);
             backdrop-filter: blur(20px);
-            box-shadow: 0 8px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.04);
-        }
-
-        /* ====== NEON TEXT ====== */
-        .neon-text {
-            color: var(--neon);
-            text-shadow: 0 0 20px rgba(0,255,163,0.6), 0 0 40px rgba(0,255,163,0.3);
+            border-radius: 1.5rem;
         }
         .grad-text {
             background: linear-gradient(90deg, var(--p2), var(--acc2));
-            -webkit-background-clip: text; background-clip: text; color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
         .grad-text-neon {
             background: linear-gradient(90deg, var(--neon), var(--acc2), var(--neon));
             background-size: 200% auto;
-            -webkit-background-clip: text; background-clip: text; color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
             animation: shimmer 3s linear infinite;
         }
-        @keyframes shimmer { 0% { background-position: 0% center; } 100% { background-position: 200% center; } }
+        @keyframes shimmer {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
 
-        /* ====== BADGE ====== */
         .badge {
-            display: inline-flex; align-items: center; gap: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             padding: 4px 14px;
             border-radius: 100px;
             font-size: 0.68rem;
@@ -297,26 +283,26 @@
         }
         .badge::before {
             content: '';
-            width: 6px; height: 6px;
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
             background: var(--p2);
-            box-shadow: 0 0 8px var(--p2);
             animation: blink 1.5s ease-in-out infinite;
         }
-        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+        @keyframes blink {
+            0%,100%{opacity:1}
+            50%{opacity:0.3}
+        }
 
-        /* ====== SECTION ====== */
         .sec-label {
             font-family: 'Space Mono', monospace;
             font-size: 0.65rem;
             letter-spacing: 0.25em;
             color: rgba(52,211,153,0.45);
             text-transform: uppercase;
-            margin-bottom: 6px;
             display: block;
         }
 
-        /* ====== PROGRESS ====== */
         .prog-track {
             height: 4px;
             background: rgba(255,255,255,0.06);
@@ -325,309 +311,19 @@
         }
         .prog-fill {
             height: 100%;
-            border-radius: 100px;
             width: 0;
             background: linear-gradient(90deg, var(--p2), var(--neon));
-            transition: width 1.4s cubic-bezier(0.23,1,0.32,1);
-            box-shadow: 0 0 8px rgba(0,255,163,0.4);
+            transition: width 1s ease;
         }
 
-        /* ====== CARD HOVER ====== */
         .card-lift {
-            transition: all 0.4s cubic-bezier(0.23,1,0.32,1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
         .card-lift:hover {
             transform: translateY(-6px);
-            border-color: rgba(110,231,183,0.3) !important;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.4), 0 0 30px rgba(0,255,163,0.07);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
         }
 
-        /* ====== TECH TICKER ====== */
-        .ticker-outer {
-            overflow: hidden;
-            position: relative;
-            padding: 20px 0;
-        }
-        .ticker-outer::before, .ticker-outer::after {
-            content: '';
-            position: absolute;
-            top: 0; bottom: 0;
-            width: 120px;
-            z-index: 2;
-            pointer-events: none;
-        }
-        .ticker-outer::before { left: 0; background: linear-gradient(to right, var(--dark), transparent); }
-        .ticker-outer::after { right: 0; background: linear-gradient(to left, var(--dark), transparent); }
-
-        .ticker-track {
-            display: flex;
-            gap: 12px;
-            width: max-content;
-            animation: ticker 30s linear infinite;
-        }
-        .ticker-track:hover { animation-play-state: paused; }
-        .ticker-track-rev {
-            animation: ticker-rev 25s linear infinite;
-        }
-
-        @keyframes ticker {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-        }
-        @keyframes ticker-rev {
-            0% { transform: translateX(-50%); }
-            100% { transform: translateX(0); }
-        }
-
-        .tech-chip {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 22px;
-            border-radius: 100px;
-            background: rgba(10,10,26,0.8);
-            border: 1px solid rgba(110,231,183,0.12);
-            font-size: 0.88rem;
-            font-weight: 600;
-            white-space: nowrap;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            color: rgba(226,232,240,0.7);
-        }
-        .tech-chip:hover {
-            background: rgba(52,211,153,0.12);
-            border-color: rgba(110,231,183,0.4);
-            color: var(--light);
-            transform: scale(1.05);
-            box-shadow: 0 0 20px rgba(0,255,163,0.15);
-        }
-        .tech-chip i { font-size: 1rem; }
-
-        /* ====== 3D CODE LOGO ====== */
-        .logo-3d {
-            position: relative;
-            width: 340px;
-            height: 340px;
-            perspective: 800px;
-        }
-        .logo-3d-inner {
-            width: 100%;
-            height: 100%;
-            position: relative;
-            transform-style: preserve-3d;
-            animation: logo3d 8s ease-in-out infinite;
-        }
-        @keyframes logo3d {
-            0%,100% { transform: rotateX(5deg) rotateY(0deg); }
-            25% { transform: rotateX(-3deg) rotateY(15deg); }
-            50% { transform: rotateX(5deg) rotateY(0deg); }
-            75% { transform: rotateX(-3deg) rotateY(-15deg); }
-        }
-
-        /* ====== TERMINAL ====== */
-        .terminal {
-            background: #0d1117;
-            border: 1px solid rgba(110,231,183,0.2);
-            border-radius: 16px;
-            overflow: hidden;
-            font-family: 'Space Mono', monospace;
-        }
-        .terminal-bar {
-            background: #161b22;
-            padding: 12px 16px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            border-bottom: 1px solid rgba(110,231,183,0.1);
-        }
-        .terminal-dot {
-            width: 12px; height: 12px;
-            border-radius: 50%;
-        }
-        .terminal-body {
-            padding: 20px;
-            font-size: 0.8rem;
-            line-height: 1.9;
-        }
-        .t-prompt { color: var(--p2); }
-        .t-cmd { color: var(--light); }
-        .t-out { color: rgba(226,232,240,0.5); }
-        .t-str { color: #ffd700; }
-        .t-key { color: var(--acc2); }
-        .t-cursor {
-            display: inline-block;
-            width: 8px; height: 14px;
-            background: var(--neon);
-            vertical-align: middle;
-            animation: tcursor 1s step-end infinite;
-        }
-        @keyframes tcursor { 0%,100%{opacity:1} 50%{opacity:0} }
-
-        /* ====== HOBI CARD ====== */
-        .hobi-card { perspective: 1000px; cursor: pointer; }
-        .hobi-inner {
-            width: 100%; height: 100%;
-            transition: transform 0.65s cubic-bezier(0.23,1,0.32,1);
-            transform-style: preserve-3d;
-            position: relative;
-        }
-        .hobi-card:hover .hobi-inner { transform: rotateY(180deg); }
-        .hobi-front, .hobi-back {
-            position: absolute; inset: 0;
-            backface-visibility: hidden;
-            border-radius: 20px;
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: center; padding: 28px;
-        }
-        .hobi-back {
-            transform: rotateY(180deg);
-            background: linear-gradient(135deg, rgba(52,211,153,0.15), rgba(129,140,248,0.15));
-            border: 1px solid rgba(110,231,183,0.3);
-        }
-
-        /* ====== PROJECT CARD ====== */
-        .proj-img {
-            height: 170px;
-            display: flex; align-items: center; justify-content: center;
-            position: relative; overflow: hidden;
-        }
-        .proj-img::after {
-            content: '';
-            position: absolute; inset: 0;
-            background: linear-gradient(to bottom, transparent 40%, rgba(10,10,26,0.9));
-        }
-
-        /* ====== SHINE ====== */
-        .shine { position: relative; overflow: hidden; }
-        .shine::before {
-            content: '';
-            position: absolute;
-            top: -100%; left: -60%;
-            width: 30%; height: 300%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
-            transform: skewX(-20deg);
-            transition: left 0.7s ease;
-        }
-        .shine:hover::before { left: 130%; }
-
-        /* ====== FORM ====== */
-        .form-inp {
-            width: 100%;
-            padding: 13px 16px;
-            background: rgba(255,255,255,0.03);
-            border: 1px solid rgba(110,231,183,0.15);
-            border-radius: 12px;
-            color: var(--light);
-            font-family: 'Outfit', sans-serif;
-            font-size: 0.88rem;
-            outline: none;
-            transition: all 0.3s ease;
-        }
-        .form-inp:focus {
-            border-color: var(--p2);
-            background: rgba(52,211,153,0.04);
-            box-shadow: 0 0 0 3px rgba(52,211,153,0.08), 0 0 20px rgba(0,255,163,0.1);
-        }
-        .form-inp::placeholder { color: rgba(226,232,240,0.25); }
-
-        /* ====== BACK TO TOP & WA ====== */
-        #back-top {
-            position: fixed; bottom: 28px; right: 28px;
-            width: 44px; height: 44px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--p2), var(--neon));
-            color: var(--dark); font-size: 0.85rem;
-            border: none; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 0 20px rgba(0,255,163,0.4);
-            transition: all 0.3s ease;
-            opacity: 0; pointer-events: none;
-            z-index: 999;
-        }
-        #back-top.show { opacity: 1; pointer-events: all; }
-        #back-top:hover { transform: translateY(-3px) scale(1.1); box-shadow: 0 0 30px rgba(0,255,163,0.6); }
-
-        /* WA */
-        #wa-wrap {
-            position: fixed; bottom: 82px; right: 28px; z-index: 9998;
-        }
-        #wa-btn {
-            width: 50px; height: 50px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #25d366, #128c7e);
-            border: none; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            color: white; font-size: 1.3rem;
-            box-shadow: 0 8px 24px rgba(37,211,102,0.4);
-            transition: all 0.3s ease;
-            position: relative;
-        }
-        #wa-btn::before {
-            content: '';
-            position: absolute; inset: -4px;
-            border-radius: 50%;
-            border: 2px solid rgba(37,211,102,0.3);
-            animation: waring 2s ease-in-out infinite;
-        }
-        @keyframes waring { 0%,100%{transform:scale(1);opacity:0.7} 50%{transform:scale(1.2);opacity:0} }
-        #wa-btn:hover { transform: scale(1.1); }
-
-        /* ====== SECTION DIVIDER ====== */
-        .sec-div {
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(110,231,183,0.2), rgba(129,140,248,0.15), transparent);
-            margin: 0;
-        }
-
-        /* ====== STAT CARD ====== */
-        .stat-card {
-            background: rgba(10,10,26,0.7);
-            border: 1px solid rgba(110,231,183,0.1);
-            border-radius: 16px;
-            padding: 20px;
-            text-align: center;
-            transition: all 0.3s ease;
-        }
-        .stat-card:hover {
-            border-color: rgba(110,231,183,0.35);
-            background: rgba(52,211,153,0.06);
-        }
-
-        /* ====== TAG ====== */
-        .tag {
-            display: inline-flex; align-items: center;
-            padding: 3px 10px;
-            border-radius: 100px;
-            font-size: 0.7rem;
-            font-weight: 600;
-        }
-
-        /* ====== SECTION GLOW ORBS ====== */
-        .sec-orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(60px);
-            pointer-events: none;
-        }
-
-        /* ====== SOCIAL ICON ====== */
-        .soc {
-            width: 38px; height: 38px;
-            border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 0.85rem;
-            transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
-        }
-        .soc:hover { transform: translateY(-5px) scale(1.15); }
-
-        /* ====== TYPING ====== */
-        #typing {
-            border-right: 2px solid var(--neon);
-            padding-right: 3px;
-            animation: tcursor 0.9s step-end infinite;
-        }
-
-        /* ====== GLOW BTN ====== */
         .glow-btn {
             padding: 15px 34px;
             border-radius: 100px;
@@ -637,9 +333,8 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
+            transition: all 0.2s ease;
+            cursor: pointer;
         }
         .glow-btn-primary {
             background: linear-gradient(135deg, var(--p2), var(--neon));
@@ -647,8 +342,8 @@
             box-shadow: 0 8px 24px rgba(0,255,163,0.3);
         }
         .glow-btn-primary:hover {
-            transform: translateY(-2px) scale(1.03);
-            box-shadow: 0 12px 32px rgba(0,255,163,0.5), 0 0 0 1px rgba(0,255,163,0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(0,255,163,0.5);
         }
         .glow-btn-secondary {
             background: transparent;
@@ -657,100 +352,194 @@
         }
         .glow-btn-secondary:hover {
             background: rgba(52,211,153,0.08);
-            border-color: rgba(110,231,183,0.5);
             transform: translateY(-2px);
         }
 
-        /* Pulse dot */
-        @keyframes pulsedot {
-            0%,100%{box-shadow:0 0 4px #22c55e}
-            50%{box-shadow:0 0 12px #22c55e, 0 0 20px #22c55e}
+        .form-inp {
+            width: 100%;
+            padding: 13px 16px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(110,231,183,0.15);
+            border-radius: 12px;
+            color: var(--light);
+            outline: none;
+            transition: all 0.2s;
+        }
+        .form-inp:focus {
+            border-color: var(--p2);
+            box-shadow: 0 0 0 3px rgba(52,211,153,0.1);
         }
 
-        /* Floating */
-        @keyframes float {
-            0%,100%{transform:translateY(0)}
-            50%{transform:translateY(-12px)}
-        }
-        @keyframes floatA {
-            0%,100%{transform:translateY(0) rotate(0deg)}
-            50%{transform:translateY(-8px) rotate(3deg)}
-        }
-
-        /* ====== CODE LINES BACKGROUND ====== */
-        .code-bg {
-            position: absolute; inset: 0;
-            overflow: hidden;
-            pointer-events: none;
-            opacity: 0.035;
-        }
-        .code-line {
-            font-family: 'Space Mono', monospace;
-            font-size: 0.65rem;
-            color: var(--p2);
-            white-space: nowrap;
-            position: absolute;
-            animation: codescroll linear infinite;
-        }
-        @keyframes codescroll {
-            0% { transform: translateY(100vh); }
-            100% { transform: translateY(-100%); }
-        }
-
-        /* Twinkle */
-        @keyframes twinkle {
-            0%,100%{opacity:0.8;transform:scale(1)}
-            50%{opacity:0.1;transform:scale(0.5)}
-        }
-
-        /* Mobile */
-        #mob-drawer {
-            position: fixed; inset: 0;
-            z-index: 9998;
-            background: rgba(6,6,16,0.97);
-            backdrop-filter: blur(30px);
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: center; gap: 14px;
-            transform: translateY(-100%);
-            transition: transform 0.4s cubic-bezier(0.23,1,0.32,1);
-        }
-        #mob-drawer.open { transform: translateY(0); }
-
-        /* Loader */
-        #loader {
-            position: fixed; inset: 0;
-            z-index: 999999;
-            background: var(--dark);
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            gap: 20px;
-        }
-        .loader-ring {
-            width: 56px; height: 56px;
+        #back-top {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
-            border: 2px solid transparent;
-            border-top-color: var(--p2);
-            border-bottom-color: var(--acc2);
-            animation: spin 0.8s linear infinite;
+            background: linear-gradient(135deg, var(--p2), var(--neon));
+            color: var(--dark);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s;
+            z-index: 999;
         }
-        @keyframes spin { 100%{transform:rotate(360deg)} }
+        #back-top.show {
+            opacity: 1;
+            pointer-events: all;
+        }
 
-        /* WA QR */
+        #wa-wrap {
+            position: fixed;
+            bottom: 82px;
+            right: 28px;
+            z-index: 9998;
+        }
+        #wa-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #25d366, #128c7e);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+            transition: transform 0.2s;
+        }
+        #wa-btn:hover {
+            transform: scale(1.1);
+        }
+
         #wa-qr {
-            position: absolute; bottom: 62px; right: 0;
+            position: absolute;
+            bottom: 62px;
+            right: 0;
             width: 175px;
             background: rgba(10,10,26,0.97);
             border: 1px solid rgba(110,231,183,0.2);
             border-radius: 18px;
             padding: 16px;
             backdrop-filter: blur(24px);
-            display: flex; flex-direction: column; align-items: center; gap: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
             transform: scale(0.85) translateY(10px);
-            opacity: 0; pointer-events: none;
-            transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s ease;
         }
-        #wa-qr.open { transform: scale(1) translateY(0); opacity: 1; pointer-events: all; }
+        #wa-qr.open {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .tech-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            border-radius: 100px;
+            background: rgba(10,10,26,0.8);
+            border: 1px solid rgba(110,231,183,0.12);
+            font-size: 0.85rem;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .tech-chip:hover {
+            background: rgba(52,211,153,0.12);
+            transform: scale(1.02);
+        }
+
+        .ticker-track {
+            display: flex;
+            gap: 12px;
+            width: max-content;
+            animation: ticker 30s linear infinite;
+        }
+        .ticker-track-rev {
+            animation: ticker-rev 25s linear infinite;
+        }
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        @keyframes ticker-rev {
+            0% { transform: translateX(-50%); }
+            100% { transform: translateX(0); }
+        }
+
+        .proj-img {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        .proj-img-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 40%, rgba(10,10,26,0.9));
+        }
+
+        .tag {
+            display: inline-flex;
+            padding: 3px 10px;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .soc {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .soc:hover {
+            transform: translateY(-3px);
+        }
+
+        #loader {
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            background: var(--dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        .loader-ring {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top-color: var(--p2);
+            border-bottom-color: var(--acc2);
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes float {
+            0%,100%{transform:translateY(0)}
+            50%{transform:translateY(-8px)}
+        }
     </style>
 </head>
 <body>
@@ -759,1084 +548,501 @@
 <div class="bg-grid"></div>
 <div class="scanlines"></div>
 <div class="noise"></div>
-<div class="orb" style="width:500px;height:500px;top:-100px;left:-100px;background:rgba(52,211,153,0.06);z-index:0;"></div>
-<div class="orb" style="width:400px;height:400px;top:50%;right:-80px;background:rgba(129,140,248,0.06);z-index:0;animation-delay:-7s;"></div>
-<div class="orb" style="width:300px;height:300px;bottom:10%;left:5%;background:rgba(0,255,163,0.04);z-index:0;animation-delay:-12s;"></div>
+<div class="orb" style="width:500px;height:500px;top:-100px;left:-100px;background:rgba(52,211,153,0.06);"></div>
 
 <!-- Loader -->
 <div id="loader">
     <div class="loader-ring"></div>
-    <div style="font-family:'Space Mono',monospace;font-size:0.75rem;letter-spacing:0.2em;color:var(--p2);">INITIALIZING...</div>
+    <div style="font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--p2);">INITIALIZING...</div>
 </div>
 
-<!-- ====== NAVBAR ====== -->
+<!-- Navbar Desktop -->
 <nav id="navbar">
-    <a href="#home" class="nav-link active">home</a>
-    <a href="#about" class="nav-link">about</a>
-    <a href="#skills" class="nav-link">skills</a>
-    <a href="#hobi" class="nav-link">hobi</a>
-    <a href="#projects" class="nav-link">projects</a>
-    <a href="#contact" class="nav-link">contact</a>
-    <div class="nav-divider"></div>
-    <a href="#contact" class="nav-cta">⚡ Hire Me</a>
-    <button class="nav-icon-btn" id="themeBtn" title="Toggle Theme">
-        <i class="fas fa-moon"></i>
-    </button>
-    <button class="nav-icon-btn" id="clearBtn" title="Reset / Clear" style="color:rgba(251,113,133,0.6);">
-        <i class="fas fa-eraser"></i>
-    </button>
+    <a class="nav-link" data-section="home">home</a>
+    <a class="nav-link" data-section="about">about</a>
+    <a class="nav-link" data-section="skills">skills</a>
+    <a class="nav-link" data-section="hobi">hobi</a>
+    <a class="nav-link" data-section="projects">projects</a>
+    <a class="nav-link" data-section="contact">contact</a>
+    <div style="width:1px;height:26px;background:linear-gradient(to bottom,transparent,rgba(110,231,183,0.25),transparent);margin:0 6px;"></div>
+    <a class="nav-cta" data-section="contact">⚡ Hire Me</a>
+    <button class="nav-icon-btn" id="themeBtn"><i class="fas fa-moon"></i></button>
+    <button class="nav-icon-btn" id="clearBtn"><i class="fas fa-eraser"></i></button>
 </nav>
 
 <!-- Mobile Nav -->
 <nav id="mob-nav">
-    <span style="font-family:'Space Mono',monospace;font-weight:700;font-size:0.9rem;" class="neon-text">azi.dev</span>
-    <button id="mob-btn" style="width:36px;height:36px;border-radius:8px;background:rgba(52,211,153,0.1);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--p2);">
+    <span style="font-family:'Space Mono',monospace;font-weight:700;" class="neon-text">azi.dev</span>
+    <button id="mob-btn" style="width:36px;height:36px;border-radius:8px;background:rgba(52,211,153,0.1);border:1px solid var(--border);cursor:pointer;color:var(--p2);">
         <i class="fas fa-bars"></i>
     </button>
 </nav>
 <div id="mob-drawer">
-    <button id="mob-close" style="position:absolute;top:20px;right:20px;width:38px;height:38px;border-radius:50%;background:rgba(52,211,153,0.1);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--p2);">
+    <button id="mob-close" style="position:absolute;top:20px;right:20px;width:38px;height:38px;border-radius:50%;background:rgba(52,211,153,0.1);border:1px solid var(--border);cursor:pointer;color:var(--p2);">
         <i class="fas fa-times"></i>
     </button>
-    <a href="#home" class="mob-nav-link" style="font-family:'Outfit',sans-serif;font-size:1.6rem;font-weight:800;color:rgba(226,232,240,0.4);text-decoration:none;transition:all 0.3s ease;">home</a>
-    <a href="#about" class="mob-nav-link" style="font-family:'Outfit',sans-serif;font-size:1.6rem;font-weight:800;color:rgba(226,232,240,0.4);text-decoration:none;transition:all 0.3s ease;">about</a>
-    <a href="#skills" class="mob-nav-link" style="font-family:'Outfit',sans-serif;font-size:1.6rem;font-weight:800;color:rgba(226,232,240,0.4);text-decoration:none;transition:all 0.3s ease;">skills</a>
-    <a href="#hobi" class="mob-nav-link" style="font-family:'Outfit',sans-serif;font-size:1.6rem;font-weight:800;color:rgba(226,232,240,0.4);text-decoration:none;transition:all 0.3s ease;">hobi</a>
-    <a href="#projects" class="mob-nav-link" style="font-family:'Outfit',sans-serif;font-size:1.6rem;font-weight:800;color:rgba(226,232,240,0.4);text-decoration:none;transition:all 0.3s ease;">projects</a>
-    <a href="#contact" class="mob-nav-link" style="font-family:'Outfit',sans-serif;font-size:1.6rem;font-weight:800;color:rgba(226,232,240,0.4);text-decoration:none;transition:all 0.3s ease;">contact</a>
+    <a class="mob-nav-link" data-section="home">home</a>
+    <a class="mob-nav-link" data-section="about">about</a>
+    <a class="mob-nav-link" data-section="skills">skills</a>
+    <a class="mob-nav-link" data-section="hobi">hobi</a>
+    <a class="mob-nav-link" data-section="projects">projects</a>
+    <a class="mob-nav-link" data-section="contact">contact</a>
 </div>
 
-<!-- ============================
-     HERO
-============================= -->
-<section id="home" class="min-h-screen relative flex items-center overflow-hidden">
-    <!-- Code BG lines -->
-    <div class="code-bg" id="code-bg"></div>
-
+<!-- HERO SECTION -->
+<section id="home" class="min-h-screen relative flex items-center">
     <div class="container mx-auto px-6 relative z-10">
         <div class="grid lg:grid-cols-2 gap-16 items-center py-20 lg:py-0 min-h-screen">
-
-            <!-- Left -->
-            <div id="hero-l">
+            <div>
                 <div class="badge">Available for Work</div>
-                <div style="font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--p2);margin-bottom:10px;letter-spacing:0.05em;">
-                    <span style="color:var(--acc2);">&lt;</span>h1<span style="color:var(--acc2);">&gt;</span>
-                </div>
-                <h1 style="font-size:clamp(3rem,6.5vw,6rem);font-weight:900;line-height:1;letter-spacing:-0.04em;margin-bottom:4px;">
+                <h1 style="font-size:clamp(3rem,6.5vw,6rem);font-weight:900;line-height:1;">
                     <span class="grad-text-neon">Azi</span><br>
                     <span style="color:var(--light);">Nuryas</span>
                 </h1>
-                <div style="font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--p2);margin-bottom:18px;">
-                    <span style="color:var(--acc2);">&lt;/</span>h1<span style="color:var(--acc2);">&gt;</span>
-                </div>
-
-                <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+                <div class="flex items-center gap-3 my-4">
                     <div style="height:2px;width:30px;background:linear-gradient(to right,var(--p2),transparent);"></div>
                     <div style="font-family:'Space Mono',monospace;font-size:0.85rem;color:var(--muted);">
-                        <span id="typing" style="color:var(--light);font-weight:400;"></span>
+                        <span id="typing" style="color:var(--light);"></span>
                     </div>
                 </div>
-
-                <p style="color:var(--muted);line-height:1.8;max-width:480px;margin-bottom:36px;font-size:0.93rem;">
+                <p style="color:var(--muted);line-height:1.8;max-width:480px;margin-bottom:36px;">
                     Mahasiswa Politeknik Negeri Indramayu Jurusan Teknik Informatika Prodi RPL semester 6. Crafting digital experiences with clean code & good vibes.
                 </p>
-
-                <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:44px;">
-                    <a href="#contact" class="glow-btn glow-btn-primary">
-                        <i class="fas fa-bolt"></i> Hire Me
-                    </a>
-                    <a href="#projects" class="glow-btn glow-btn-secondary">
-                        <i class="fas fa-code"></i> My Projects
-                    </a>
-                    <button id="cv-btn" class="glow-btn glow-btn-secondary" style="border:none;cursor:pointer;">
-                        <i class="fas fa-download"></i> Download CV
-                    </button>
+                <div class="flex flex-wrap gap-3 mb-8">
+                    <a class="glow-btn glow-btn-primary" data-section="contact"><i class="fas fa-bolt"></i> Hire Me</a>
+                    <a class="glow-btn glow-btn-secondary" data-section="projects"><i class="fas fa-code"></i> My Projects</a>
+                    <button id="cv-btn" class="glow-btn glow-btn-secondary"><i class="fas fa-download"></i> Download CV</button>
                 </div>
-
-                <!-- Stats -->
-                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:340px;">
-                    <div class="stat-card">
-                        <div class="neon-text" style="font-size:1.8rem;font-weight:900;letter-spacing:-0.04em;line-height:1;">50+</div>
-                        <div style="font-size:0.7rem;color:var(--muted);margin-top:4px;font-family:'Space Mono',monospace;">Projects</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="neon-text" style="font-size:1.8rem;font-weight:900;letter-spacing:-0.04em;line-height:1;">3+</div>
-                        <div style="font-size:0.7rem;color:var(--muted);margin-top:4px;font-family:'Space Mono',monospace;">Yrs Exp</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="neon-text" style="font-size:1.8rem;font-weight:900;letter-spacing:-0.04em;line-height:1;">∞</div>
-                        <div style="font-size:0.7rem;color:var(--muted);margin-top:4px;font-family:'Space Mono',monospace;">Commit</div>
-                    </div>
+                <div class="grid grid-cols-3 gap-3 max-w-sm">
+                    <div class="stat-card"><div class="neon-text text-2xl font-bold">50+</div><div class="text-xs text-muted">Projects</div></div>
+                    <div class="stat-card"><div class="neon-text text-2xl font-bold">3+</div><div class="text-xs text-muted">Yrs Exp</div></div>
+                    <div class="stat-card"><div class="neon-text text-2xl font-bold">∞</div><div class="text-xs text-muted">Commit</div></div>
                 </div>
             </div>
-
-            <!-- Right — 3D Logo Visual -->
-            <div id="hero-r" class="hidden lg:flex justify-center items-center">
-                <div class="logo-3d">
-                    <div class="logo-3d-inner">
-                        <!-- Outer ring -->
-                        <div style="position:absolute;inset:-30px;border-radius:50%;border:1px solid rgba(52,211,153,0.12);animation:spin 25s linear infinite;"></div>
-                        <div style="position:absolute;inset:-55px;border-radius:50%;border:1px dashed rgba(129,140,248,0.08);animation:spin 35s linear infinite reverse;"></div>
-
-                        <!-- Center card -->
-                        <div class="glass-card" style="position:absolute;inset:0;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-color:rgba(110,231,183,0.2);box-shadow:0 0 60px rgba(0,255,163,0.08),inset 0 1px 0 rgba(255,255,255,0.05);">
-                            <!-- Terminal window inside -->
-                            <div class="terminal" style="width:90%;background:rgba(8,8,20,0.9);">
-                                <div class="terminal-bar">
-                                    <div class="terminal-dot" style="background:#ff5f57;"></div>
-                                    <div class="terminal-dot" style="background:#febc2e;"></div>
-                                    <div class="terminal-dot" style="background:#28c840;"></div>
-                                    <span style="font-size:0.65rem;color:rgba(255,255,255,0.3);margin-left:8px;">azi@dev</span>
-                                </div>
-                                <div class="terminal-body" style="padding:16px 18px;">
-                                    <div><span class="t-prompt">azi@dev</span><span style="color:rgba(255,255,255,0.3);">:</span><span style="color:var(--acc2);">~</span><span style="color:rgba(255,255,255,0.3);">$</span> <span class="t-cmd" id="term-cmd"></span></div>
-                                    <div id="term-out" style="color:rgba(226,232,240,0.4);font-size:0.72rem;margin-top:4px;min-height:36px;"></div>
-                                    <div><span class="t-prompt">azi@dev</span><span style="color:rgba(255,255,255,0.3);">:~$</span> <span class="t-cursor"></span></div>
-                                </div>
-                            </div>
+            <div class="hidden lg:flex justify-center">
+                <div class="glass-card p-6 rounded-2xl w-80">
+                    <div class="terminal bg-black/50 rounded-lg overflow-hidden">
+                        <div class="flex gap-2 p-3 bg-gray-800/50">
+                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            <span class="text-xs text-gray-400 ml-2">azi@dev</span>
                         </div>
-
-                        <!-- Floating tech icons -->
-                        <div style="position:absolute;top:5px;right:8px;width:50px;height:50px;border-radius:14px;background:rgba(20,20,40,0.9);border:1px solid rgba(244,114,182,0.3);display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#f472b6;animation:float 3s ease-in-out infinite;box-shadow:0 0 20px rgba(244,114,182,0.2);">
-                            <i class="fab fa-react"></i>
-                        </div>
-                        <div style="position:absolute;bottom:15px;left:0px;width:46px;height:46px;border-radius:14px;background:rgba(20,20,40,0.9);border:1px solid rgba(234,179,8,0.3);display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#eab308;animation:float 4s ease-in-out infinite 1s;box-shadow:0 0 20px rgba(234,179,8,0.15);">
-                            <i class="fab fa-js"></i>
-                        </div>
-                        <div style="position:absolute;top:30px;left:-10px;width:44px;height:44px;border-radius:14px;background:rgba(20,20,40,0.9);border:1px solid rgba(239,68,68,0.3);display:flex;align-items:center;justify-content:center;font-size:1rem;color:#ef4444;animation:floatA 5s ease-in-out infinite 0.5s;box-shadow:0 0 20px rgba(239,68,68,0.15);">
-                            <i class="fab fa-laravel"></i>
-                        </div>
-                        <div style="position:absolute;bottom:40px;right:-5px;width:46px;height:46px;border-radius:14px;background:rgba(20,20,40,0.9);border:1px solid rgba(52,211,153,0.3);display:flex;align-items:center;justify-content:center;font-size:1rem;color:var(--p2);animation:float 3.5s ease-in-out infinite 1.5s;box-shadow:0 0 20px rgba(52,211,153,0.15);">
-                            <i class="fas fa-database"></i>
-                        </div>
-                        <div style="position:absolute;top:-8px;left:45%;width:44px;height:44px;border-radius:14px;background:rgba(20,20,40,0.9);border:1px solid rgba(129,140,248,0.3);display:flex;align-items:center;justify-content:center;font-size:1rem;color:var(--acc2);animation:float 4.5s ease-in-out infinite 2s;box-shadow:0 0 20px rgba(129,140,248,0.15);">
-                            <i class="fab fa-php"></i>
+                        <div class="p-4 font-mono text-sm">
+                            <div><span class="text-green-400">azi@dev</span><span class="text-gray-400">:~$</span> <span id="term-cmd" class="text-white"></span></div>
+                            <div id="term-out" class="text-gray-400 text-xs mt-1"></div>
+                            <div class="mt-2"><span class="text-green-400">azi@dev</span><span class="text-gray-400">:~$</span> <span class="animate-pulse">█</span></div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- Scroll hint -->
-    <div style="position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0.35;animation:float 2s ease-in-out infinite;">
-        <i class="fas fa-chevron-down" style="font-size:0.75rem;color:var(--p2);"></i>
-        <span style="font-family:'Space Mono',monospace;font-size:0.6rem;letter-spacing:0.2em;color:var(--muted);">SCROLL</span>
-    </div>
-</section>
-<div class="sec-div"></div>
-
-<!-- ============================
-     ABOUT
-============================= -->
-<section id="about" class="py-24 relative overflow-hidden">
-    <div class="sec-orb" style="width:400px;height:400px;top:50%;left:-100px;background:rgba(52,211,153,0.05);transform:translateY(-50%);"></div>
-
-    <div class="container mx-auto px-6 relative z-10">
-        <div class="text-center mb-16 fade-up">
-            <span class="sec-label">01 / about</span>
-            <div class="badge" style="margin:0 auto 16px;">Tentang Saya</div>
-            <h2 style="font-size:clamp(2rem,4vw,3.5rem);font-weight:900;letter-spacing:-0.04em;line-height:1.1;">
-                Cerita Dibalik <span class="grad-text">Layar</span>
-            </h2>
-        </div>
-
-        <div class="grid lg:grid-cols-3 gap-8">
-            <!-- Main cards -->
-            <div class="lg:col-span-2 space-y-6">
-                <div class="glass-card rounded-2xl p-8 card-lift fade-left">
-                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
-                        <div style="width:4px;height:24px;background:linear-gradient(to bottom,var(--p2),var(--acc2));border-radius:2px;"></div>
-                        <h3 style="font-size:1.1rem;font-weight:700;" class="grad-text">My Journey</h3>
-                    </div>
-                    <p style="color:var(--muted);line-height:1.85;font-size:0.9rem;margin-bottom:12px;">
-                        Sejak kecil, saya selalu penasaran bagaimana sesuatu bekerja. Ketertarikan ini membawa saya ke dunia programming — dimulai dari website sederhana, kini mengembangkan aplikasi kompleks dan sistem yang real.
-                    </p>
-                    <p style="color:var(--muted);line-height:1.85;font-size:0.9rem;margin-bottom:12px;">
-                        Semester 6 di Politeknik Negeri Indramayu Jurusan Teknik Informatika Prodi RPL. Menggabungkan teori akademik dengan pengalaman praktik melalui magang di CV. Net Media Komunika sebagai Full-Stack Developer.
-                    </p>
-                    <div style="padding:14px 18px;border-radius:12px;background:rgba(52,211,153,0.06);border:1px solid rgba(52,211,153,0.15);font-family:'Space Mono',monospace;font-size:0.8rem;color:var(--p2);">
-                        <span style="color:var(--acc2);">const</span> philosophy = <span style="color:#ffd700;">"Build. Learn. Repeat."</span>
-                    </div>
-                </div>
-
-                <div class="glass-card rounded-2xl p-8 card-lift fade-left">
-                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
-                        <div style="width:4px;height:24px;background:linear-gradient(to bottom,var(--acc2),var(--p2));border-radius:2px;"></div>
-                        <h3 style="font-size:1.1rem;font-weight:700;" class="grad-text">Pendidikan & Pengalaman</h3>
-                    </div>
-                    <div style="display:flex;flex-direction:column;gap:12px;">
-                        <div class="glass" style="border-radius:14px;padding:16px;display:flex;align-items:flex-start;gap:14px;border-color:rgba(129,140,248,0.15);">
-                            <div style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--p2),var(--neon));display:flex;align-items:center;justify-content:center;color:var(--dark);flex-shrink:0;box-shadow:0 0 20px rgba(0,255,163,0.3);font-size:0.95rem;"><i class="fas fa-graduation-cap"></i></div>
-                            <div>
-                                <div style="font-weight:700;font-size:0.92rem;">Politeknik Negeri Indramayu</div>
-                                <div style="color:var(--p2);font-family:'Space Mono',monospace;font-size:0.72rem;margin:2px 0;">Teknik Informatika — RPL · 2021–Sekarang</div>
-                                <div style="color:var(--muted);font-size:0.83rem;">Semester 6, fokus pengembangan perangkat lunak & sistem informasi.</div>
-                            </div>
-                        </div>
-                        <div class="glass" style="border-radius:14px;padding:16px;display:flex;align-items:flex-start;gap:14px;border-color:rgba(52,211,153,0.12);">
-                            <div style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;color:white;flex-shrink:0;font-size:0.95rem;"><i class="fas fa-school"></i></div>
-                            <div>
-                                <div style="font-weight:700;font-size:0.92rem;">SMA Negeri 01 Salem</div>
-                                <div style="color:var(--p2);font-family:'Space Mono',monospace;font-size:0.72rem;margin:2px 0;">2018–2021</div>
-                            </div>
-                        </div>
-                        <div class="glass" style="border-radius:14px;padding:16px;display:flex;align-items:flex-start;gap:14px;border-color:rgba(6,182,212,0.15);">
-                            <div style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#06b6d4,#3b82f6);display:flex;align-items:center;justify-content:center;color:white;flex-shrink:0;font-size:0.95rem;"><i class="fas fa-laptop-code"></i></div>
-                            <div>
-                                <div style="font-weight:700;font-size:0.92rem;">Magang Full-Stack Developer</div>
-                                <div style="color:#22d3ee;font-family:'Space Mono',monospace;font-size:0.72rem;margin:2px 0;">CV. Net Media Komunika · 2024–Sekarang</div>
-                                <div style="color:var(--muted);font-size:0.83rem;">Laravel, React Native, dan teknologi modern.</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Side -->
-            <div style="display:flex;flex-direction:column;gap:16px;">
-                <div class="glass-card rounded-2xl p-6 card-lift fade-right">
-                    <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px;" class="grad-text">Quick Facts</h3>
-                    <div style="display:flex;flex-direction:column;gap:8px;">
-                        <div class="glass" style="border-radius:10px;padding:11px 14px;display:flex;align-items:center;gap:12px;">
-                            <i class="fas fa-map-marker-alt" style="color:var(--p2);width:14px;"></i>
-                            <div><div style="font-weight:600;font-size:0.83rem;">Indramayu, Indonesia</div></div>
-                        </div>
-                        <div class="glass" style="border-radius:10px;padding:11px 14px;display:flex;align-items:center;gap:12px;">
-                            <i class="fas fa-birthday-cake" style="color:var(--acc2);width:14px;"></i>
-                            <div><div style="font-weight:600;font-size:0.83rem;">21 Tahun</div></div>
-                        </div>
-                        <div class="glass" style="border-radius:10px;padding:11px 14px;display:flex;align-items:center;gap:12px;">
-                            <i class="fas fa-code" style="color:var(--p2);width:14px;"></i>
-                            <div><div style="font-weight:600;font-size:0.83rem;">3+ Tahun Coding</div></div>
-                        </div>
-                        <div class="glass" style="border-radius:10px;padding:11px 14px;display:flex;align-items:center;gap:12px;">
-                            <i class="fas fa-language" style="color:#22d3ee;width:14px;"></i>
-                            <div><div style="font-weight:600;font-size:0.83rem;">Indonesia & English</div></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="glass-card rounded-2xl p-6 card-lift fade-right">
-                    <h3 style="font-size:1rem;font-weight:700;margin-bottom:18px;" class="grad-text">Personal Traits</h3>
-                    <div style="display:flex;flex-direction:column;gap:14px;">
-                        <div>
-                            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.8rem;"><span style="color:var(--muted);">Problem Solving</span><span style="color:var(--p2);font-family:'Space Mono',monospace;font-size:0.72rem;">90%</span></div>
-                            <div class="prog-track"><div class="prog-fill" data-w="90"></div></div>
-                        </div>
-                        <div>
-                            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.8rem;"><span style="color:var(--muted);">Creativity</span><span style="color:var(--p2);font-family:'Space Mono',monospace;font-size:0.72rem;">85%</span></div>
-                            <div class="prog-track"><div class="prog-fill" data-w="85"></div></div>
-                        </div>
-                        <div>
-                            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.8rem;"><span style="color:var(--muted);">Teamwork</span><span style="color:var(--p2);font-family:'Space Mono',monospace;font-size:0.72rem;">95%</span></div>
-                            <div class="prog-track"><div class="prog-fill" data-w="95"></div></div>
-                        </div>
-                        <div>
-                            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.8rem;"><span style="color:var(--muted);">Adaptability</span><span style="color:var(--p2);font-family:'Space Mono',monospace;font-size:0.72rem;">88%</span></div>
-                            <div class="prog-track"><div class="prog-fill" data-w="88"></div></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-<div class="sec-div"></div>
-
-<!-- ============================
-     SKILLS
-============================= -->
-<section id="skills" class="py-24 relative overflow-hidden">
-    <div class="sec-orb" style="width:350px;height:350px;top:20%;right:-80px;background:rgba(129,140,248,0.05);"></div>
-
-    <div class="container mx-auto px-6 relative z-10">
-        <div class="text-center mb-16 fade-up">
-            <span class="sec-label">02 / skills</span>
-            <div class="badge" style="margin:0 auto 16px;">Keahlian</div>
-            <h2 style="font-size:clamp(2rem,4vw,3.5rem);font-weight:900;letter-spacing:-0.04em;line-height:1.1;">
-                Skills & <span class="grad-text">Teknologi</span>
-            </h2>
-            <p style="color:var(--muted);max-width:420px;margin:12px auto 0;font-size:0.9rem;">Teknologi yang saya kuasai dan terus kembangkan</p>
-        </div>
-
-        <!-- Skill Cards Grid -->
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mb-16">
-            <div class="glass-card rounded-2xl p-6 card-lift fade-scale">
-                <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
-                    <div style="width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,var(--p2),var(--neon));display:flex;align-items:center;justify-content:center;color:var(--dark);font-size:1.1rem;box-shadow:0 0 20px rgba(0,255,163,0.3);"><i class="fas fa-globe"></i></div>
-                    <div><div style="font-weight:700;font-size:0.95rem;">Web Dev</div><div style="color:var(--muted);font-size:0.72rem;font-family:'Space Mono',monospace;">Frontend & Backend</div></div>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:11px;">
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">PHP & Laravel</span><span style="color:var(--p2);font-family:'Space Mono',monospace;font-size:0.7rem;">92%</span></div><div class="prog-track"><div class="prog-fill" data-w="92"></div></div></div>
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">JavaScript/React</span><span style="color:var(--p2);font-family:'Space Mono',monospace;font-size:0.7rem;">85%</span></div><div class="prog-track"><div class="prog-fill" data-w="85"></div></div></div>
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">HTML/CSS/Tailwind</span><span style="color:var(--p2);font-family:'Space Mono',monospace;font-size:0.7rem;">95%</span></div><div class="prog-track"><div class="prog-fill" data-w="95"></div></div></div>
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">Next.js</span><span style="color:var(--p2);font-family:'Space Mono',monospace;font-size:0.7rem;">82%</span></div><div class="prog-track"><div class="prog-fill" data-w="82"></div></div></div>
-                </div>
-            </div>
-
-            <div class="glass-card rounded-2xl p-6 card-lift fade-scale">
-                <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
-                    <div style="width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#06b6d4,#3b82f6);display:flex;align-items:center;justify-content:center;color:white;font-size:1.1rem;box-shadow:0 0 20px rgba(6,182,212,0.25);"><i class="fas fa-mobile-alt"></i></div>
-                    <div><div style="font-weight:700;font-size:0.95rem;">Mobile Dev</div><div style="color:var(--muted);font-size:0.72rem;font-family:'Space Mono',monospace;">Cross-Platform</div></div>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:11px;">
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">React Native</span><span style="color:#22d3ee;font-family:'Space Mono',monospace;font-size:0.7rem;">90%</span></div><div class="prog-track"><div class="prog-fill" data-w="90" style="background:linear-gradient(90deg,#06b6d4,#22d3ee);box-shadow:0 0 8px rgba(34,211,238,0.4);"></div></div></div>
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">Flutter</span><span style="color:#22d3ee;font-family:'Space Mono',monospace;font-size:0.7rem;">75%</span></div><div class="prog-track"><div class="prog-fill" data-w="75" style="background:linear-gradient(90deg,#06b6d4,#22d3ee);"></div></div></div>
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">Mobile UI/UX</span><span style="color:#22d3ee;font-family:'Space Mono',monospace;font-size:0.7rem;">85%</span></div><div class="prog-track"><div class="prog-fill" data-w="85" style="background:linear-gradient(90deg,#06b6d4,#22d3ee);"></div></div></div>
-                </div>
-            </div>
-
-            <div class="glass-card rounded-2xl p-6 card-lift fade-scale">
-                <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
-                    <div style="width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;color:white;font-size:1.1rem;box-shadow:0 0 20px rgba(16,185,129,0.25);"><i class="fas fa-database"></i></div>
-                    <div><div style="font-weight:700;font-size:0.95rem;">Database</div><div style="color:var(--muted);font-size:0.72rem;font-family:'Space Mono',monospace;">Data Management</div></div>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:11px;">
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">MySQL</span><span style="color:#34d399;font-family:'Space Mono',monospace;font-size:0.7rem;">94%</span></div><div class="prog-track"><div class="prog-fill" data-w="94" style="background:linear-gradient(90deg,#10b981,#34d399);box-shadow:0 0 8px rgba(52,211,153,0.3);"></div></div></div>
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">PostgreSQL</span><span style="color:#34d399;font-family:'Space Mono',monospace;font-size:0.7rem;">85%</span></div><div class="prog-track"><div class="prog-fill" data-w="85" style="background:linear-gradient(90deg,#10b981,#34d399);"></div></div></div>
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">MongoDB</span><span style="color:#34d399;font-family:'Space Mono',monospace;font-size:0.7rem;">80%</span></div><div class="prog-track"><div class="prog-fill" data-w="80" style="background:linear-gradient(90deg,#10b981,#34d399);"></div></div></div>
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">Supabase</span><span style="color:#34d399;font-family:'Space Mono',monospace;font-size:0.7rem;">78%</span></div><div class="prog-track"><div class="prog-fill" data-w="78" style="background:linear-gradient(90deg,#10b981,#34d399);"></div></div></div>
-                </div>
-            </div>
-
-            <div class="glass-card rounded-2xl p-6 card-lift fade-scale">
-                <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
-                    <div style="width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#f97316,#ef4444);display:flex;align-items:center;justify-content:center;color:white;font-size:1.1rem;box-shadow:0 0 20px rgba(249,115,22,0.25);"><i class="fas fa-server"></i></div>
-                    <div><div style="font-weight:700;font-size:0.95rem;">DevOps</div><div style="color:var(--muted);font-size:0.72rem;font-family:'Space Mono',monospace;">Deployment & Tools</div></div>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:11px;">
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">Git & GitHub</span><span style="color:#fb923c;font-family:'Space Mono',monospace;font-size:0.7rem;">92%</span></div><div class="prog-track"><div class="prog-fill" data-w="92" style="background:linear-gradient(90deg,#f97316,#ef4444);box-shadow:0 0 8px rgba(249,115,22,0.3);"></div></div></div>
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">Vite</span><span style="color:#fb923c;font-family:'Space Mono',monospace;font-size:0.7rem;">88%</span></div><div class="prog-track"><div class="prog-fill" data-w="88" style="background:linear-gradient(90deg,#f97316,#ef4444);"></div></div></div>
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">AWS Basics</span><span style="color:#fb923c;font-family:'Space Mono',monospace;font-size:0.7rem;">70%</span></div><div class="prog-track"><div class="prog-fill" data-w="70" style="background:linear-gradient(90deg,#f97316,#ef4444);"></div></div></div>
-                </div>
-            </div>
-
-            <div class="glass-card rounded-2xl p-6 card-lift fade-scale">
-                <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
-                    <div style="width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#ec4899,#f43f5e);display:flex;align-items:center;justify-content:center;color:white;font-size:1.1rem;box-shadow:0 0 20px rgba(236,72,153,0.25);"><i class="fas fa-palette"></i></div>
-                    <div><div style="font-weight:700;font-size:0.95rem;">UI/UX Design</div><div style="color:var(--muted);font-size:0.72rem;font-family:'Space Mono',monospace;">Design Thinking</div></div>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:11px;">
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">Figma</span><span style="color:#f472b6;font-family:'Space Mono',monospace;font-size:0.7rem;">88%</span></div><div class="prog-track"><div class="prog-fill" data-w="88" style="background:linear-gradient(90deg,#ec4899,#f43f5e);box-shadow:0 0 8px rgba(236,72,153,0.3);"></div></div></div>
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">Adobe XD</span><span style="color:#f472b6;font-family:'Space Mono',monospace;font-size:0.7rem;">80%</span></div><div class="prog-track"><div class="prog-fill" data-w="80" style="background:linear-gradient(90deg,#ec4899,#f43f5e);"></div></div></div>
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">Wireframing</span><span style="color:#f472b6;font-family:'Space Mono',monospace;font-size:0.7rem;">90%</span></div><div class="prog-track"><div class="prog-fill" data-w="90" style="background:linear-gradient(90deg,#ec4899,#f43f5e);"></div></div></div>
-                </div>
-            </div>
-
-            <div class="glass-card rounded-2xl p-6 card-lift fade-scale">
-                <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
-                    <div style="width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#8b5cf6,#6366f1);display:flex;align-items:center;justify-content:center;color:white;font-size:1.1rem;box-shadow:0 0 20px rgba(139,92,246,0.25);"><i class="fas fa-brain"></i></div>
-                    <div><div style="font-weight:700;font-size:0.95rem;">Soft Skills</div><div style="color:var(--muted);font-size:0.72rem;font-family:'Space Mono',monospace;">Professional</div></div>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:11px;">
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">Communication</span><span style="color:#a78bfa;font-family:'Space Mono',monospace;font-size:0.7rem;">94%</span></div><div class="prog-track"><div class="prog-fill" data-w="94" style="background:linear-gradient(90deg,#8b5cf6,#6366f1);box-shadow:0 0 8px rgba(139,92,246,0.3);"></div></div></div>
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">Project Mgmt</span><span style="color:#a78bfa;font-family:'Space Mono',monospace;font-size:0.7rem;">85%</span></div><div class="prog-track"><div class="prog-fill" data-w="85" style="background:linear-gradient(90deg,#8b5cf6,#6366f1);"></div></div></div>
-                    <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem;"><span style="color:var(--muted);">Team Leadership</span><span style="color:#a78bfa;font-family:'Space Mono',monospace;font-size:0.7rem;">88%</span></div><div class="prog-track"><div class="prog-fill" data-w="88" style="background:linear-gradient(90deg,#8b5cf6,#6366f1);"></div></div></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ====== TECH TICKER ====== -->
-        <div class="glass-card rounded-2xl overflow-hidden fade-up" style="padding:24px 0;">
-            <div style="text-align:center;margin-bottom:20px;padding:0 24px;">
-                <h3 style="font-size:1rem;font-weight:700;" class="grad-text">Tech Stack Favorit</h3>
-                <p style="color:var(--muted);font-size:0.78rem;font-family:'Space Mono',monospace;margin-top:4px;">// hover to pause</p>
-            </div>
-
-            <!-- Row 1 -->
-            <div class="ticker-outer" style="margin-bottom:12px;">
-                <div class="ticker-track">
-                    <div class="tech-chip"><i class="fab fa-laravel" style="color:#ef4444;"></i> Laravel</div>
-                    <div class="tech-chip"><i class="fab fa-react" style="color:#22d3ee;"></i> React</div>
-                    <div class="tech-chip"><i class="fab fa-js" style="color:#eab308;"></i> JavaScript</div>
-                    <div class="tech-chip"><i class="fab fa-php" style="color:#a78bfa;"></i> PHP</div>
-                    <div class="tech-chip"><i class="fas fa-database" style="color:#34d399;"></i> MySQL</div>
-                    <div class="tech-chip"><i class="fab fa-git-alt" style="color:#fb923c;"></i> Git</div>
-                    <div class="tech-chip"><i class="fas fa-bolt" style="color:#646cff;"></i> Vite</div>
-                    <div class="tech-chip"><i class="fab fa-figma" style="color:#f472b6;"></i> Figma</div>
-                    <!-- Duplicate for seamless loop -->
-                    <div class="tech-chip"><i class="fab fa-laravel" style="color:#ef4444;"></i> Laravel</div>
-                    <div class="tech-chip"><i class="fab fa-react" style="color:#22d3ee;"></i> React</div>
-                    <div class="tech-chip"><i class="fab fa-js" style="color:#eab308;"></i> JavaScript</div>
-                    <div class="tech-chip"><i class="fab fa-php" style="color:#a78bfa;"></i> PHP</div>
-                    <div class="tech-chip"><i class="fas fa-database" style="color:#34d399;"></i> MySQL</div>
-                    <div class="tech-chip"><i class="fab fa-git-alt" style="color:#fb923c;"></i> Git</div>
-                    <div class="tech-chip"><i class="fas fa-bolt" style="color:#646cff;"></i> Vite</div>
-                    <div class="tech-chip"><i class="fab fa-figma" style="color:#f472b6;"></i> Figma</div>
-                </div>
-            </div>
-
-            <!-- Row 2 Reverse -->
-            <div class="ticker-outer">
-                <div class="ticker-track ticker-track-rev">
-                    <div class="tech-chip"><i class="fab fa-node-js" style="color:#4ade80;"></i> Node.js</div>
-                    <div class="tech-chip"><i class="fab fa-vuejs" style="color:#34d399;"></i> Vue.js</div>
-                    <div class="tech-chip"><i class="fab fa-bootstrap" style="color:#c084fc;"></i> Bootstrap</div>
-                    <div class="tech-chip"><i class="fas fa-leaf" style="color:#3ecf8e;"></i> Supabase</div>
-                    <div class="tech-chip" style="font-weight:800;"><span style="font-size:0.9rem;color:#a78bfa;margin-right:2px;">N</span> Next.js</div>
-                    <div class="tech-chip"><i class="fab fa-react" style="color:#60a5fa;"></i> React Native</div>
-                    <div class="tech-chip"><i class="fas fa-wind" style="color:#38bdf8;"></i> Tailwind</div>
-                    <div class="tech-chip"><i class="fas fa-cube" style="color:#fb923c;"></i> Redux</div>
-                    <!-- Duplicate -->
-                    <div class="tech-chip"><i class="fab fa-node-js" style="color:#4ade80;"></i> Node.js</div>
-                    <div class="tech-chip"><i class="fab fa-vuejs" style="color:#34d399;"></i> Vue.js</div>
-                    <div class="tech-chip"><i class="fab fa-bootstrap" style="color:#c084fc;"></i> Bootstrap</div>
-                    <div class="tech-chip"><i class="fas fa-leaf" style="color:#3ecf8e;"></i> Supabase</div>
-                    <div class="tech-chip" style="font-weight:800;"><span style="font-size:0.9rem;color:#a78bfa;margin-right:2px;">N</span> Next.js</div>
-                    <div class="tech-chip"><i class="fab fa-react" style="color:#60a5fa;"></i> React Native</div>
-                    <div class="tech-chip"><i class="fas fa-wind" style="color:#38bdf8;"></i> Tailwind</div>
-                    <div class="tech-chip"><i class="fas fa-cube" style="color:#fb923c;"></i> Redux</div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-<div class="sec-div"></div>
-
-<!-- ============================
-     HOBI
-============================= -->
-<section id="hobi" class="py-24 relative overflow-hidden">
-    <div class="container mx-auto px-6 relative z-10">
-        <div class="text-center mb-16 fade-up">
-            <span class="sec-label">03 / hobbies</span>
-            <div class="badge" style="margin:0 auto 16px;">Hobi & Minat</div>
-            <h2 style="font-size:clamp(2rem,4vw,3.5rem);font-weight:900;letter-spacing:-0.04em;line-height:1.1;">
-                Beyond <span class="grad-text">Coding</span>
-            </h2>
-            <p style="color:var(--muted);max-width:420px;margin:12px auto 0;font-size:0.9rem;">Aktivitas yang menginspirasi di luar layar</p>
-        </div>
-
-        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
-            <div class="hobi-card" style="height:230px;">
-                <div class="hobi-inner">
-                    <div class="hobi-front glass-card" style="position:absolute;inset:0;border-radius:20px;flex-direction:column;align-items:center;justify-content:center;display:flex;padding:24px;gap:10px;">
-                        <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--p2),var(--neon));display:flex;align-items:center;justify-content:center;color:var(--dark);font-size:1.3rem;box-shadow:0 0 20px rgba(0,255,163,0.3);"><i class="fas fa-headphones"></i></div>
-                        <h3 style="font-weight:700;font-size:0.95rem;">Music & Podcasts</h3>
-                        <p style="color:var(--muted);text-align:center;font-size:0.78rem;line-height:1.5;">Lofi beats & tech podcasts untuk inspirasi</p>
-                        <div style="font-family:'Space Mono',monospace;font-size:0.65rem;color:rgba(52,211,153,0.5);margin-top:4px;">// hover to flip</div>
-                    </div>
-                    <div class="hobi-back">
-                        <i class="fas fa-music" style="font-size:2.2rem;color:var(--neon);margin-bottom:12px;text-shadow:0 0 20px rgba(0,255,163,0.5);"></i>
-                        <p style="color:var(--light);font-size:0.82rem;text-align:center;font-weight:600;">Favorit: Lofi beats<br>& Tech podcasts</p>
-                    </div>
-                </div>
-            </div>
-            <div class="hobi-card" style="height:230px;">
-                <div class="hobi-inner">
-                    <div class="hobi-front glass-card" style="position:absolute;inset:0;border-radius:20px;flex-direction:column;align-items:center;justify-content:center;display:flex;padding:24px;gap:10px;">
-                        <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;color:white;font-size:1.3rem;box-shadow:0 0 20px rgba(16,185,129,0.3);"><i class="fas fa-book"></i></div>
-                        <h3 style="font-weight:700;font-size:0.95rem;">Reading</h3>
-                        <p style="color:var(--muted);text-align:center;font-size:0.78rem;line-height:1.5;">Buku teknologi & pengembangan diri</p>
-                        <div style="font-family:'Space Mono',monospace;font-size:0.65rem;color:rgba(52,211,153,0.5);margin-top:4px;">// hover to flip</div>
-                    </div>
-                    <div class="hobi-back">
-                        <i class="fas fa-book-open" style="font-size:2.2rem;color:#34d399;margin-bottom:12px;"></i>
-                        <p style="color:var(--light);font-size:0.82rem;text-align:center;font-weight:600;">Favorite:<br>Clean Code & Atomic Habits</p>
-                    </div>
-                </div>
-            </div>
-            <div class="hobi-card" style="height:230px;">
-                <div class="hobi-inner">
-                    <div class="hobi-front glass-card" style="position:absolute;inset:0;border-radius:20px;flex-direction:column;align-items:center;justify-content:center;display:flex;padding:24px;gap:10px;">
-                        <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#06b6d4,#3b82f6);display:flex;align-items:center;justify-content:center;color:white;font-size:1.3rem;box-shadow:0 0 20px rgba(6,182,212,0.3);"><i class="fas fa-gamepad"></i></div>
-                        <h3 style="font-weight:700;font-size:0.95rem;">Gaming</h3>
-                        <p style="color:var(--muted);text-align:center;font-size:0.78rem;line-height:1.5;">Strategy games untuk problem-solving</p>
-                        <div style="font-family:'Space Mono',monospace;font-size:0.65rem;color:rgba(52,211,153,0.5);margin-top:4px;">// hover to flip</div>
-                    </div>
-                    <div class="hobi-back">
-                        <i class="fas fa-chess" style="font-size:2.2rem;color:#22d3ee;margin-bottom:12px;"></i>
-                        <p style="color:var(--light);font-size:0.82rem;text-align:center;font-weight:600;">Strategy &<br>Puzzle Games</p>
-                    </div>
-                </div>
-            </div>
-            <div class="hobi-card" style="height:230px;">
-                <div class="hobi-inner">
-                    <div class="hobi-front glass-card" style="position:absolute;inset:0;border-radius:20px;flex-direction:column;align-items:center;justify-content:center;display:flex;padding:24px;gap:10px;">
-                        <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#ec4899,#f43f5e);display:flex;align-items:center;justify-content:center;color:white;font-size:1.3rem;box-shadow:0 0 20px rgba(236,72,153,0.3);"><i class="fas fa-utensils"></i></div>
-                        <h3 style="font-weight:700;font-size:0.95rem;">Culinary</h3>
-                        <p style="color:var(--muted);text-align:center;font-size:0.78rem;line-height:1.5;">Menjelajahi kuliner & belajar memasak</p>
-                        <div style="font-family:'Space Mono',monospace;font-size:0.65rem;color:rgba(52,211,153,0.5);margin-top:4px;">// hover to flip</div>
-                    </div>
-                    <div class="hobi-back">
-                        <i class="fas fa-cookie-bite" style="font-size:2.2rem;color:#f472b6;margin-bottom:12px;"></i>
-                        <p style="color:var(--light);font-size:0.82rem;text-align:center;font-weight:600;">Food Explorer &<br>Home Cook</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-<div class="sec-div"></div>
-
-<!-- ============================
-     PROJECTS
-============================= -->
-<section id="projects" class="py-24 relative overflow-hidden">
-    <div class="sec-orb" style="width:400px;height:400px;bottom:10%;left:-80px;background:rgba(52,211,153,0.05);"></div>
-
-    <div class="container mx-auto px-6 relative z-10">
-        <div class="text-center mb-16 fade-up">
-            <span class="sec-label">04 / projects</span>
-            <div class="badge" style="margin:0 auto 16px;">Portfolio</div>
-            <h2 style="font-size:clamp(2rem,4vw,3.5rem);font-weight:900;letter-spacing:-0.04em;line-height:1.1;">
-                Project <span class="grad-text">Terbaru</span>
-            </h2>
-        </div>
-
-        <div class="grid md:grid-cols-2 gap-6">
-
-            <!-- QHealth Forum -->
-            <div class="glass-card rounded-2xl overflow-hidden card-lift shine fade-scale">
-                <div class="proj-img" style="background:linear-gradient(135deg,rgba(124,106,247,0.2),rgba(244,114,182,0.15));">
-                    <i class="fas fa-heartbeat" style="font-size:4rem;color:rgba(255,255,255,0.15);position:relative;z-index:1;"></i>
-                    <div style="position:absolute;top:14px;left:14px;z-index:2;padding:4px 12px;border-radius:100px;background:rgba(0,0,0,0.5);border:1px solid rgba(129,140,248,0.3);font-size:0.68rem;font-weight:700;color:var(--acc2);font-family:'Space Mono',monospace;">Web App</div>
-                </div>
-                <div style="padding:24px;">
-                    <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:8px;letter-spacing:-0.02em;">QHealth Forum</h3>
-                    <p style="color:var(--muted);font-size:0.82rem;line-height:1.75;margin-bottom:14px;">Platform forum diskusi kesehatan berbasis web dengan fitur tanya-jawab, kategori kesehatan, dan sistem reputasi.</p>
-                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
-                        <span class="tag" style="background:rgba(239,68,68,0.1);color:#f87171;border:1px solid rgba(239,68,68,0.2);">Laravel</span>
-                        <span class="tag" style="background:rgba(52,211,153,0.1);color:#34d399;border:1px solid rgba(52,211,153,0.2);">MySQL</span>
-                        <span class="tag" style="background:rgba(59,130,246,0.1);color:#60a5fa;border:1px solid rgba(59,130,246,0.2);">Bootstrap</span>
-                        <span class="tag" style="background:rgba(168,85,247,0.1);color:#c084fc;border:1px solid rgba(168,85,247,0.2);">AJAX</span>
-                    </div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
-                        <a href="#" style="font-size:0.8rem;color:var(--p2);text-decoration:none;font-weight:600;font-family:'Space Mono',monospace;">view_details() →</a>
-                        <div style="display:flex;gap:8px;">
-                            <a href="#" class="glass soc" style="color:var(--muted);"><i class="fas fa-eye" style="font-size:0.78rem;"></i></a>
-                            <a href="#" class="glass soc" style="color:var(--muted);"><i class="fab fa-github" style="font-size:0.78rem;"></i></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- QHealth Mobile -->
-            <div class="glass-card rounded-2xl overflow-hidden card-lift shine fade-scale" style="border-color:rgba(34,211,238,0.15);">
-                <div class="proj-img" style="background:linear-gradient(135deg,rgba(6,182,212,0.2),rgba(59,130,246,0.15));">
-                    <i class="fas fa-mobile-alt" style="font-size:4rem;color:rgba(255,255,255,0.15);position:relative;z-index:1;"></i>
-                    <div style="position:absolute;top:14px;left:14px;z-index:2;padding:4px 12px;border-radius:100px;background:rgba(0,0,0,0.5);border:1px solid rgba(34,211,238,0.3);font-size:0.68rem;font-weight:700;color:#22d3ee;font-family:'Space Mono',monospace;">Mobile App</div>
-                </div>
-                <div style="padding:24px;">
-                    <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:8px;letter-spacing:-0.02em;">QHealth Mobile</h3>
-                    <p style="color:var(--muted);font-size:0.82rem;line-height:1.75;margin-bottom:14px;">Aplikasi mobile versi QHealth Forum dengan UI/UX dioptimasi untuk mobile experience yang seamless.</p>
-                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
-                        <span class="tag" style="background:rgba(34,211,238,0.1);color:#22d3ee;border:1px solid rgba(34,211,238,0.2);">React Native</span>
-                        <span class="tag" style="background:rgba(239,68,68,0.1);color:#f87171;border:1px solid rgba(239,68,68,0.2);">Laravel API</span>
-                        <span class="tag" style="background:rgba(168,85,247,0.1);color:#c084fc;border:1px solid rgba(168,85,247,0.2);">Redux</span>
-                        <span class="tag" style="background:rgba(52,211,153,0.1);color:#34d399;border:1px solid rgba(52,211,153,0.2);">Axios</span>
-                    </div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
-                        <a href="#" style="font-size:0.8rem;color:#22d3ee;text-decoration:none;font-weight:600;font-family:'Space Mono',monospace;">view_details() →</a>
-                        <div style="display:flex;gap:8px;">
-                            <a href="#" class="glass soc" style="color:var(--muted);"><i class="fas fa-eye" style="font-size:0.78rem;"></i></a>
-                            <a href="#" class="glass soc" style="color:var(--muted);"><i class="fab fa-github" style="font-size:0.78rem;"></i></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Stellar Hub -->
-            <div class="glass-card rounded-2xl overflow-hidden card-lift shine fade-scale" style="border-color:rgba(96,165,250,0.2);">
-                <div class="proj-img" style="background:linear-gradient(135deg,rgba(30,58,138,0.5),rgba(88,28,135,0.4));position:relative;">
-                    <!-- Stars -->
-                    <div style="position:absolute;inset:0;">
-                        <div style="position:absolute;top:18%;left:12%;width:2px;height:2px;border-radius:50%;background:white;opacity:0.8;animation:twinkle 2s ease-in-out infinite;"></div>
-                        <div style="position:absolute;top:40%;left:65%;width:3px;height:3px;border-radius:50%;background:white;opacity:0.5;animation:twinkle 3s ease-in-out infinite 0.6s;"></div>
-                        <div style="position:absolute;top:72%;left:28%;width:2px;height:2px;border-radius:50%;background:#93c5fd;opacity:0.7;animation:twinkle 2.5s ease-in-out infinite 1s;"></div>
-                        <div style="position:absolute;top:12%;right:22%;width:2px;height:2px;border-radius:50%;background:#c4b5fd;opacity:0.6;animation:twinkle 1.8s ease-in-out infinite 1.5s;"></div>
-                        <div style="position:absolute;top:60%;right:10%;width:3px;height:3px;border-radius:50%;background:white;opacity:0.4;animation:twinkle 3.5s ease-in-out infinite 0.8s;"></div>
-                    </div>
-                    <i class="fas fa-satellite" style="font-size:3.5rem;color:rgba(147,197,253,0.5);position:relative;z-index:1;"></i>
-                    <div style="position:absolute;top:14px;left:14px;z-index:2;padding:4px 12px;border-radius:100px;background:rgba(0,0,0,0.5);border:1px solid rgba(96,165,250,0.4);font-size:0.68rem;font-weight:700;color:#93c5fd;font-family:'Space Mono',monospace;display:flex;align-items:center;gap:5px;"><i class="fas fa-star" style="color:#fbbf24;font-size:0.6rem;"></i> NASA API</div>
-                    <div style="position:absolute;top:14px;right:14px;z-index:2;padding:4px 12px;border-radius:100px;background:rgba(0,0,0,0.5);border:1px solid rgba(96,165,250,0.2);font-size:0.65rem;font-weight:700;color:#93c5fd;font-family:'Space Mono',monospace;">v2.0</div>
-                </div>
-                <div style="padding:24px;">
-                    <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:8px;letter-spacing:-0.02em;">Stellar Hub</h3>
-                    <p style="color:var(--muted);font-size:0.82rem;line-height:1.75;margin-bottom:14px;">Platform eksplorasi luar angkasa dengan NASA Open APIs real-time — APOD harian, Mars Rover Gallery, Exoplanet Data.</p>
-                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
-                        <span class="tag" style="background:rgba(59,130,246,0.1);color:#60a5fa;border:1px solid rgba(59,130,246,0.2);">React</span>
-                        <span class="tag" style="background:rgba(88,28,135,0.15);color:#c084fc;border:1px solid rgba(88,28,135,0.3);">NASA API</span>
-                        <span class="tag" style="background:rgba(6,182,212,0.1);color:#22d3ee;border:1px solid rgba(6,182,212,0.2);">Tailwind</span>
-                        <span class="tag" style="background:rgba(236,72,153,0.1);color:#f472b6;border:1px solid rgba(236,72,153,0.2);">Chart.js</span>
-                    </div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
-                        <a href="https://stellar-hub-i5zx.vercel.app/" target="_blank" style="font-size:0.8rem;color:#60a5fa;text-decoration:none;font-weight:600;font-family:'Space Mono',monospace;display:flex;align-items:center;gap:5px;">live_demo() <i class="fas fa-external-link-alt" style="font-size:0.65rem;"></i></a>
-                        <div style="display:flex;gap:8px;">
-                            <a href="https://stellar-hub-i5zx.vercel.app/" target="_blank" class="glass soc" style="color:#60a5fa;"><i class="fas fa-eye" style="font-size:0.78rem;"></i></a>
-                            <a href="#" class="glass soc" style="color:var(--muted);"><i class="fab fa-github" style="font-size:0.78rem;"></i></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- CUPID Photobooth -->
-            <div class="glass-card rounded-2xl overflow-hidden card-lift shine fade-scale" style="border-color:rgba(244,114,182,0.2);">
-                <div class="proj-img" style="background:linear-gradient(135deg,rgba(190,24,93,0.3),rgba(124,106,247,0.25));position:relative;">
-                    <div style="position:absolute;inset:0;">
-                        <div style="position:absolute;top:12%;left:8%;font-size:1.1rem;opacity:0.5;animation:float 3s ease-in-out infinite;color:#f9a8d4;">♥</div>
-                        <div style="position:absolute;top:50%;left:72%;font-size:0.7rem;opacity:0.4;animation:float 4s ease-in-out infinite 1s;color:#fbcfe8;">♥</div>
-                        <div style="position:absolute;top:75%;left:22%;font-size:1.3rem;opacity:0.35;animation:float 5s ease-in-out infinite 0.5s;color:#f472b6;">♥</div>
-                        <div style="position:absolute;top:22%;right:12%;font-size:0.9rem;opacity:0.45;animation:float 3.5s ease-in-out infinite 2s;color:#ec4899;">♥</div>
-                    </div>
-                    <i class="fas fa-camera" style="font-size:3.5rem;color:rgba(249,168,212,0.5);position:relative;z-index:1;"></i>
-                    <div style="position:absolute;top:14px;left:14px;z-index:2;padding:4px 12px;border-radius:100px;background:rgba(0,0,0,0.5);border:1px solid rgba(244,114,182,0.4);font-size:0.68rem;font-weight:700;color:#f9a8d4;font-family:'Space Mono',monospace;display:flex;align-items:center;gap:5px;"><i class="fas fa-heart" style="font-size:0.55rem;"></i> Live</div>
-                    <div style="position:absolute;top:14px;right:14px;z-index:2;padding:4px 10px;border-radius:100px;background:linear-gradient(135deg,rgba(244,114,182,0.3),rgba(124,106,247,0.3));border:1px solid rgba(244,114,182,0.3);font-size:0.65rem;font-weight:700;color:#f9a8d4;font-family:'Space Mono',monospace;">✨ New</div>
-                </div>
-                <div style="padding:24px;">
-                    <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:8px;letter-spacing:-0.02em;">CUPID Photobooth</h3>
-                    <p style="color:var(--muted);font-size:0.82rem;line-height:1.75;margin-bottom:14px;">Aplikasi photobooth interaktif berbasis web dengan filter kamera, frame lucu, dan sharing foto langsung.</p>
-                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
-                        <span class="tag" style="background:rgba(244,114,182,0.1);color:#f472b6;border:1px solid rgba(244,114,182,0.2);">React</span>
-                        <span class="tag" style="background:rgba(251,113,133,0.1);color:#fb7185;border:1px solid rgba(251,113,133,0.2);">Canvas API</span>
-                        <span class="tag" style="background:rgba(124,106,247,0.1);color:#a78bfa;border:1px solid rgba(124,106,247,0.2);">Tailwind</span>
-                        <span class="tag" style="background:rgba(34,211,238,0.1);color:#22d3ee;border:1px solid rgba(34,211,238,0.2);">WebCam</span>
-                    </div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
-                        <a href="https://multophotobooth.netlify.app/" target="_blank" style="font-size:0.8rem;color:#f472b6;text-decoration:none;font-weight:600;font-family:'Space Mono',monospace;display:flex;align-items:center;gap:5px;">live_demo() <i class="fas fa-external-link-alt" style="font-size:0.65rem;"></i></a>
-                        <div style="display:flex;gap:8px;">
-                            <a href="https://multophotobooth.netlify.app/" target="_blank" class="glass soc" style="color:#f472b6;"><i class="fas fa-eye" style="font-size:0.78rem;"></i></a>
-                            <a href="#" class="glass soc" style="color:var(--muted);"><i class="fab fa-github" style="font-size:0.78rem;"></i></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="text-center mt-10 fade-up">
-            <a href="#" class="glow-btn glow-btn-secondary" style="font-family:'Space Mono',monospace;">
-                view_all_projects() <i class="fas fa-arrow-right" style="font-size:0.75rem;"></i>
-            </a>
-        </div>
-    </div>
-</section>
-<div class="sec-div"></div>
-
-<!-- ============================
-     CONTACT
-============================= -->
-<section id="contact" class="py-24 relative overflow-hidden">
-    <div class="sec-orb" style="width:350px;height:350px;top:30%;right:-60px;background:rgba(129,140,248,0.06);"></div>
-
-    <div class="container mx-auto px-6 relative z-10">
-        <div class="text-center mb-16 fade-up">
-            <span class="sec-label">05 / contact</span>
-            <div class="badge" style="margin:0 auto 16px;">Hubungi Saya</div>
-            <h2 style="font-size:clamp(2rem,4vw,3.5rem);font-weight:900;letter-spacing:-0.04em;line-height:1.1;">
-                Let's Work <span class="grad-text">Together</span>
-            </h2>
-            <p style="color:var(--muted);max-width:420px;margin:12px auto 0;font-size:0.9rem;">Punya project menarik? Mari buat sesuatu yang luar biasa!</p>
-        </div>
-
-        <div class="grid lg:grid-cols-2 gap-10">
-            <div style="display:flex;flex-direction:column;gap:14px;" class="fade-left">
-                <div class="glass-card rounded-2xl p-7">
-                    <h3 style="font-size:1rem;font-weight:700;margin-bottom:18px;" class="grad-text">Get in Touch</h3>
-                    <div style="display:flex;flex-direction:column;gap:8px;">
-                        <a href="mailto:azinuryas@gmail.com" class="glass card-lift" style="border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--light);">
-                            <div style="width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--p2),var(--neon));display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--dark);font-size:0.85rem;"><i class="fas fa-envelope"></i></div>
-                            <div><div style="font-weight:600;font-size:0.87rem;">Email</div><div style="color:var(--muted);font-size:0.77rem;font-family:'Space Mono',monospace;">azinuryas@gmail.com</div></div>
-                        </a>
-                        <a href="https://wa.me/6285134301278" class="glass card-lift" style="border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--light);">
-                            <div style="width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#25d366,#128c7e);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:white;font-size:0.85rem;"><i class="fab fa-whatsapp"></i></div>
-                            <div><div style="font-weight:600;font-size:0.87rem;">WhatsApp</div><div style="color:var(--muted);font-size:0.77rem;font-family:'Space Mono',monospace;">+62 851 3430 1278</div></div>
-                        </a>
-                        <a href="https://instagram.com/azinurr_" target="_blank" class="glass card-lift" style="border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--light);">
-                            <div style="width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#f09433,#dc2743,#bc1888);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:white;font-size:0.85rem;"><i class="fab fa-instagram"></i></div>
-                            <div><div style="font-weight:600;font-size:0.87rem;">Instagram</div><div style="color:var(--muted);font-size:0.77rem;font-family:'Space Mono',monospace;">@azinurr_</div></div>
-                        </a>
-                        <a href="https://t.me/azinurr_" target="_blank" class="glass card-lift" style="border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--light);">
-                            <div style="width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#2ca5e0,#0088cc);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:white;font-size:0.85rem;"><i class="fab fa-telegram"></i></div>
-                            <div><div style="font-weight:600;font-size:0.87rem;">Telegram</div><div style="color:var(--muted);font-size:0.77rem;font-family:'Space Mono',monospace;">@azinurr_</div></div>
-                        </a>
-                        <a href="https://github.com/azinuryas" target="_blank" class="glass card-lift" style="border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--light);">
-                            <div style="width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#374151,#111827);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:white;font-size:0.85rem;"><i class="fab fa-github"></i></div>
-                            <div><div style="font-weight:600;font-size:0.87rem;">GitHub</div><div style="color:var(--muted);font-size:0.77rem;font-family:'Space Mono',monospace;">github.com/azinuryas</div></div>
-                        </a>
-                    </div>
-                    <div style="display:flex;justify-content:center;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid rgba(110,231,183,0.1);">
-                        <a href="https://instagram.com/azinurr_" class="soc glass" style="color:#f472b6;"><i class="fab fa-instagram" style="font-size:0.85rem;"></i></a>
-                        <a href="https://t.me/azinurr_" class="soc glass" style="color:#22d3ee;"><i class="fab fa-telegram" style="font-size:0.85rem;"></i></a>
-                        <a href="https://twitter.com/azinurr_" class="soc glass" style="color:#60a5fa;"><i class="fab fa-twitter" style="font-size:0.85rem;"></i></a>
-                        <a href="https://github.com/azinuryas" class="soc glass" style="color:var(--muted);"><i class="fab fa-github" style="font-size:0.85rem;"></i></a>
-                    </div>
-                </div>
-
-                <div class="glass-card rounded-2xl p-6">
-                    <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:14px;" class="grad-text">Current Availability</h3>
-                    <div style="display:flex;flex-direction:column;gap:8px;">
-                        <div class="glass" style="border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
-                            <div style="display:flex;align-items:center;gap:10px;"><div style="width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pulsedot 2s infinite;"></div><span style="font-size:0.85rem;font-weight:500;">Freelance Projects</span></div>
-                            <span style="font-size:0.75rem;font-weight:700;color:#22c55e;font-family:'Space Mono',monospace;">available</span>
-                        </div>
-                        <div class="glass" style="border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
-                            <div style="display:flex;align-items:center;gap:10px;"><div style="width:8px;height:8px;border-radius:50%;background:#22c55e;"></div><span style="font-size:0.85rem;font-weight:500;">Full-time Position</span></div>
-                            <span style="font-size:0.75rem;font-weight:700;color:#22c55e;font-family:'Space Mono',monospace;">available</span>
-                        </div>
-                        <div class="glass" style="border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
-                            <div style="display:flex;align-items:center;gap:10px;"><div style="width:8px;height:8px;border-radius:50%;background:#eab308;"></div><span style="font-size:0.85rem;font-weight:500;">Consultation</span></div>
-                            <span style="font-size:0.75rem;font-weight:700;color:#eab308;font-family:'Space Mono',monospace;">limited</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="fade-right">
-                <div class="glass-card rounded-2xl p-8">
-                    <h3 style="font-size:1rem;font-weight:700;margin-bottom:22px;" class="grad-text">Send a Message</h3>
-                    <form id="contact-form" style="display:flex;flex-direction:column;gap:14px;">
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                            <div>
-                                <label style="display:block;font-size:0.75rem;font-weight:600;margin-bottom:6px;color:var(--muted);font-family:'Space Mono',monospace;">// name</label>
-                                <input type="text" class="form-inp" placeholder="John Doe">
-                            </div>
-                            <div>
-                                <label style="display:block;font-size:0.75rem;font-weight:600;margin-bottom:6px;color:var(--muted);font-family:'Space Mono',monospace;">// email</label>
-                                <input type="email" class="form-inp" placeholder="john@example.com">
-                            </div>
-                        </div>
-                        <div>
-                            <label style="display:block;font-size:0.75rem;font-weight:600;margin-bottom:6px;color:var(--muted);font-family:'Space Mono',monospace;">// subject</label>
-                            <input type="text" class="form-inp" placeholder="Project Inquiry">
-                        </div>
-                        <div>
-                            <label style="display:block;font-size:0.75rem;font-weight:600;margin-bottom:6px;color:var(--muted);font-family:'Space Mono',monospace;">// message</label>
-                            <textarea rows="5" class="form-inp" placeholder="Tell me about your project..." style="resize:vertical;"></textarea>
-                        </div>
-                        <button type="submit" id="submit-btn" style="padding:14px;border-radius:14px;background:linear-gradient(135deg,var(--p2),var(--neon));color:var(--dark);font-weight:800;font-size:0.9rem;border:none;cursor:pointer;transition:all 0.3s ease;box-shadow:0 0 24px rgba(0,255,163,0.3);letter-spacing:0.02em;">
-                            Send Message ⚡
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center opacity-50">
+        <i class="fas fa-chevron-down text-sm text-[#34d399]"></i>
+        <span class="text-[10px] font-mono">SCROLL</span>
     </div>
 </section>
 
-<!-- ====== FOOTER ====== -->
-<footer style="border-top:1px solid rgba(110,231,183,0.08);padding:48px 0 28px;position:relative;z-index:10;">
+<!-- ABOUT SECTION -->
+<section id="about" class="py-24">
     <div class="container mx-auto px-6">
-        <div class="grid md:grid-cols-4 gap-8 mb-10">
-            <div>
-                <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-                    <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--p2),var(--neon));display:flex;align-items:center;justify-content:center;color:var(--dark);font-size:0.8rem;"><i class="fas fa-terminal"></i></div>
-                    <span style="font-family:'Space Mono',monospace;font-weight:700;font-size:0.92rem;" class="neon-text">azi.dev</span>
-                </div>
-                <p style="color:var(--muted);font-size:0.8rem;line-height:1.7;">Politeknik Negeri Indramayu<br>Teknik Informatika — RPL</p>
-            </div>
-            <div>
-                <h4 style="font-weight:700;font-size:0.82rem;margin-bottom:14px;color:var(--light);font-family:'Space Mono',monospace;">// links</h4>
-                <div style="display:flex;flex-direction:column;gap:8px;">
-                    <a href="#home" style="color:var(--muted);text-decoration:none;font-size:0.8rem;transition:color 0.2s;" onmouseover="this.style.color='var(--p2)'" onmouseout="this.style.color='var(--muted)'">home</a>
-                    <a href="#about" style="color:var(--muted);text-decoration:none;font-size:0.8rem;transition:color 0.2s;" onmouseover="this.style.color='var(--p2)'" onmouseout="this.style.color='var(--muted)'">about</a>
-                    <a href="#skills" style="color:var(--muted);text-decoration:none;font-size:0.8rem;transition:color 0.2s;" onmouseover="this.style.color='var(--p2)'" onmouseout="this.style.color='var(--muted)'">skills</a>
-                    <a href="#projects" style="color:var(--muted);text-decoration:none;font-size:0.8rem;transition:color 0.2s;" onmouseover="this.style.color='var(--p2)'" onmouseout="this.style.color='var(--muted)'">projects</a>
-                </div>
-            </div>
-            <div>
-                <h4 style="font-weight:700;font-size:0.82rem;margin-bottom:14px;color:var(--light);font-family:'Space Mono',monospace;">// connect</h4>
-                <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                    <a href="https://instagram.com/azinurr_" target="_blank" class="soc glass" style="color:#f472b6;width:34px;height:34px;font-size:0.8rem;"><i class="fab fa-instagram"></i></a>
-                    <a href="https://t.me/azinurr_" target="_blank" class="soc glass" style="color:#22d3ee;width:34px;height:34px;font-size:0.8rem;"><i class="fab fa-telegram"></i></a>
-                    <a href="https://github.com/azinuryas" target="_blank" class="soc glass" style="color:var(--muted);width:34px;height:34px;font-size:0.8rem;"><i class="fab fa-github"></i></a>
-                    <a href="https://twitter.com/azinurr_" target="_blank" class="soc glass" style="color:#60a5fa;width:34px;height:34px;font-size:0.8rem;"><i class="fab fa-twitter"></i></a>
-                </div>
-            </div>
-            <div>
-                <h4 style="font-weight:700;font-size:0.82rem;margin-bottom:14px;color:var(--light);font-family:'Space Mono',monospace;">// contact</h4>
-                <p style="color:var(--muted);font-size:0.78rem;margin-bottom:6px;font-family:'Space Mono',monospace;"><i class="fas fa-envelope" style="width:14px;margin-right:6px;"></i>azinuryas@gmail.com</p>
-                <p style="color:var(--muted);font-size:0.78rem;font-family:'Space Mono',monospace;"><i class="fab fa-whatsapp" style="width:14px;margin-right:6px;"></i>+62 851 3430 1278</p>
-            </div>
+        <div class="text-center mb-12">
+            <span class="sec-label">01 / about</span>
+            <div class="badge inline-flex mx-auto">Tentang Saya</div>
+            <h2 class="text-4xl md:text-5xl font-bold">Cerita Dibalik <span class="grad-text">Layar</span></h2>
         </div>
-        <div style="border-top:1px solid rgba(110,231,183,0.08);padding-top:22px;text-align:center;">
-            <p style="color:var(--muted);font-size:0.77rem;font-family:'Space Mono',monospace;">&copy; 2024 Azi Nuryas. All rights reserved.</p>
-            <p style="color:rgba(226,232,240,0.18);font-size:0.68rem;margin-top:4px;font-family:'Space Mono',monospace;">// Politeknik Negeri Indramayu · TI RPL · Semester 6</p>
+        <div class="grid lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 space-y-6">
+                <div class="glass-card p-6 md:p-8 card-lift">
+                    <h3 class="text-xl font-bold grad-text mb-3">My Journey</h3>
+                    <p class="text-muted text-sm leading-relaxed">Sejak kecil, saya selalu penasaran bagaimana sesuatu bekerja. Ketertarikan ini membawa saya ke dunia programming — dimulai dari website sederhana, kini mengembangkan aplikasi kompleks dan sistem yang real.</p>
+                    <p class="text-muted text-sm leading-relaxed mt-3">Semester 6 di Politeknik Negeri Indramayu Jurusan Teknik Informatika Prodi RPL. Menggabungkan teori akademik dengan pengalaman praktik melalui magang di CV. Net Media Komunika sebagai Full-Stack Developer.</p>
+                </div>
+                <div class="glass-card p-6 md:p-8 card-lift">
+                    <h3 class="text-xl font-bold grad-text mb-4">Pendidikan & Pengalaman</h3>
+                    <div class="space-y-3">
+                        <div class="flex gap-3 p-3 glass rounded-xl"><div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#34d399] to-[#00ffa3] flex items-center justify-center text-black"><i class="fas fa-graduation-cap"></i></div><div><div class="font-bold">Politeknik Negeri Indramayu</div><div class="text-xs text-[#34d399]">Teknik Informatika — RPL · 2023–Sekarang</div><div class="text-xs text-muted">Semester 6</div></div></div>
+                        <div class="flex gap-3 p-3 glass rounded-xl"><div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#10b981] to-[#059669] flex items-center justify-center text-white"><i class="fas fa-school"></i></div><div><div class="font-bold">SMA Negeri 01 Salem</div><div class="text-xs text-[#34d399]">2019–2023</div></div></div>
+                        <div class="flex gap-3 p-3 glass rounded-xl"><div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#06b6d4] to-[#3b82f6] flex items-center justify-center text-white"><i class="fas fa-laptop-code"></i></div><div><div class="font-bold">Magang Full-Stack Developer</div><div class="text-xs text-[#22d3ee]">CV. Net Media Komunika · 2026–Sekarang</div><div class="text-xs text-muted">Laravel, React Native</div></div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="space-y-6">
+                <div class="glass-card p-6 card-lift"><h3 class="font-bold grad-text mb-3">Quick Facts</h3><div class="space-y-2"><div class="flex gap-3 p-2"><i class="fas fa-map-marker-alt text-[#34d399]"></i><span>Brebes, Indonesia</span></div><div class="flex gap-3 p-2"><i class="fas fa-birthday-cake text-[#a78bfa]"></i><span>21 Tahun</span></div><div class="flex gap-3 p-2"><i class="fas fa-code text-[#34d399]"></i><span>3+ Tahun Coding</span></div></div></div>
+                <div class="glass-card p-6 card-lift"><h3 class="font-bold grad-text mb-3">Personal Traits</h3><div><div class="flex justify-between text-sm"><span>Problem Solving</span><span>90%</span></div><div class="prog-track mt-1"><div class="prog-fill" data-w="90"></div></div></div><div class="mt-3"><div class="flex justify-between text-sm"><span>Creativity</span><span>85%</span></div><div class="prog-track mt-1"><div class="prog-fill" data-w="85"></div></div></div><div class="mt-3"><div class="flex justify-between text-sm"><span>Teamwork</span><span>95%</span></div><div class="prog-track mt-1"><div class="prog-fill" data-w="95"></div></div></div></div>
+            </div>
         </div>
     </div>
+</section>
+
+<!-- SKILLS SECTION -->
+<section id="skills" class="py-24">
+    <div class="container mx-auto px-6">
+        <div class="text-center mb-12">
+            <span class="sec-label">02 / skills</span>
+            <div class="badge inline-flex mx-auto">Keahlian</div>
+            <h2 class="text-4xl md:text-5xl font-bold">Skills & <span class="grad-text">Teknologi</span></h2>
+        </div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
+            <div class="glass-card p-5 card-lift"><div class="flex gap-3 mb-3"><div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#34d399] to-[#00ffa3] flex items-center justify-center"><i class="fas fa-globe text-black"></i></div><div><div class="font-bold">Web Dev</div><div class="text-xs text-muted">Frontend & Backend</div></div></div><div><div class="flex justify-between text-sm"><span>PHP/Laravel</span><span>92%</span></div><div class="prog-track mt-1"><div class="prog-fill" data-w="92"></div></div></div><div class="mt-2"><div class="flex justify-between text-sm"><span>React/Next.js</span><span>85%</span></div><div class="prog-track mt-1"><div class="prog-fill" data-w="85"></div></div></div></div>
+            <div class="glass-card p-5 card-lift"><div class="flex gap-3 mb-3"><div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#06b6d4] to-[#3b82f6] flex items-center justify-center"><i class="fas fa-mobile-alt text-white"></i></div><div><div class="font-bold">Mobile Dev</div><div class="text-xs text-muted">Cross-Platform</div></div></div><div><div class="flex justify-between text-sm"><span>React Native</span><span>90%</span></div><div class="prog-track mt-1"><div class="prog-fill" data-w="90"></div></div></div><div class="mt-2"><div class="flex justify-between text-sm"><span>Flutter</span><span>75%</span></div><div class="prog-track mt-1"><div class="prog-fill" data-w="75"></div></div></div></div>
+            <div class="glass-card p-5 card-lift"><div class="flex gap-3 mb-3"><div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#10b981] to-[#059669] flex items-center justify-center"><i class="fas fa-database text-white"></i></div><div><div class="font-bold">Database</div><div class="text-xs text-muted">Data Management</div></div></div><div><div class="flex justify-between text-sm"><span>MySQL</span><span>94%</span></div><div class="prog-track mt-1"><div class="prog-fill" data-w="94"></div></div></div><div class="mt-2"><div class="flex justify-between text-sm"><span>MongoDB</span><span>80%</span></div><div class="prog-track mt-1"><div class="prog-fill" data-w="80"></div></div></div></div>
+        </div>
+        <div class="glass-card p-6 overflow-hidden"><div class="text-center mb-4"><h3 class="grad-text font-bold">Tech Stack Favorit</h3></div><div class="overflow-hidden"><div class="flex gap-3 w-max animate-[ticker_25s_linear_infinite] hover:animation-pause" id="techTicker"></div></div></div>
+    </div>
+</section>
+
+<!-- HOBI SECTION -->
+<section id="hobi" class="py-24">
+    <div class="container mx-auto px-6">
+        <div class="text-center mb-12">
+            <span class="sec-label">03 / hobbies</span>
+            <div class="badge inline-flex mx-auto">Hobi & Minat</div>
+            <h2 class="text-4xl md:text-5xl font-bold">Beyond <span class="grad-text">Coding</span></h2>
+        </div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="glass-card p-6 text-center card-lift"><i class="fas fa-headphones text-3xl text-[#34d399] mb-3"></i><h3 class="font-bold">Music & Podcasts</h3><p class="text-xs text-muted mt-1">Lofi beats & tech podcasts</p></div>
+            <div class="glass-card p-6 text-center card-lift"><i class="fas fa-book text-3xl text-[#34d399] mb-3"></i><h3 class="font-bold">Reading</h3><p class="text-xs text-muted mt-1">Clean Code & Atomic Habits</p></div>
+            <div class="glass-card p-6 text-center card-lift"><i class="fas fa-gamepad text-3xl text-[#34d399] mb-3"></i><h3 class="font-bold">Gaming</h3><p class="text-xs text-muted mt-1">Strategy & Puzzle Games</p></div>
+            <div class="glass-card p-6 text-center card-lift"><i class="fas fa-utensils text-3xl text-[#34d399] mb-3"></i><h3 class="font-bold">Culinary</h3><p class="text-xs text-muted mt-1">Food Explorer</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- PROJECTS SECTION -->
+<section id="projects" class="py-24">
+    <div class="container mx-auto px-6">
+        <div class="text-center mb-12">
+            <span class="sec-label">04 / projects</span>
+            <div class="badge inline-flex mx-auto">Portfolio</div>
+            <h2 class="text-4xl md:text-5xl font-bold">Project <span class="grad-text">Terbaru</span></h2>
+        </div>
+        <div class="grid md:grid-cols-2 gap-6">
+            <div class="glass-card rounded-2xl overflow-hidden card-lift"><div class="proj-img" style="background-image: url('assets/image.png');"><div class="proj-img-overlay"></div><div class="absolute top-3 left-3 z-10 px-2 py-1 rounded-full bg-black/50 text-xs"><i class="fas fa-star text-yellow-400 mr-1"></i>NASA API</div></div><div class="p-5"><h3 class="font-bold text-xl">Stellar Hub</h3><p class="text-muted text-sm mt-1">Platform eksplorasi luar angkasa dengan NASA Open APIs</p><div class="flex gap-2 mt-3"><span class="tag bg-blue-500/20 text-blue-400">React</span><span class="tag bg-purple-500/20 text-purple-400">NASA API</span></div><div class="flex justify-between mt-4"><a href="https://stellar-hub-i5zx.vercel.app/" target="_blank" class="text-[#34d399] text-sm">live_demo() →</a><a href="#" class="text-muted"><i class="fab fa-github"></i></a></div></div></div>
+            <div class="glass-card rounded-2xl overflow-hidden card-lift"><div class="proj-img" style="background-image: url('assets/image1.png');"><div class="proj-img-overlay"></div><div class="absolute top-3 left-3 z-10 px-2 py-1 rounded-full bg-black/50 text-xs"><i class="fas fa-heart text-pink-400 mr-1"></i>Live</div></div><div class="p-5"><h3 class="font-bold text-xl">CUPID Photobooth</h3><p class="text-muted text-sm mt-1">Aplikasi photobooth interaktif dengan filter kamera</p><div class="flex gap-2 mt-3"><span class="tag bg-pink-500/20 text-pink-400">React</span><span class="tag bg-rose-500/20 text-rose-400">Canvas API</span></div><div class="flex justify-between mt-4"><a href="https://multophotobooth.netlify.app/" target="_blank" class="text-[#f472b6] text-sm">live_demo() →</a><a href="#" class="text-muted"><i class="fab fa-github"></i></a></div></div></div>
+            <div class="glass-card rounded-2xl overflow-hidden card-lift"><div class="proj-img" style="background-image: url('assets/image3.png');"><div class="proj-img-overlay"></div><div class="absolute top-3 left-3 z-10 px-2 py-1 rounded-full bg-black/50 text-xs">Web App</div></div><div class="p-5"><h3 class="font-bold text-xl">QHealth Forum</h3><p class="text-muted text-sm mt-1">Platform diskusi kesehatan berbasis web</p><div class="flex gap-2 mt-3"><span class="tag bg-red-500/20 text-red-400">Laravel</span><span class="tag bg-green-500/20 text-green-400">MySQL</span></div><div class="flex justify-between mt-4"><a href="#" class="text-[#34d399] text-sm">view_details() →</a><a href="#" class="text-muted"><i class="fab fa-github"></i></a></div></div></div>
+            <div class="glass-card rounded-2xl overflow-hidden card-lift"><div class="proj-img" style="background-image: url('assets/image4.png');"><div class="proj-img-overlay"></div><div class="absolute top-3 left-3 z-10 px-2 py-1 rounded-full bg-black/50 text-xs">Mobile App</div></div><div class="p-5"><h3 class="font-bold text-xl">QHealth Mobile</h3><p class="text-muted text-sm mt-1">Aplikasi mobile versi QHealth Forum</p><div class="flex gap-2 mt-3"><span class="tag bg-cyan-500/20 text-cyan-400">React Native</span><span class="tag bg-red-500/20 text-red-400">Laravel API</span></div><div class="flex justify-between mt-4"><a href="#" class="text-[#22d3ee] text-sm">view_details() →</a><a href="#" class="text-muted"><i class="fab fa-github"></i></a></div></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- CONTACT SECTION -->
+<section id="contact" class="py-24">
+    <div class="container mx-auto px-6">
+        <div class="text-center mb-12">
+            <span class="sec-label">05 / contact</span>
+            <div class="badge inline-flex mx-auto">Hubungi Saya</div>
+            <h2 class="text-4xl md:text-5xl font-bold">Let's Work <span class="grad-text">Together</span></h2>
+        </div>
+        <div class="grid lg:grid-cols-2 gap-8">
+            <div class="glass-card p-6"><h3 class="font-bold grad-text mb-4">Get in Touch</h3><div class="space-y-3"><a href="mailto:azinuryas@gmail.com" class="flex gap-3 p-3 glass rounded-xl items-center"><div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#34d399] to-[#00ffa3] flex items-center justify-center"><i class="fas fa-envelope text-black"></i></div><div><div class="font-semibold text-sm">Email</div><div class="text-xs text-muted">azinuryas@gmail.com</div></div></a><a href="https://wa.me/6285134301278" target="_blank" class="flex gap-3 p-3 glass rounded-xl items-center"><div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#25d366] to-[#128c7e] flex items-center justify-center"><i class="fab fa-whatsapp text-white"></i></div><div><div class="font-semibold text-sm">WhatsApp</div><div class="text-xs text-muted">+62 851 3430 1278</div></div></a><a href="https://instagram.com/azinurr_" target="_blank" class="flex gap-3 p-3 glass rounded-xl items-center"><div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#f09433] to-[#bc1888] flex items-center justify-center"><i class="fab fa-instagram text-white"></i></div><div><div class="font-semibold text-sm">Instagram</div><div class="text-xs text-muted">@azinurr_</div></div></a></div></div>
+            <div class="glass-card p-6"><h3 class="font-bold grad-text mb-4">Send a Message</h3><form id="contact-form" class="space-y-3"><input type="text" placeholder="Nama" class="form-inp text-sm" id="form-name"><input type="email" placeholder="Email" class="form-inp text-sm" id="form-email"><input type="text" placeholder="Subject" class="form-inp text-sm" id="form-subject"><textarea rows="4" placeholder="Pesan..." class="form-inp text-sm" id="form-message"></textarea><button type="submit" id="submit-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#34d399] to-[#00ffa3] text-black font-bold">Send Message ⚡</button></form></div>
+        </div>
+    </div>
+</section>
+
+<footer class="border-t border-white/10 py-8 text-center text-muted text-sm">
+    <p>&copy; 2024 Azi Nuryas. All rights reserved.</p>
+    <p class="text-xs mt-1">Politeknik Negeri Indramayu · TI RPL · Semester 6</p>
 </footer>
 
-<!-- WA Float -->
-<div id="wa-wrap">
-    <div id="wa-qr">
-        <div style="font-size:0.68rem;font-weight:700;color:var(--p2);font-family:'Space Mono',monospace;letter-spacing:0.08em;">// SCAN TO CHAT</div>
-        <img src="https://api.qrserver.com/v1/create-qr-code/?size=116x116&data=https%3A%2F%2Fwa.me%2F6285134301278&bgcolor=0a0a1a&color=34d399&qzone=2" alt="WA QR" style="width:110px;height:110px;border-radius:10px;border:1px solid rgba(52,211,153,0.2);">
-        <p style="font-size:0.67rem;color:var(--muted);text-align:center;line-height:1.5;">Scan untuk chat<br>langsung</p>
-        <a href="https://wa.me/6285134301278" target="_blank" style="display:flex;align-items:center;gap:6px;padding:7px 16px;border-radius:100px;background:linear-gradient(135deg,#25d366,#128c7e);color:white;font-size:0.72rem;font-weight:700;text-decoration:none;transition:all 0.3s ease;">
-            <i class="fab fa-whatsapp"></i> Chat Sekarang
-        </a>
-    </div>
-    <button id="wa-btn">
-        <i class="fab fa-whatsapp"></i>
-    </button>
-</div>
-
-<!-- Back to Top -->
-<button id="back-top"><i class="fas fa-arrow-up" style="font-size:0.8rem;"></i></button>
+<div id="wa-wrap"><div id="wa-qr"><div class="text-xs font-mono text-[#34d399]">SCAN TO CHAT</div><img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https%3A%2F%2Fwa.me%2F6285134301278&bgcolor=0a0a1a&color=34d399" class="w-24 h-24 rounded-lg"><a href="https://wa.me/6285134301278" class="mt-2 px-3 py-1 rounded-full bg-gradient-to-r from-[#25d366] to-[#128c7e] text-white text-xs">Chat Sekarang</a></div><button id="wa-btn"><i class="fab fa-whatsapp"></i></button></div>
+<button id="back-top"><i class="fas fa-arrow-up"></i></button>
 
 <script>
-gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+// ========== SCROLL NAVIGATION - NO DELAY ==========
+function scrollToSection(sectionId) {
+    const element = document.getElementById(sectionId);
+    if (element) {
+        const offset = 80;
+        const elementPosition = element.getBoundingClientRect().top;
+        const offsetPosition = elementPosition + window.pageYOffset - offset;
+        
+        window.scrollTo({
+            top: offsetPosition,
+            behavior: 'smooth'
+        });
+    }
+}
 
-// ====== LOADER ======
-window.addEventListener('DOMContentLoaded', () => {
-    setTimeout(() => {
-        const loader = document.getElementById('loader');
-        gsap.to(loader, { opacity: 0, duration: 0.4, onComplete: () => loader.remove() });
-    }, 600);
-
-    // Entrance animations
-    gsap.from('#navbar', { y: -60, opacity: 0, duration: 0.8, ease: 'back.out(1.4)', delay: 0.2 });
-    gsap.from('#hero-l', { y: 50, opacity: 0, duration: 0.9, ease: 'power3.out', delay: 0.4 });
-    gsap.from('#hero-r', { x: 50, opacity: 0, duration: 0.9, ease: 'power3.out', delay: 0.6 });
-
-    initCodeBG();
-    initTyping();
-    initTerminal();
-    initScrollAnimations();
-    initNavbar();
-    initMobile();
-    initProgressBars();
-    initContactForm();
-    initBackTop();
-    initWA();
-    initCVBtn();
+// Setup all navigation links
+document.querySelectorAll('[data-section]').forEach(link => {
+    link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const sectionId = link.getAttribute('data-section');
+        scrollToSection(sectionId);
+        
+        // Close mobile drawer if open
+        document.getElementById('mob-drawer')?.classList.remove('open');
+    });
 });
 
-// ====== CURSOR ======  (removed)
-
-// ====== CODE BACKGROUND LINES ======
-function initCodeBG() {
-    const bg = document.getElementById('code-bg');
-    if (!bg) return;
-    const snippets = [
-        'const dev = new Azi({ passion: Infinity });',
-        'function buildCoolStuff() { return magic; }',
-        'git commit -m "feat: added more vibes"',
-        'npm run dev && code --diff life.js',
-        'SELECT * FROM ideas WHERE creative = true;',
-        'import { creativity } from "@azi/core";',
-        'while(alive) { learn(); build(); repeat(); }',
-        'export default function AmazingApp() {}',
-        'const vibe = await fetch("/api/energy");',
-        'Laravel::make("something awesome");',
-    ];
-    for (let i = 0; i < 8; i++) {
-        const line = document.createElement('div');
-        line.className = 'code-line';
-        line.textContent = snippets[i % snippets.length];
-        line.style.left = (Math.random() * 90) + '%';
-        line.style.animationDuration = (18 + Math.random() * 14) + 's';
-        line.style.animationDelay = (Math.random() * -20) + 's';
-        bg.appendChild(line);
+// Active nav link on scroll
+function updateActiveNav() {
+    const sections = ['home', 'about', 'skills', 'hobi', 'projects', 'contact'];
+    const scrollPos = window.scrollY + 100;
+    
+    let current = '';
+    for (const section of sections) {
+        const el = document.getElementById(section);
+        if (el && scrollPos >= el.offsetTop) {
+            current = section;
+        }
     }
+    
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('data-section') === current) {
+            link.classList.add('active');
+        }
+    });
 }
 
-// ====== TYPING ======
-function initTyping() {
-    const el = document.getElementById('typing');
-    if (!el) return;
-    const texts = ['Vibe Coder ✦', 'Full-Stack Dev', 'Problem Solver', 'Code Craftsman'];
-    let ti = 0, ci = 0, del = false;
+window.addEventListener('scroll', updateActiveNav);
+updateActiveNav();
+
+// ========== LOADER ==========
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        const loader = document.getElementById('loader');
+        if (loader) {
+            loader.style.opacity = '0';
+            setTimeout(() => loader.remove(), 500);
+        }
+    }, 600);
+});
+
+// ========== TYPING EFFECT ==========
+const typingEl = document.getElementById('typing');
+if (typingEl) {
+    const texts = ['Vibe Coder ✦', 'Full-Stack Dev', 'Problem Solver'];
+    let i = 0, j = 0, isDeleting = false;
     function type() {
-        const cur = texts[ti];
-        if (del) {
-            el.textContent = cur.substring(0, --ci);
-            if (ci === 0) { del = false; ti = (ti + 1) % texts.length; setTimeout(type, 400); return; }
-        } else {
-            el.textContent = cur.substring(0, ++ci);
-            if (ci === cur.length) { del = true; setTimeout(type, 2000); return; }
-        }
-        setTimeout(type, del ? 40 : 80);
-    }
-    setTimeout(type, 1000);
-}
-
-// ====== TERMINAL ANIMATION ======
-function initTerminal() {
-    const cmdEl = document.getElementById('term-cmd');
-    const outEl = document.getElementById('term-out');
-    if (!cmdEl || !outEl) return;
-    const cmds = [
-        { cmd: 'whoami', out: '→ azi_nuryas · vibe_coder · builder' },
-        { cmd: 'skills --list', out: '→ Laravel React Native Next.js...' },
-        { cmd: 'git log --oneline', out: '→ 50+ commits of pure greatness' },
-        { cmd: 'cat passion.txt', out: '→ "Build. Learn. Repeat."' },
-    ];
-    let i = 0, ci = 0, phase = 'cmd';
-    function tick() {
-        const item = cmds[i % cmds.length];
-        if (phase === 'cmd') {
-            cmdEl.textContent = item.cmd.substring(0, ++ci);
-            if (ci >= item.cmd.length) { phase = 'out'; setTimeout(tick, 400); return; }
-            setTimeout(tick, 80);
-        } else {
-            outEl.textContent = item.out;
-            phase = 'cmd'; ci = 0;
-            setTimeout(() => {
-                outEl.textContent = '';
-                cmdEl.textContent = '';
-                i++;
-                setTimeout(tick, 300);
-            }, 2200);
-        }
-    }
-    setTimeout(tick, 1200);
-}
-
-// ====== SCROLL ANIMATIONS ======
-function initScrollAnimations() {
-    document.querySelectorAll('.fade-up').forEach(el => {
-        gsap.from(el, { scrollTrigger: { trigger: el, start: 'top 88%' }, y: 30, opacity: 0, duration: 0.7, ease: 'power3.out' });
-    });
-    document.querySelectorAll('.fade-left').forEach((el, i) => {
-        gsap.from(el, { scrollTrigger: { trigger: el, start: 'top 88%' }, x: -30, opacity: 0, duration: 0.7, delay: i * 0.07, ease: 'power3.out' });
-    });
-    document.querySelectorAll('.fade-right').forEach((el, i) => {
-        gsap.from(el, { scrollTrigger: { trigger: el, start: 'top 88%' }, x: 30, opacity: 0, duration: 0.7, delay: i * 0.07, ease: 'power3.out' });
-    });
-    document.querySelectorAll('.fade-scale').forEach((el, i) => {
-        gsap.from(el, { scrollTrigger: { trigger: el, start: 'top 88%' }, scale: 0.93, opacity: 0, duration: 0.6, delay: i * 0.07, ease: 'back.out(1.4)' });
-    });
-}
-
-// ====== NAVBAR ======
-function initNavbar() {
-    const links = document.querySelectorAll('.nav-link');
-    const sections = document.querySelectorAll('section[id]');
-
-    window.addEventListener('scroll', () => {
-        let cur = '';
-        sections.forEach(s => { if (pageYOffset >= s.offsetTop - 200) cur = s.id; });
-        links.forEach(l => {
-            l.classList.remove('active');
-            if (l.getAttribute('href') === '#' + cur) l.classList.add('active');
-        });
-    });
-
-    document.querySelectorAll('a[href^="#"]').forEach(a => {
-        a.addEventListener('click', e => {
-            const href = a.getAttribute('href');
-            if (href && href.length > 1) {
-                const t = document.querySelector(href);
-                if (t) { e.preventDefault(); gsap.to(window, { duration: 0.85, scrollTo: { y: t, offsetY: 70 }, ease: 'power3.inOut' }); }
+        const current = texts[i];
+        if (isDeleting) {
+            typingEl.textContent = current.substring(0, j--);
+            if (j === 0) {
+                isDeleting = false;
+                i = (i + 1) % texts.length;
+                setTimeout(type, 500);
+            } else {
+                setTimeout(type, 40);
             }
-        });
-    });
-
-    // Theme toggle
-    const themeBtn = document.getElementById('themeBtn');
-    if (themeBtn) {
-        themeBtn.addEventListener('click', () => {
-            document.body.classList.toggle('light-mode');
-            const icon = themeBtn.querySelector('i');
-            const isLight = document.body.classList.contains('light-mode');
-            icon.className = isLight ? 'fas fa-sun' : 'fas fa-moon';
-            themeBtn.style.color = isLight ? '#f59e0b' : '';
-        });
+        } else {
+            typingEl.textContent = current.substring(0, j++);
+            if (j === current.length) {
+                isDeleting = true;
+                setTimeout(type, 2000);
+            } else {
+                setTimeout(type, 80);
+            }
+        }
     }
+    setTimeout(type, 500);
+}
 
-    // Clear / eraser — scroll to top + reset form
-    const clearBtn = document.getElementById('clearBtn');
-    if (clearBtn) {
-        clearBtn.addEventListener('click', () => {
-            gsap.to(window, { duration: 0.8, scrollTo: 0, ease: 'power3.inOut' });
-            const form = document.getElementById('contact-form');
-            if (form) form.reset();
-            // Flash the button
-            clearBtn.style.color = '#f472b6';
-            clearBtn.style.background = 'rgba(244,114,182,0.15)';
-            clearBtn.style.borderColor = 'rgba(244,114,182,0.4)';
-            setTimeout(() => {
-                clearBtn.style.color = '';
-                clearBtn.style.background = '';
-                clearBtn.style.borderColor = '';
-            }, 800);
-        });
+// ========== TERMINAL ==========
+const termCmd = document.getElementById('term-cmd');
+const termOut = document.getElementById('term-out');
+if (termCmd && termOut) {
+    const commands = [
+        { cmd: 'whoami', out: 'azi_nuryas · vibe_coder' },
+        { cmd: 'skills', out: 'Laravel · React · React Native · MySQL' },
+        { cmd: 'status', out: 'available for work' }
+    ];
+    let idx = 0, charIdx = 0, isCmd = true;
+    function runTerminal() {
+        const item = commands[idx % commands.length];
+        if (isCmd) {
+            termCmd.textContent = item.cmd.substring(0, charIdx++);
+            if (charIdx > item.cmd.length) {
+                isCmd = false;
+                termOut.textContent = `→ ${item.out}`;
+                setTimeout(() => {
+                    termOut.textContent = '';
+                    termCmd.textContent = '';
+                    charIdx = 0;
+                    isCmd = true;
+                    idx++;
+                    runTerminal();
+                }, 2000);
+                return;
+            }
+            setTimeout(runTerminal, 60);
+        }
     }
+    setTimeout(runTerminal, 1000);
 }
 
-// ====== MOBILE ======
-function initMobile() {
-    const btn = document.getElementById('mob-btn');
-    const close = document.getElementById('mob-close');
-    const drawer = document.getElementById('mob-drawer');
-    if (btn) btn.addEventListener('click', () => drawer.classList.add('open'));
-    if (close) close.addEventListener('click', () => drawer.classList.remove('open'));
-    document.querySelectorAll('.mob-nav-link').forEach(l => {
-        l.addEventListener('mouseover', () => l.style.color = 'white');
-        l.addEventListener('mouseout', () => l.style.color = '');
-        l.addEventListener('click', e => {
-            e.preventDefault();
-            drawer.classList.remove('open');
-            const t = document.querySelector(l.getAttribute('href'));
-            if (t) gsap.to(window, { duration: 0.85, scrollTo: { y: t, offsetY: 60 }, ease: 'power3.inOut' });
-        });
+// ========== PROGRESS BARS ==========
+const progressBars = document.querySelectorAll('.prog-fill');
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            const bar = entry.target;
+            const width = bar.getAttribute('data-w');
+            bar.style.width = width + '%';
+            observer.unobserve(bar);
+        }
+    });
+}, { threshold: 0.3 });
+progressBars.forEach(bar => observer.observe(bar));
+
+// ========== THEME TOGGLE ==========
+const themeBtn = document.getElementById('themeBtn');
+if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+        document.body.classList.toggle('light-mode');
+        const icon = themeBtn.querySelector('i');
+        icon.className = document.body.classList.contains('light-mode') ? 'fas fa-sun' : 'fas fa-moon';
     });
 }
 
-// ====== PROGRESS BARS ======
-function initProgressBars() {
-    document.querySelectorAll('.prog-fill').forEach(bar => {
-        ScrollTrigger.create({
-            trigger: bar, start: 'top 85%',
-            onEnter: () => gsap.to(bar, { width: bar.getAttribute('data-w') + '%', duration: 1.4, ease: 'power3.out' })
-        });
+// ========== CLEAR BUTTON ==========
+const clearBtn = document.getElementById('clearBtn');
+if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const form = document.getElementById('contact-form');
+        if (form) form.reset();
+        clearBtn.style.color = '#f472b6';
+        setTimeout(() => clearBtn.style.color = '', 500);
     });
 }
 
-// ====== CONTACT FORM ======
-function initContactForm() {
-    const form = document.getElementById('contact-form');
-    const btn = document.getElementById('submit-btn');
-    if (!form) return;
-    form.addEventListener('submit', e => {
+// ========== MOBILE DRAWER ==========
+const mobBtn = document.getElementById('mob-btn');
+const mobClose = document.getElementById('mob-close');
+const mobDrawer = document.getElementById('mob-drawer');
+if (mobBtn) mobBtn.onclick = () => mobDrawer.classList.add('open');
+if (mobClose) mobClose.onclick = () => mobDrawer.classList.remove('open');
+
+// ========== BACK TO TOP ==========
+const backTop = document.getElementById('back-top');
+window.addEventListener('scroll', () => {
+    backTop.classList.toggle('show', window.scrollY > 400);
+});
+backTop.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+
+// ========== WA QR ==========
+const waBtn = document.getElementById('wa-btn');
+const waQr = document.getElementById('wa-qr');
+if (waBtn) {
+    waBtn.onclick = (e) => {
+        e.stopPropagation();
+        waQr.classList.toggle('open');
+    };
+    document.addEventListener('click', () => waQr.classList.remove('open'));
+}
+
+// ========== CONTACT FORM ==========
+const contactForm = document.getElementById('contact-form');
+const submitBtn = document.getElementById('submit-btn');
+if (contactForm) {
+    contactForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        btn.textContent = '⏳ Sending...';
-        btn.disabled = true;
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = '⏳ Sending...';
+        submitBtn.disabled = true;
         setTimeout(() => {
-            btn.textContent = '✅ Message Sent!';
-            btn.style.background = 'linear-gradient(135deg,#10b981,#059669)';
+            submitBtn.textContent = '✅ Sent!';
+            submitBtn.style.background = 'linear-gradient(135deg,#10b981,#059669)';
+            contactForm.reset();
             setTimeout(() => {
-                form.reset();
-                btn.textContent = 'Send Message ⚡';
-                btn.style.background = '';
-                btn.disabled = false;
-            }, 2500);
-        }, 1600);
+                submitBtn.textContent = originalText;
+                submitBtn.style.background = '';
+                submitBtn.disabled = false;
+            }, 2000);
+        }, 1000);
     });
 }
 
-// ====== BACK TO TOP ======
-function initBackTop() {
-    const btn = document.getElementById('back-top');
-    window.addEventListener('scroll', () => btn.classList.toggle('show', scrollY > 400));
-    btn.addEventListener('click', () => gsap.to(window, { duration: 0.8, scrollTo: 0, ease: 'power3.inOut' }));
-}
-
-// ====== WA ======
-function initWA() {
-    const waBtn = document.getElementById('wa-btn');
-    const waQR = document.getElementById('wa-qr');
-    if (!waBtn) return;
-    waBtn.addEventListener('click', e => { e.stopPropagation(); waQR.classList.toggle('open'); });
-    document.addEventListener('click', e => { if (!e.target.closest('#wa-wrap')) waQR.classList.remove('open'); });
-    gsap.from('#wa-wrap', { y: 60, opacity: 0, duration: 0.8, ease: 'back.out(1.4)', delay: 1.5 });
-}
-
-// ====== CV BUTTON ======
-function initCVBtn() {
-    const btn = document.getElementById('cv-btn');
-    if (!btn) return;
-    btn.addEventListener('click', e => {
-        e.preventDefault();
-        const orig = btn.innerHTML;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Downloading...';
+// ========== CV BUTTON ==========
+const cvBtn = document.getElementById('cv-btn');
+if (cvBtn) {
+    cvBtn.onclick = () => {
+        const original = cvBtn.innerHTML;
+        cvBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Downloading...';
         setTimeout(() => {
-            btn.innerHTML = '<i class="fas fa-check"></i> Done!';
-            setTimeout(() => { btn.innerHTML = orig; }, 2000);
-        }, 1500);
+            cvBtn.innerHTML = '<i class="fas fa-check"></i> Done!';
+            setTimeout(() => cvBtn.innerHTML = original, 1500);
+        }, 1000);
+    };
+}
+
+// ========== TECH TICKER ==========
+const techTicker = document.getElementById('techTicker');
+if (techTicker) {
+    const techs = ['Laravel', 'React', 'JavaScript', 'PHP', 'MySQL', 'Git', 'Tailwind', 'React Native', 'Next.js', 'Node.js'];
+    techs.forEach(t => {
+        const chip = document.createElement('div');
+        chip.className = 'tech-chip';
+        chip.innerHTML = `<i class="fab fa-${t === 'Tailwind' ? 'wind' : t === 'React Native' ? 'react' : t.toLowerCase()}"></i> ${t}`;
+        techTicker.appendChild(chip);
+    });
+    techs.forEach(t => {
+        const chip = document.createElement('div');
+        chip.className = 'tech-chip';
+        chip.innerHTML = `<i class="fab fa-${t === 'Tailwind' ? 'wind' : t === 'React Native' ? 'react' : t.toLowerCase()}"></i> ${t}`;
+        techTicker.appendChild(chip);
     });
 }
+
+// Animation on scroll - simple fade in
+const fadeElements = document.querySelectorAll('.glass-card, .card-lift');
+const fadeObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+        }
+    });
+}, { threshold: 0.1 });
+fadeElements.forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    fadeObserver.observe(el);
+});
 </script>
+
+<style>
+.stat-card {
+    background: rgba(10,10,26,0.7);
+    border: 1px solid rgba(110,231,183,0.1);
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+}
+.neon-text {
+    color: #00ffa3;
+    text-shadow: 0 0 10px rgba(0,255,163,0.5);
+}
+.text-muted {
+    color: rgba(226,232,240,0.6);
+}
+.hover\:animation-pause:hover {
+    animation-play-state: paused;
+}
+.animate-pulse {
+    animation: pulse 1s infinite;
+}
+@keyframes pulse {
+    0%,100%{opacity:1}
+    50%{opacity:0.5}
+}
+@keyframes ticker {
+    0%{transform:translateX(0)}
+    100%{transform:translateX(-50%)}
+}
+.animate-\[ticker_25s_linear_infinite\] {
+    animation: ticker 25s linear infinite;
+}
+.glass {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(110,231,183,0.1);
+}
+</style>
 </body>
 </html>
