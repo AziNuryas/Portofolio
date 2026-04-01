@@ -106,13 +106,7 @@
         </div>
     </div>
 
-    <!-- Scroll Indicator -->
-    <a href="#about" class="absolute bottom-8 left-1/2 -translate-x-1/2 lg:left-10 lg:translate-x-0 z-20 flex items-center gap-3 group">
-        <div class="rounded-full w-[16px] h-[26px] flex justify-center py-1 border border-slate-300 dark:border-slate-600 group-hover:border-violet-500">
-            <div class="w-[3px] h-[5px] rounded-full bg-slate-400 dark:bg-slate-500 group-hover:bg-violet-500 animate-[scD_2s_infinite]"></div>
-        </div>
-        <span class="font-mono text-[9px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400">Scroll down</span>
-    </a>
+
 </section>
 
 <style>
@@ -133,7 +127,6 @@
     .btn-outline:hover { transform: translateY(-3px); }
     :global(.dark) .btn-outline:hover { background: rgba(167,139,250,0.15); border-color: rgba(167,139,250,0.6); }
 
-    @keyframes scD { 0%{transform:translateY(0);opacity:1} 75%{transform:translateY(8px);opacity:0} 100%{transform:translateY(0);opacity:0} }
 
     :global(.dark) .photo-frame {
         box-shadow: 0 20px 60px -10px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
