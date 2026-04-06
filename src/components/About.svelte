@@ -87,7 +87,7 @@
                 <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-cyan-600/10 rounded-full blur-[60px] group-hover:bg-cyan-500/20 transition-colors duration-700"></div>
 
                 <!-- Glass Reflection Sweep -->
-                <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent -translate-x-full group-hover:animate-[glassSweep_2s_ease-in-out] pointer-events-none"></div>
+                <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-transparent -translate-x-full group-hover:animate-[glassSweep_2s_ease-in-out] pointer-events-none"></div>
 
                 <!-- Header / Top elements -->
                 <div class="flex items-center justify-between relative z-10 w-full mb-8">
@@ -195,7 +195,7 @@
                         <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-[800ms] bg-gradient-to-tr {a.glow} via-transparent to-transparent pointer-events-none"></div>
 
                         <!-- Side Border highlight -->
-                        <div class="absolute bottom-0 md:bottom-auto md:left-0 left-0 right-0 md:right-auto md:top-0 md:bottom-0 h-1 md:h-full md:w-1 opacity-100 transition-all duration-700 {a.bg} border-l border-t md:border-t-0 {a.border}"></div>
+                        <div class="absolute bottom-0 md:bottom-auto md:left-0 left-0 right-0 md:right-auto md:top-0 md:bottom-0 h-[6px] md:h-full md:w-[6px] opacity-100 transition-all duration-700 {a.bg} border-l-2 border-t-2 md:border-t-0 {a.border}"></div>
 
                         <!-- Giant Decor Element (Half-hidden) -->
                         <div class="absolute -right-8 -bottom-8 opacity-[0.03] dark:opacity-[0.05] group-hover:opacity-10 dark:group-hover:opacity-20 transform group-hover:-rotate-12 group-hover:scale-110 transition-all duration-[800ms] {a.text} pointer-events-none">

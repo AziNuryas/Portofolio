@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import TopDock from '../components/TopDock.svelte';
 import Hero from '../components/Hero.svelte';
+import TechStack from '../components/TechStack.svelte';
 import About from '../components/About.svelte';
 import Services from '../components/Services.svelte';
 import Projects from '../components/Projects.svelte';
@@ -14,6 +15,7 @@ import WAFloat from '../components/WAFloat.svelte';
 	<main>
 		<TopDock client:load />
 		<Hero client:load />
+		<TechStack client:visible />
 		<About client:visible />
 		<Services client:visible />
 		<Timeline client:visible />
