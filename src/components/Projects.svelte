@@ -216,7 +216,7 @@
     // ── PARALLAX ──────────────────────────────────────────────────────────
     function handleParallax(e) {
         if (!spreadEl || !qtRotX || !qtRotY) return;
-        const rect = spreadEl.getBoundingClientRect();
+        const rect = spreadImgEl.getBoundingClientRect();
         const rx = ((e.clientY - rect.top)  / rect.height - 0.5) * -12; // ±6 deg
         const ry = ((e.clientX - rect.left) / rect.width  - 0.5) *  16; // ±8 deg
         qtRotX(rx);
@@ -238,8 +238,8 @@
     onMount(() => {
         layoutSpread(false);
 
-        qtRotX = gsap.quickTo(spreadEl, 'rotationX', { duration: 0.5, ease: 'power3.out' });
-        qtRotY = gsap.quickTo(spreadEl, 'rotationY', { duration: 0.5, ease: 'power3.out' });
+        qtRotX = gsap.quickTo(spreadImgEl, 'rotationX', { duration: 0.5, ease: 'power3.out' });
+        qtRotY = gsap.quickTo(spreadImgEl, 'rotationY', { duration: 0.5, ease: 'power3.out' });
 
         const staggerItems = document.querySelectorAll('#projects .gsap-stagger-item');
         const io = new IntersectionObserver((entries) => {
