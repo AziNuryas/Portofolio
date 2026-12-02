@@ -417,6 +417,7 @@
                     bind:this={thumbEls[item.id]}
                     on:click={() => item.kind !== 'cert-placeholder' && selectItem(i)}
                     aria-label={item.kind === 'cert-placeholder' ? 'Empty slot' : item.title}
+                    disabled={item.kind === 'cert-placeholder' || undefined}
                     aria-disabled={item.kind === 'cert-placeholder'}>
                     <span class="em-pill-num">{item.num ?? item.year ?? '—'}</span>
                     <span class="em-pill-label">{item.title}</span>
@@ -698,8 +699,9 @@
     @media (prefers-reduced-motion: reduce) {
         .em-switch button,
         .em-desc-toggle,
-        .em-thumb,
-        .em-thumb-indicator {
+        .em-pill,
+        .em-pill-num,
+        .em-pill-label {
             transition: none;
             animation: none;
         }
