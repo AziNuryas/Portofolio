@@ -85,7 +85,7 @@ console.log('--- Running Portfolio Audit Test Suite ---');
 {
   const p = fs.readFileSync('src/components/Projects.svelte', 'utf-8');
   assert.ok(p.includes('em-spread'), 'FAIL: editorial spread wrapper .em-spread missing');
-  assert.ok(p.includes('em-thumb-strip'), 'FAIL: thumbnail strip .em-thumb-strip missing');
+  assert.ok(p.includes('em-pill-strip'), 'FAIL: numbered pill strip .em-pill-strip missing');
   assert.ok(!p.includes('cf-track'), 'FAIL: old coverflow .cf-track still present');
   assert.ok(!p.includes('cf-card'), 'FAIL: old coverflow .cf-card still present');
   console.log('✔ Test 6: editorial spread markup; coverflow removed');

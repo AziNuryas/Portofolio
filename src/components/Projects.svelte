@@ -76,6 +76,12 @@
     const projectItems = projects.map((p, i) => ({ ...p, id: `project-${i}`, kind: 'project' }));
     const certItems    = certificates.map((c, i) => ({ ...c, id: `cert-${i}`, kind: 'cert' }));
 
+    // Two empty placeholder slots so the cert strip always shows at least 2 thumbs
+    const certPlaceholders = [
+        { id: 'cert-ph-0', kind: 'cert-placeholder', title: '—', num: '+', issuer: '', year: '', accent: '#94a3b8' },
+        { id: 'cert-ph-1', kind: 'cert-placeholder', title: '—', num: '+', issuer: '', year: '', accent: '#94a3b8' },
+    ];
+
     // ── STATE ─────────────────────────────────────────────────────────────
     let mode        = 'projects';
     let activeIndex = 0;
@@ -91,7 +97,7 @@
     let qtRotX, qtRotY;
 
     // ── REACTIVE ──────────────────────────────────────────────────────────
-    $: items      = mode === 'projects' ? projectItems : certItems;
+    $: items      = mode === 'projects' ? projectItems : [...certItems, ...certPlaceholders];
     $: activeItem = items[activeIndex] ?? items[0];
 
     // ── HELPERS ───────────────────────────────────────────────────────────
@@ -205,6 +211,7 @@
         if (busy) return;
         const next = Math.max(0, Math.min(items.length - 1, i));
         if (next === activeIndex) return;
+        if (items[next]?.kind === 'cert-placeholder') return;
         busy = true;
 
         if (prefersReduced()) {
@@ -219,10 +226,10 @@
         // Flip out
         tl.to(spreadEl, {
             rotateY: -15, x: -40, opacity: 0,
-            duration: 0.35, ease: 'power2.in',
+            duration: 0.22, ease: 'power2.in',
         }, 'em-flip-out');
 
-        // At 0.3s: swap data and flip in
+        // At 0.18s: swap data and flip in
         tl.call(() => {
             activeIndex = next;
             expandedId = null;
@@ -230,14 +237,14 @@
                 layoutSpread(false);
                 gsap.fromTo(spreadEl,
                     { rotateY: 15, x: 40, opacity: 0 },
-                    { rotateY: 0, x: 0, opacity: 1, duration: 0.45, ease: 'expo.out',
+                    { rotateY: 0, x: 0, opacity: 1, duration: 0.3, ease: 'expo.out',
                       onComplete: () => { busy = false; } }
                 );
             });
-        }, null, 0.3);
+        }, null, 0.18);
 
         // Marker label for test assertion
-        tl.addLabel('em-flip-in', 0.3);
+        tl.addLabel('em-flip-in', 0.18);
     }
 
     // ── DESCRIPTION TOGGLE ───────────────────────────────────────────────
@@ -400,21 +407,19 @@
                 </div>
             </div>
 
-            <!-- Thumbnail strip -->
-            <div class="em-thumb-strip" bind:this={thumbsEl}>
+            <!-- Numbered pill strip -->
+            <div class="em-pill-strip" bind:this={thumbsEl}>
                 {#each items as item, i (item.id)}
-                <button class="em-thumb" class:on={i === activeIndex}
-                        bind:this={thumbEls[item.id]}
-                        on:click={() => selectItem(i)}
-                        aria-label="Show {item.title ?? item.title}">
-                    {#if item.kind === 'project'}
-                        <img src={item.image} alt={item.title} loading="lazy"/>
-                    {:else}
-                        <div class="em-thumb-cert" style="background:linear-gradient(135deg,{item.accent}33,{item.accent}55);">
-                            <Award size={22} color={item.accent}/>
-                        </div>
-                    {/if}
-                    <span class="em-thumb-indicator"></span>
+                <button
+                    class="em-pill"
+                    class:on={i === activeIndex}
+                    class:placeholder={item.kind === 'cert-placeholder'}
+                    bind:this={thumbEls[item.id]}
+                    on:click={() => item.kind !== 'cert-placeholder' && selectItem(i)}
+                    aria-label={item.kind === 'cert-placeholder' ? 'Empty slot' : item.title}
+                    aria-disabled={item.kind === 'cert-placeholder'}>
+                    <span class="em-pill-num">{item.num ?? item.year ?? '—'}</span>
+                    <span class="em-pill-label">{item.title}</span>
                 </button>
                 {/each}
             </div>
@@ -628,65 +633,61 @@
     }
     :global(.dark) .em-link { color: #a78bfa; }
 
-    /* ── Thumbnail strip ──────────────────────────────────────────────── */
-    .em-thumb-strip {
+    /* ── Numbered pill strip ──────────────────────────────────────────── */
+    .em-pill-strip {
         display: flex;
-        gap: 12px;
-        overflow-x: auto;
-        padding-bottom: 4px;
-        scrollbar-width: thin;
-        scrollbar-color: rgba(124, 58, 237, 0.3) transparent;
+        flex-wrap: wrap;
+        gap: 10px;
     }
 
-    .em-thumb {
-        width: 80px;
-        height: 56px;
-        border-radius: 10px;
-        overflow: hidden;
-        flex-shrink: 0;
-        position: relative;
-        border: none;
-        cursor: pointer;
-        padding: 0;
-        background: rgba(148, 163, 184, 0.15);
-        transition: box-shadow 0.25s ease, transform 0.25s ease;
-    }
-    .em-thumb:hover { transform: translateY(-2px); }
-    .em-thumb img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-    }
-    .em-thumb.on {
-        box-shadow: 0 0 0 2px #7c3aed;
-    }
-    :global(.dark) .em-thumb.on { box-shadow: 0 0 0 2px #a78bfa; }
-
-    .em-thumb-cert {
-        width: 100%;
-        height: 100%;
-        display: flex;
+    .em-pill {
+        display: inline-flex;
         align-items: center;
-        justify-content: center;
+        gap: 10px;
+        padding: 10px 18px;
+        border-radius: 999px;
+        border: 1.5px solid rgba(148, 163, 184, 0.3);
+        background: none;
+        cursor: pointer;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.82rem;
+        color: #64748b;
+        transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+        white-space: nowrap;
     }
-
-    /* Active indicator bar at thumb bottom */
-    .em-thumb-indicator {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        height: 2px;
+    .em-pill:hover:not(.placeholder) {
+        border-color: rgba(124, 58, 237, 0.5);
+        color: #7c3aed;
+        transform: translateY(-1px);
+    }
+    .em-pill.on {
         background: #7c3aed;
-        transform: scaleX(0);
-        transform-origin: left center;
+        border-color: #7c3aed;
+        color: white;
     }
-    .em-thumb.on .em-thumb-indicator {
-        transform: scaleX(1);
-        transition: transform 0.3s ease;
+    .em-pill.placeholder {
+        opacity: 0.35;
+        cursor: default;
+        border-style: dashed;
     }
-    :global(.dark) .em-thumb-indicator { background: #a78bfa; }
+    :global(.dark) .em-pill { color: #94a3b8; border-color: rgba(255, 255, 255, 0.12); }
+    :global(.dark) .em-pill:hover:not(.placeholder) { border-color: rgba(167, 139, 250, 0.5); color: #a78bfa; }
+    :global(.dark) .em-pill.on { background: #7c3aed; border-color: #7c3aed; color: white; }
+
+    .em-pill-num {
+        font-family: 'Space Mono', monospace;
+        font-size: 0.7rem;
+        font-weight: 700;
+        opacity: 0.6;
+    }
+    .em-pill.on .em-pill-num { opacity: 0.85; }
+
+    .em-pill-label {
+        font-weight: 700;
+        max-width: 140px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 
     /* ── Dark mode card backgrounds ───────────────────────────────────── */
     :global(.dark) .em-spread-body {
