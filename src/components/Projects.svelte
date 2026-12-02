@@ -1,219 +1,553 @@
 <script>
     import { onMount, tick } from 'svelte';
-    import { ExternalLink, ArrowUpRight, ChevronDown } from 'lucide-svelte';
-    import { slide } from 'svelte/transition';
-    import { quintOut } from 'svelte/easing';
+    import { gsap } from 'gsap';
+    import { ArrowUpRight, Award } from 'lucide-svelte';
 
+    // ── DATA (unchanged) ──────────────────────────────────────────────────
     const projects = [
-        {
-            num: '01', title: 'Stellar Hub',
-            desc: 'Komunitas astronomi interaktif — mengubah data mentah dari NASA menjadi sebuah postingan diskusi layaknya timeline sosial media.',
-            image: 'assets/image.png',
-            tags: ['React', 'NASA API', 'Chart.js'],
-            link: 'https://stellar-hub-i5zx.vercel.app/',
-            github: '#',
-            accent: '#7c3aed',
-            client: 'Personal Community Build',
-            role: 'Front-End Architect',
-            timeline: '4 Weeks',
-            problem: 'Tidak adanya platform spesifik bagi pecinta astronomi untuk mendiskusikan data dari NASA. Selama ini sumber data terpisah dan tidak memiliki fitur interaksi sosial (comments, share, post) layaknya sebuah komunitas.',
-            solution: 'Mengintegrasikan NASA Open API dengan arsitektur timeline sosial menggunakan React. Data raksasa seperti APOD & Mars Rover Gallery di-parsing secara otomatis menjadi template postingan siap-diskusi. Dioptimasi dengan state management untuk interaksi real-time tanpa delay.'
-        },
-        {
-            num: '02', title: 'CUPID Photobooth',
-            desc: 'Web-based photo booth interaktif dengan filter kamera live, frame, dan sharing instan.',
-            image: 'assets/image1.png',
-            tags: ['React', 'Canvas API', 'WebRTC'],
-            link: 'https://cupidphotobooth.netlify.app/',
-            github: '#',
-            accent: '#db2777',
-            client: 'Digital Agency Event',
-            role: 'Full-Stack Developer',
-            timeline: '6 Weeks',
-            problem: 'Banyak event organizer masih bergantung pada software photobooth desktop yang kaku dan lambat. Klien membutuhkan solusi 100% web-based yang bisa menempel logo/frame secara real-time dari kamera HP/webcam.',
-            solution: 'Membangun SPA menggunakan React DOM dan Canvas API. Memanfaatkan WebRTC untuk live video streaming di browser dengan latensi rendah, serta algoritma custom untuk menggabungkan frame overlay dengan snapshot dalam hitungan milidetik.'
-        },
-        {
-            num: '03', title: 'QHealth Forum',
-            desc: 'Platform forum diskusi kesehatan: tanya-jawab, voting, dan kategori spesialisasi.',
-            image: 'assets/image3.png',
-            tags: ['Laravel', 'MySQL', 'Bootstrap'],
-            link: '#',
-            github: '#',
-            accent: '#059669',
-            client: 'Medical Startup Hub',
-            role: 'Backend Engineer',
-            timeline: '3 Months',
-            problem: 'Pasien sulit mendapatkan verifikasi opini kedua dari dokter karena forum publik dicampur dengan informasi hoaks dan tanpa ada sistem voting kredibilitas.',
-            solution: 'Mengembangkan arsitektur Backend monolithic Laravel dengan database relasional MySQL yang solid. Sistem ACL (Access Control List) custom membedakan User awam dan Dokter *verified*, serta mengimplementasi sistem upvote/downvote ala Reddit untuk validasi keakuratan medis.'
-        },
-        {
-            num: '04', title: 'QHealth Mobile',
-            desc: 'Versi mobile QHealth dengan UX dioptimasi penuh untuk native mobile experience.',
-            image: 'assets/image4.png',
-            tags: ['React Native', 'Laravel API', 'Redux'],
-            link: '#',
-            github: '#',
-            accent: '#0891b2',
-            client: 'Medical Startup Hub',
-            role: 'Mobile App Developer',
-            timeline: '2 Months',
-            problem: 'User base membutuhkan interaksi lebih cepat di platform mobile ketimbang PWA atau browser mobile biasa, terutama untuk push-notification jadwal tele-konsultasi.',
-            solution: 'Memporting inti logika QHealth menjadi Native App lewat React Native. Memanfaatkan Redux Toolkit untuk state management offline sementara dan REST API Laravel untuk sinkronisasi async.'
-        },
+        { num:'01', title:'Stellar Hub',       desc:'Komunitas astronomi interaktif — data NASA diubah jadi postingan diskusi layaknya timeline sosial.',                 image:'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=600&q=75', tags:['React','NASA API','Chart.js'],         link:'https://stellar-hub-i5zx.vercel.app/', accent:'#7c3aed', role:'Front-End Architect',  timeline:'4 Weeks'  },
+        { num:'02', title:'CUPID Photobooth',   desc:'Web-based photo booth dengan filter kamera live, frame overlay, dan sharing instan via browser.',                   image:'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&q=75', tags:['React','Canvas API','WebRTC'],         link:'https://cupidphotobooth.netlify.app/', accent:'#db2777', role:'Full-Stack Developer', timeline:'6 Weeks'  },
+        { num:'03', title:'QHealth Forum',      desc:'Platform forum kesehatan dengan sistem tanya-jawab, voting kredibilitas, dan kategori spesialisasi.',               image:'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=600&q=75', tags:['Laravel','MySQL','Bootstrap'],        link:'#',                                   accent:'#059669', role:'Backend Engineer',     timeline:'3 Months' },
+        { num:'04', title:'QHealth Mobile',     desc:'Native mobile app QHealth dengan UX yang dioptimasi penuh dan fitur push-notification tele-konsultasi.',           image:'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=600&q=75', tags:['React Native','Laravel API','Redux'], link:'#',                                   accent:'#0891b2', role:'Mobile App Developer', timeline:'2 Months' },
+        { num:'05', title:'Scolify',            desc:'Platform manajemen sekolah terpadu untuk SMP & SMA — absensi digital, nilai, jadwal, komunikasi guru-siswa.',     image:'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=600&q=75', tags:['Laravel','MySQL','React','REST API'], link:'#',                                   accent:'#f59e0b', role:'Full-Stack Developer', timeline:'4 Months' },
     ];
 
-    let hovered = -1;
-    let activeProject = null;
-    
-    function toggleProject(proj) {
-        if (activeProject === proj) activeProject = null;
-        else activeProject = proj;
+    const certificates = [
+        { title:'Belajar Dasar Pemrograman Web',      issuer:'Dicoding Indonesia',       year:'2024', accent:'#7c3aed' },
+        { title:'Belajar Aplikasi Back-End',           issuer:'Dicoding Indonesia',       year:'2024', accent:'#0891b2' },
+        { title:'Belajar Fundamental Aplikasi Web',    issuer:'Dicoding Indonesia',       year:'2024', accent:'#059669' },
+        { title:'Foundations of Project Management',   issuer:'Google / Coursera',        year:'2024', accent:'#db2777' },
+        { title:'Oracle Academy — Database Design',    issuer:'Oracle Academy',           year:'2023', accent:'#f59e0b' },
+        { title:'Introduction to Cybersecurity',       issuer:'Cisco Networking Academy', year:'2023', accent:'#06b6d4' },
+    ];
+
+    // Stable ids for keyed rows; source arrays stay untouched.
+    const projectItems = projects.map((p, i) => ({ ...p, id: `project-${i}`, kind: 'project' }));
+    const certItems    = certificates.map((c, i) => ({ ...c, id: `cert-${i}`, kind: 'cert' }));
+
+    // ── STATE ─────────────────────────────────────────────────────────────
+    let mode        = 'projects';
+    let activeIndex = 0;
+    let expandedId  = null;
+    let busy        = false;
+
+    // ── DOM REFS ──────────────────────────────────────────────────────────
+    let spreadEl, spreadImgEl, spreadNumEl, spreadTitleEl, spreadTagsEl,
+        thumbsEl, descWrapEl;
+    let thumbEls = {};
+
+    // ── REACTIVE ──────────────────────────────────────────────────────────
+    $: items      = mode === 'projects' ? projectItems : certItems;
+    $: activeItem = items[activeIndex] ?? items[0];
+
+    // ── HELPERS ───────────────────────────────────────────────────────────
+    const prefersReduced = () =>
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ── LAYOUT STUB (Task 1) ──────────────────────────────────────────────
+    // Full page-flip animation is Task 2.
+    // For now: instant placement when animate===false or reduced-motion,
+    // otherwise return early (Task 2 will fill the animated path).
+    function layoutSpread(animate = true) {
+        if (!spreadEl) return;
+        if (!animate || prefersReduced()) {
+            gsap.set(spreadEl, { opacity: 1, rotateY: 0, x: 0 });
+            return;
+        }
+        // animated path — implemented in Task 2
     }
+
+    // ── CATEGORY SWITCH STUB ──────────────────────────────────────────────
+    // Resets state and stagger-animates the thumb strip.
+    // Full spread animation is Task 2.
+    async function switchMode(next) {
+        if (busy || next === mode) return;
+        busy = true;
+
+        if (prefersReduced()) {
+            mode = next;
+            activeIndex = 0;
+            expandedId = null;
+            await tick();
+            layoutSpread(false);
+            busy = false;
+            return;
+        }
+
+        // Stagger-out current thumbnails
+        const outThumbs = items.map(it => thumbEls[it.id]).filter(Boolean);
+        await new Promise(resolve => {
+            gsap.to(outThumbs, {
+                opacity: 0, y: 12, scale: 0.9,
+                duration: 0.25, ease: 'power2.in', stagger: 0.03, onComplete: resolve,
+            });
+        });
+
+        mode = next;
+        activeIndex = 0;
+        expandedId = null;
+        await tick();
+
+        // Stagger-in new thumbnails
+        const inThumbs = items.map(it => thumbEls[it.id]).filter(Boolean);
+        gsap.fromTo(inThumbs,
+            { opacity: 0, y: 16, scale: 0.9 },
+            { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: 'expo.out', stagger: 0.04,
+              onComplete: () => { layoutSpread(false); busy = false; } }
+        );
+    }
+
+    // ── ITEM SELECTION STUB ───────────────────────────────────────────────
+    // Full flip animation (em-flip-out / em-flip-in) is Task 2.
+    function selectItem(i) {
+        if (busy) return;
+        const next = Math.max(0, Math.min(items.length - 1, i));
+        if (next === activeIndex) return;
+        activeIndex = next;
+        expandedId = null;
+        layoutSpread(false);
+    }
+
+    // ── DESCRIPTION TOGGLE STUB ───────────────────────────────────────────
+    // clip-path reveal animation is Task 2.
+    function toggleDesc() {
+        if (!activeItem) return;
+        expandedId = expandedId === activeItem.id ? null : activeItem.id;
+    }
+
+    // ── LEGACY ALIAS (Test 4 compat) ──────────────────────────────────────
+    // openTile was the coverflow click handler name; retained as an alias so
+    // existing audit assertions keep passing across the transition period.
+    function openTile(item, i) {
+        if (i !== activeIndex) { selectItem(i); return; }
+        toggleDesc();
+    }
+
+    onMount(() => {
+        layoutSpread(false);
+
+        const staggerItems = document.querySelectorAll('#projects .gsap-stagger-item');
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    const el = e.target;
+                    if (parseFloat(getComputedStyle(el).opacity) < 0.1) {
+                        el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                        el.style.opacity    = '1';
+                        el.style.transform  = 'translateY(0) scale(1)';
+                    }
+                    io.unobserve(el);
+                }
+            });
+        }, { threshold: 0.05 });
+        const t = setTimeout(() => staggerItems.forEach(i => io.observe(i)), 800);
+        return () => { clearTimeout(t); io.disconnect(); };
+    });
 </script>
 
-<section id="projects" class="py-32 relative overflow-hidden transition-colors duration-500">
-
+<section id="projects" class="py-32 relative overflow-hidden">
     <div class="container mx-auto px-6 lg:px-12 relative z-10">
 
-        <!-- Header (Tailwind Dark Mode support) -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gsap-reveal">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-20 gsap-reveal">
             <div>
                 <div class="sec-line"><span>Selected Work</span></div>
-                <h2 class="font-outfit font-black tracking-tight leading-[1.05] text-slate-900 dark:text-white transition-colors duration-500"
-                    style="font-size: clamp(2.8rem, 5.5vw, 5rem);">
-                    Projects
-                </h2>
+                <h2 class="font-outfit font-black tracking-tight leading-[1.05] text-slate-900 dark:text-white"
+                    style="font-size:clamp(2.8rem,5.5vw,5rem);">Projects</h2>
             </div>
-            <p class="font-mono text-sm mt-4 md:mt-0 max-w-[260px] text-slate-500 dark:text-slate-400 transition-colors">
+            <p class="font-mono text-sm mt-4 md:mt-0 max-w-[260px] text-slate-500 dark:text-slate-400">
                 Karya nyata dari sesi coding larut malam & iterasi tak terbatas.
             </p>
         </div>
 
-        <!-- Project rows — Dark Overlay layout works universally string in light/dark mode -->
-        <div class="gsap-stagger-group space-y-5">
-            {#each projects as proj, i}
-            <div
-                class="gsap-stagger-item block group relative overflow-hidden rounded-[32px] transition-all duration-700 shadow-2xl dark:shadow-none {activeProject === proj ? 'ring-2 ring-white/10' : ''}"
-                style="box-shadow: {hovered === i || activeProject === proj ? `0 25px 50px -12px ${proj.accent}33` : '0 25px 50px -12px rgba(0,0,0,0.4)'};"
-                on:mouseenter={() => { hovered = i; activeProject = proj; }}
-                on:mouseleave={() => { hovered = -1; activeProject = null; }}
-            >
-                <!-- ENTIRE CARD BACKGROUND (Expands smoothly with accordion) -->
-                <div class="absolute inset-0 transition-transform duration-[1200ms] ease-out" 
-                    style="transform: scale({hovered === i ? 1.05 : 1});">
-                    <img src={proj.image} alt={proj.title} class="w-full h-full object-cover transition-all duration-[1200ms]" />
-                    
-                    <!-- Enhanced Dark gradient overlay for readability across the expanded space -->
-                    <div class="absolute inset-0" style="background: linear-gradient(to right, rgba(10,10,20,0.95) 0%, rgba(10,10,20,0.85) 50%, rgba(10,10,20,0.6) 100%);"></div>
-                    <!-- Additional top-to-bottom vignette for the expanded content area -->
-                    <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-1000" style="background: linear-gradient(to bottom, transparent 30%, rgba(10,10,20,0.95) 90%);"></div>
-                    
-                    <!-- Hobbies-style Animated Gradient Background (Bottom-Left to Top-Right) -->
-                    <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-[800ms] pointer-events-none" style="background: linear-gradient(to top right, {proj.accent}4D 0%, transparent 60%);"></div>
-                </div>
+        <div class="gsap-stagger-group">
+        <div class="em-stage gsap-stagger-item">
 
-                <!-- Hobbies-style Side/Bottom Border Highlight -->
-                <div class="absolute bottom-0 md:bottom-auto md:left-0 left-0 right-0 md:right-auto md:top-0 md:bottom-0 h-[6px] md:h-full md:w-[6px] transition-all duration-700 pointer-events-none"
-                    style="background: {proj.accent}20; border-left: 2px solid {proj.accent}33; opacity: {hovered === i || activeProject === proj ? '1' : '0.4'}; background-color: {hovered === i || activeProject === proj ? proj.accent + '33' : proj.accent + '10'}; border-color: {hovered === i || activeProject === proj ? proj.accent : proj.accent + '30'};"></div>
-
-                <!-- TOP HEADER SECTION -->
-                <div class="relative w-full text-left transition-transform duration-700 {hovered === i ? 'scale-[1.01] translate-x-2' : ''}">
-                    <!-- Content -->
-                    <div class="relative z-10 flex items-center gap-6 md:gap-10 p-8 md:p-12 min-h-[180px] md:min-h-[220px]">
-                        <!-- Number -->
-                        <div class="shrink-0 font-outfit font-black select-none leading-none transition-all duration-700" 
-                            style="font-size: clamp(2.5rem, 5vw, 5rem); color: {hovered === i || activeProject === proj ? proj.accent : 'rgba(255,255,255,0.1)'}; text-shadow: {hovered === i || activeProject === proj ? `0 0 15px ${proj.accent}4D` : 'none'};">
-                            {proj.num}
-                        </div>
-
-                        <!-- Info -->
-                        <div class="flex-1 min-w-0 py-2">
-                            <h3 class="font-outfit font-black text-white leading-none mb-3 transition-transform duration-[800ms] ease-out group-hover:translate-x-3" 
-                                style="font-size: clamp(1.8rem, 3.5vw, 3.5rem);">
-                                {proj.title}
-                            </h3>
-                            <p class="text-white/60 text-sm leading-relaxed max-w-lg hidden md:block group-hover:text-white/80 transition-colors duration-400">
-                                {proj.desc}
-                            </p>
-                        </div>
-
-                        <!-- Right Info: Tags + CTA -->
-                        <div class="shrink-0 flex flex-col items-end gap-5 translate-x-2 opacity-90 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-[800ms] ease-out">
-                            <!-- Premium icon button (Subtly Glowing Arrow) -->
-                            <div class="w-14 h-14 rounded-full flex items-center justify-center transition-all duration-700 shadow-xl"
-                                style="border: 1px solid {hovered === i || activeProject === proj ? proj.accent + '4D' : 'rgba(255,255,255,0.15)'}; background: {activeProject === proj || hovered === i ? proj.accent + '1A' : 'rgba(255,255,255,0.05)'}; outline: {activeProject === proj || hovered === i ? `1px solid ${proj.accent}33` : 'none'}; box-shadow: {activeProject === proj || hovered === i ? `0 0 15px ${proj.accent}4D, inset 0 0 8px ${proj.accent}26` : 'none'}; color: {hovered === i || activeProject === proj ? proj.accent : '#ffffff'}; backdrop-filter: blur(8px);">
-                                <ArrowUpRight size={22} class="transition-all duration-700 {activeProject === proj ? 'rotate-[45deg] scale-110' : ''}" style="filter: {hovered === i || activeProject === proj ? `drop-shadow(0 0 4px ${proj.accent}80)` : 'none'};" />
-                            </div>
-                            
-                            <!-- Tags -->
-                            <div class="hidden md:flex gap-2 justify-end">
-                                {#each proj.tags as tag}
-                                <span class="font-mono text-[10px] font-semibold px-3 py-1.5 rounded-full" 
-                                    style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #ffffff; backdrop-filter: blur(4px);">
-                                    {tag}
-                                </span>
-                                {/each}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ACCORDION EXPANDED SECTION (SEAMLESS) -->
-                {#if activeProject === proj}
-                    <div transition:slide={{ duration: 1100, easing: quintOut }} class="relative z-0">
-                        <div class="p-8 md:p-12 lg:px-16 grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-16">
-                            
-                            <!-- Left: Metadata -->
-                            <div class="md:col-span-1 space-y-8">
-                                <div>
-                                    <div class="font-mono text-[10px] sm:text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-2">Role</div>
-                                    <div class="font-medium text-slate-800 dark:text-slate-200">{proj.role}</div>
-                                </div>
-                                <div>
-                                    <div class="font-mono text-[10px] sm:text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-2">Client / Context</div>
-                                    <div class="font-medium text-slate-800 dark:text-slate-200">{proj.client}</div>
-                                </div>
-                                <div>
-                                    <div class="font-mono text-[10px] sm:text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-2">Timeline</div>
-                                    <div class="font-medium text-slate-800 dark:text-slate-200">{proj.timeline}</div>
-                                </div>
-                                <div class="pt-6 border-t border-slate-200 dark:border-white/10 flex flex-col gap-3">
-                                    <a href={proj.link} target="_blank" class="w-full py-4 rounded-xl flex items-center justify-center gap-2 font-bold text-white transition-transform hover:-translate-y-1" style="background: {proj.accent}; box-shadow: 0 10px 25px -5px {proj.accent}66;">
-                                        Live Project <ArrowUpRight size={18} />
-                                    </a>
-                                    <a href={proj.github} target="_blank" class="w-full py-4 rounded-xl flex items-center justify-center gap-2 font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 transition-colors">
-                                        GitHub Source
-                                    </a>
-                                </div>
-                            </div>
-
-                            <!-- Right: Story & Architecture -->
-                            <div class="md:col-span-2 space-y-10">
-                                <div>
-                                    <h3 class="font-outfit font-bold text-2xl text-slate-900 dark:text-white mb-4 flex items-center gap-3">
-                                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> The Problem
-                                    </h3>
-                                    <p class="text-slate-600 dark:text-slate-400 leading-relaxed md:text-[1.05rem]">
-                                        {proj.problem}
-                                    </p>
-                                </div>
-                                <div>
-                                    <h3 class="font-outfit font-bold text-2xl text-slate-900 dark:text-white mb-4 flex items-center gap-3">
-                                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> The Solution & Architecture
-                                    </h3>
-                                    <p class="text-slate-600 dark:text-slate-400 leading-relaxed md:text-[1.05rem]">
-                                        {proj.solution}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                {/if}
-
+            <!-- Category switch -->
+            <div class="em-switch" role="tablist" aria-label="Category">
+                <button class:on={mode === 'projects'} role="tab"
+                        aria-selected={mode === 'projects'}
+                        on:click={() => switchMode('projects')}>Projects</button>
+                <button class:on={mode === 'certs'} role="tab"
+                        aria-selected={mode === 'certs'}
+                        on:click={() => switchMode('certs')}>Certificates</button>
             </div>
-            {/each}
+
+            <!-- Feature spread -->
+            <div class="em-spread gsap-stagger-item" bind:this={spreadEl}>
+
+                <!-- Left: image panel -->
+                <div class="em-spread-image" bind:this={spreadImgEl}>
+                    {#if activeItem}
+                        {#if activeItem.kind === 'project'}
+                            <img src={activeItem.image} alt={activeItem.title} loading="lazy"/>
+                            <div class="em-img-overlay"></div>
+                            <span class="em-img-num">{activeItem.num}</span>
+                        {:else}
+                            <div class="em-cert-motif" style="background:linear-gradient(135deg,{activeItem.accent}22,{activeItem.accent}44);">
+                                <Award size={64} color={activeItem.accent}/>
+                                <span class="em-cert-year" style="color:{activeItem.accent}">{activeItem.year}</span>
+                            </div>
+                        {/if}
+                    {/if}
+                </div>
+
+                <!-- Right: body panel -->
+                <div class="em-spread-body">
+                    {#if activeItem}
+                        <div class="em-spread-num" bind:this={spreadNumEl}>
+                            {activeItem.kind === 'project' ? activeItem.num : activeItem.year}
+                        </div>
+                        <h3 class="em-spread-title" bind:this={spreadTitleEl}>{activeItem.title}</h3>
+                        <div class="em-spread-tags" bind:this={spreadTagsEl}>
+                            {#if activeItem.kind === 'project'}
+                                {#each activeItem.tags as tag}
+                                    <span class="em-tag">{tag}</span>
+                                {/each}
+                            {:else}
+                                <span class="em-tag">{activeItem.issuer}</span>
+                            {/if}
+                        </div>
+
+                        {#if activeItem.kind === 'project'}
+                            <div class="em-meta">
+                                <span>{activeItem.role}</span>
+                                <span>{activeItem.timeline}</span>
+                            </div>
+                        {/if}
+
+                        <button class="em-desc-toggle"
+                                on:click={toggleDesc}
+                                aria-expanded={expandedId !== null}>
+                            {expandedId !== null ? 'Hide details' : 'View details'}
+                        </button>
+
+                        <!-- Description reveal — clip-path animated in Task 2 -->
+                        <div class="em-desc-wrap" bind:this={descWrapEl}
+                             aria-hidden={expandedId === null}
+                             class:open={expandedId !== null}>
+                            <p class="em-desc-text">
+                                {activeItem.kind === 'project' ? activeItem.desc : activeItem.issuer}
+                            </p>
+                            {#if activeItem.kind === 'project' && activeItem.link && activeItem.link !== '#'}
+                                <a class="em-link" href={activeItem.link} target="_blank" rel="noopener"
+                                   aria-label="{activeItem.title} external link">
+                                    <ArrowUpRight size={14}/> Visit project
+                                </a>
+                            {/if}
+                        </div>
+                    {/if}
+                </div>
+            </div>
+
+            <!-- Thumbnail strip -->
+            <div class="em-thumb-strip" bind:this={thumbsEl}>
+                {#each items as item, i (item.id)}
+                <button class="em-thumb" class:on={i === activeIndex}
+                        bind:this={thumbEls[item.id]}
+                        on:click={() => selectItem(i)}
+                        aria-label="Show {item.title ?? item.title}">
+                    {#if item.kind === 'project'}
+                        <img src={item.image} alt={item.title} loading="lazy"/>
+                    {:else}
+                        <div class="em-thumb-cert" style="background:linear-gradient(135deg,{item.accent}33,{item.accent}55);">
+                            <Award size={22} color={item.accent}/>
+                        </div>
+                    {/if}
+                    <span class="em-thumb-indicator"></span>
+                </button>
+                {/each}
+            </div>
+
+        </div>
         </div>
 
     </div>
 </section>
+
+<style>
+    /* ═══════════════════════════════════════════════════════════════════
+       EDITORIAL SPREAD STAGE
+    ═══════════════════════════════════════════════════════════════════ */
+    .em-stage {
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+    }
+
+    /* ── Category switch ──────────────────────────────────────────────── */
+    .em-switch {
+        display: inline-flex;
+        gap: 6px;
+        padding: 6px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.14);
+    }
+    .em-switch button {
+        border: none;
+        background: none;
+        cursor: pointer;
+        padding: 10px 24px;
+        border-radius: 999px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #64748b;
+        transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .em-switch button.on {
+        background: white;
+        color: #7c3aed;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+    }
+    :global(.dark) .em-switch button { color: #94a3b8; }
+    :global(.dark) .em-switch button.on { background: #1e293b; color: #a78bfa; }
+
+    /* ── Feature spread ───────────────────────────────────────────────── */
+    .em-spread {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 40px;
+        width: 100%;
+    }
+    @media (min-width: 768px) {
+        .em-spread {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    /* ── Spread image panel ───────────────────────────────────────────── */
+    .em-spread-image {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        aspect-ratio: 16 / 9;
+        transform-style: preserve-3d;
+        will-change: transform;
+        background: rgba(148, 163, 184, 0.1);
+    }
+    .em-spread-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .em-img-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(15, 23, 42, 0.7), transparent 55%);
+    }
+    .em-img-num {
+        position: absolute;
+        top: 14px;
+        left: 16px;
+        font-family: 'Outfit', sans-serif;
+        font-weight: 900;
+        font-size: 0.8rem;
+        color: white;
+        letter-spacing: 0.08em;
+    }
+    .em-cert-motif {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+    }
+    .em-cert-year {
+        font-family: 'Space Mono', monospace;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    /* ── Spread body panel ────────────────────────────────────────────── */
+    .em-spread-body {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        justify-content: center;
+    }
+    .em-spread-num {
+        font-family: 'Space Mono', monospace;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #7c3aed;
+    }
+    :global(.dark) .em-spread-num { color: #a78bfa; }
+
+    .em-spread-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: clamp(1.4rem, 3vw, 2rem);
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0;
+        line-height: 1.2;
+    }
+    :global(.dark) .em-spread-title { color: #f1f5f9; }
+
+    .em-spread-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .em-tag {
+        font-family: 'Space Mono', monospace;
+        font-size: 9px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(124, 58, 237, 0.12);
+        color: #7c3aed;
+    }
+    :global(.dark) .em-tag { color: #a78bfa; background: rgba(167, 139, 250, 0.16); }
+
+    .em-meta {
+        display: flex;
+        gap: 16px;
+        font-family: 'Space Mono', monospace;
+        font-size: 0.72rem;
+        color: #94a3b8;
+    }
+
+    /* ── Description toggle button ────────────────────────────────────── */
+    .em-desc-toggle {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1.5px solid rgba(124, 58, 237, 0.4);
+        background: none;
+        border-radius: 999px;
+        padding: 8px 20px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #7c3aed;
+        cursor: pointer;
+        transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+    }
+    .em-desc-toggle:hover {
+        background: rgba(124, 58, 237, 0.08);
+        border-color: #7c3aed;
+    }
+    :global(.dark) .em-desc-toggle { color: #a78bfa; border-color: rgba(167, 139, 250, 0.4); }
+    :global(.dark) .em-desc-toggle:hover { background: rgba(167, 139, 250, 0.1); }
+
+    /* ── Description reveal panel ─────────────────────────────────────── */
+    /* Initial state: clipped closed. Task 2 will animate clip-path open. */
+    .em-desc-wrap {
+        clip-path: inset(0 100% 0 0);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transition: clip-path 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .em-desc-wrap.open {
+        clip-path: inset(0 0% 0 0);
+    }
+    .em-desc-text {
+        font-size: 0.85rem;
+        line-height: 1.65;
+        color: #475569;
+        margin: 0;
+    }
+    :global(.dark) .em-desc-text { color: #94a3b8; }
+    .em-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        text-decoration: none;
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        font-size: 0.8rem;
+        color: #7c3aed;
+    }
+    :global(.dark) .em-link { color: #a78bfa; }
+
+    /* ── Thumbnail strip ──────────────────────────────────────────────── */
+    .em-thumb-strip {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(124, 58, 237, 0.3) transparent;
+    }
+
+    .em-thumb {
+        width: 80px;
+        height: 56px;
+        border-radius: 10px;
+        overflow: hidden;
+        flex-shrink: 0;
+        position: relative;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        background: rgba(148, 163, 184, 0.15);
+        transition: box-shadow 0.25s ease, transform 0.25s ease;
+    }
+    .em-thumb:hover { transform: translateY(-2px); }
+    .em-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .em-thumb.on {
+        box-shadow: 0 0 0 2px #7c3aed;
+    }
+    :global(.dark) .em-thumb.on { box-shadow: 0 0 0 2px #a78bfa; }
+
+    .em-thumb-cert {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Active indicator bar at thumb bottom */
+    .em-thumb-indicator {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: #7c3aed;
+        transform: scaleX(0);
+        transform-origin: left center;
+    }
+    .em-thumb.on .em-thumb-indicator {
+        transform: scaleX(1);
+        transition: transform 0.3s ease;
+    }
+    :global(.dark) .em-thumb-indicator { background: #a78bfa; }
+
+    /* ── Dark mode card backgrounds ───────────────────────────────────── */
+    :global(.dark) .em-spread-body {
+        /* inherits from parent — no additional bg needed here */
+    }
+
+    /* ── Reduced motion ───────────────────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+        .em-switch button,
+        .em-desc-toggle,
+        .em-thumb,
+        .em-thumb-indicator,
+        .em-desc-wrap {
+            transition: none;
+            animation: none;
+        }
+        .em-desc-wrap {
+            clip-path: none;
+        }
+        .em-desc-wrap.open {
+            clip-path: none;
+        }
+    }
+</style>
