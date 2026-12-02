@@ -5,11 +5,62 @@
 
     // ── DATA (unchanged) ──────────────────────────────────────────────────
     const projects = [
-        { num:'01', title:'Stellar Hub',       desc:'Komunitas astronomi interaktif — data NASA diubah jadi postingan diskusi layaknya timeline sosial.',                 image:'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=600&q=75', tags:['React','NASA API','Chart.js'],         link:'https://stellar-hub-i5zx.vercel.app/', accent:'#7c3aed', role:'Front-End Architect',  timeline:'4 Weeks'  },
-        { num:'02', title:'CUPID Photobooth',   desc:'Web-based photo booth dengan filter kamera live, frame overlay, dan sharing instan via browser.',                   image:'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&q=75', tags:['React','Canvas API','WebRTC'],         link:'https://cupidphotobooth.netlify.app/', accent:'#db2777', role:'Full-Stack Developer', timeline:'6 Weeks'  },
-        { num:'03', title:'QHealth Forum',      desc:'Platform forum kesehatan dengan sistem tanya-jawab, voting kredibilitas, dan kategori spesialisasi.',               image:'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=600&q=75', tags:['Laravel','MySQL','Bootstrap'],        link:'#',                                   accent:'#059669', role:'Backend Engineer',     timeline:'3 Months' },
-        { num:'04', title:'QHealth Mobile',     desc:'Native mobile app QHealth dengan UX yang dioptimasi penuh dan fitur push-notification tele-konsultasi.',           image:'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=600&q=75', tags:['React Native','Laravel API','Redux'], link:'#',                                   accent:'#0891b2', role:'Mobile App Developer', timeline:'2 Months' },
-        { num:'05', title:'Scolify',            desc:'Platform manajemen sekolah terpadu untuk SMP & SMA — absensi digital, nilai, jadwal, komunikasi guru-siswa.',     image:'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=600&q=75', tags:['Laravel','MySQL','React','REST API'], link:'#',                                   accent:'#f59e0b', role:'Full-Stack Developer', timeline:'4 Months' },
+        {
+            num: '01', title: 'Stellar Hub',
+            desc: 'Komunitas astronomi interaktif — mengubah data mentah dari NASA menjadi sebuah postingan diskusi layaknya timeline sosial media.',
+            image: 'assets/image.png',
+            tags: ['React', 'NASA API', 'Chart.js'],
+            link: 'https://stellar-hub-i5zx.vercel.app/',
+            github: '#',
+            accent: '#7c3aed',
+            client: 'Personal Community Build',
+            role: 'Front-End Architect',
+            timeline: '4 Weeks',
+            problem: 'Tidak adanya platform spesifik bagi pecinta astronomi untuk mendiskusikan data dari NASA. Selama ini sumber data terpisah dan tidak memiliki fitur interaksi sosial (comments, share, post) layaknya sebuah komunitas.',
+            solution: 'Mengintegrasikan NASA Open API dengan arsitektur timeline sosial menggunakan React. Data raksasa seperti APOD & Mars Rover Gallery di-parsing secara otomatis menjadi template postingan siap-diskusi. Dioptimasi dengan state management untuk interaksi real-time tanpa delay.'
+        },
+        {
+            num: '02', title: 'CUPID Photobooth',
+            desc: 'Web-based photo booth interaktif dengan filter kamera live, frame, dan sharing instan.',
+            image: 'assets/image1.png',
+            tags: ['React', 'Canvas API', 'WebRTC'],
+            link: 'https://cupidphotobooth.netlify.app/',
+            github: '#',
+            accent: '#db2777',
+            client: 'Digital Agency Event',
+            role: 'Full-Stack Developer',
+            timeline: '6 Weeks',
+            problem: 'Klien event organizer butuh solusi foto booth digital yang bisa berjalan langsung di browser tanpa install aplikasi, mendukung banyak gaya frame, dan mudah dishare ke social media saat itu juga.',
+            solution: 'Membangun web app menggunakan Canvas API dan WebRTC untuk menangkap feed kamera secara live di browser. Sistem frame overlay dirender secara real-time menggunakan layer compositing. Output foto langsung bisa diunduh atau dibagikan via native share API.'
+        },
+        {
+            num: '03', title: 'QHealth Forum',
+            desc: 'Platform forum kesehatan dengan sistem tanya-jawab, voting kredibilitas, dan kategori spesialisasi.',
+            image: 'assets/image3.png',
+            tags: ['Laravel', 'MySQL', 'Bootstrap'],
+            link: '#',
+            github: '#',
+            accent: '#059669',
+            client: 'Academic Project',
+            role: 'Backend Engineer',
+            timeline: '3 Months',
+            problem: 'Masyarakat Indonesia seringkali mendapatkan informasi kesehatan dari sumber yang tidak terverifikasi di sosial media. Tidak ada forum khusus dengan sistem validasi kredibilitas untuk memastikan jawaban dari tenaga medis.',
+            solution: 'Membangun sistem forum Q&A dengan role-based access (Pasien, Dokter, Admin). Jawaban dokter mendapatkan credibility badge dan voting sistem untuk memastikan kualitas informasi. Fitur kategori spesialisasi memudahkan pencarian informasi medis yang spesifik.'
+        },
+        {
+            num: '04', title: 'QHealth Mobile',
+            desc: 'Native mobile app QHealth dengan UX yang dioptimasi penuh untuk penggunaan mobile.',
+            image: 'assets/image4.png',
+            tags: ['React Native', 'Laravel API', 'Redux'],
+            link: '#',
+            github: '#',
+            accent: '#0891b2',
+            client: 'Academic Project',
+            role: 'Mobile App Developer',
+            timeline: '2 Months',
+            problem: 'Versi web QHealth tidak memberikan pengalaman mobile yang optimal. User membutuhkan notifikasi push untuk jawaban dokter dan antarmuka yang disesuaikan untuk layar kecil dengan navigasi satu tangan.',
+            solution: 'Mengembangkan aplikasi React Native yang terhubung dengan Laravel API QHealth. Implementasi Redux untuk state management yang konsisten, push notification via FCM untuk real-time updates, dan UI/UX yang didesain ulang khusus untuk interaksi mobile.'
+        },
     ];
 
     const certificates = [
@@ -295,22 +346,10 @@
             <!-- Feature spread -->
             <div class="em-spread gsap-stagger-item" bind:this={spreadEl}>
 
-                <!-- Left: image panel -->
+                <!-- Left: image panel — content injected exclusively by layoutSpread() -->
                 <div class="em-spread-image" bind:this={spreadImgEl}
                      on:mousemove={handleParallax}
                      on:mouseleave={resetParallax}>
-                    {#if activeItem}
-                        {#if activeItem.kind === 'project'}
-                            <img src={activeItem.image} alt={activeItem.title} loading="lazy"/>
-                            <div class="em-img-overlay"></div>
-                            <span class="em-img-num">{activeItem.num}</span>
-                        {:else}
-                            <div class="em-cert-motif" style="background:linear-gradient(135deg,{activeItem.accent}22,{activeItem.accent}44);">
-                                <Award size={64} color={activeItem.accent}/>
-                                <span class="em-cert-year" style="color:{activeItem.accent}">{activeItem.year}</span>
-                            </div>
-                        {/if}
-                    {/if}
                 </div>
 
                 <!-- Right: body panel -->
