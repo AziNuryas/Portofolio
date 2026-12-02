@@ -30,36 +30,36 @@
             client: 'Digital Agency Event',
             role: 'Full-Stack Developer',
             timeline: '6 Weeks',
-            problem: 'Klien event organizer butuh solusi foto booth digital yang bisa berjalan langsung di browser tanpa install aplikasi, mendukung banyak gaya frame, dan mudah dishare ke social media saat itu juga.',
-            solution: 'Membangun web app menggunakan Canvas API dan WebRTC untuk menangkap feed kamera secara live di browser. Sistem frame overlay dirender secara real-time menggunakan layer compositing. Output foto langsung bisa diunduh atau dibagikan via native share API.'
+            problem: 'Banyak event organizer masih bergantung pada software photobooth desktop yang kaku dan lambat. Klien membutuhkan solusi 100% web-based yang bisa menempel logo/frame secara real-time dari kamera HP/webcam.',
+            solution: 'Membangun SPA menggunakan React DOM dan Canvas API. Memanfaatkan WebRTC untuk live video streaming di browser dengan latensi rendah, serta algoritma custom untuk menggabungkan frame overlay dengan snapshot dalam hitungan milidetik.'
         },
         {
             num: '03', title: 'QHealth Forum',
-            desc: 'Platform forum kesehatan dengan sistem tanya-jawab, voting kredibilitas, dan kategori spesialisasi.',
+            desc: 'Platform forum diskusi kesehatan: tanya-jawab, voting, dan kategori spesialisasi.',
             image: 'assets/image3.png',
             tags: ['Laravel', 'MySQL', 'Bootstrap'],
             link: '#',
             github: '#',
             accent: '#059669',
-            client: 'Academic Project',
+            client: 'Medical Startup Hub',
             role: 'Backend Engineer',
             timeline: '3 Months',
-            problem: 'Masyarakat Indonesia seringkali mendapatkan informasi kesehatan dari sumber yang tidak terverifikasi di sosial media. Tidak ada forum khusus dengan sistem validasi kredibilitas untuk memastikan jawaban dari tenaga medis.',
-            solution: 'Membangun sistem forum Q&A dengan role-based access (Pasien, Dokter, Admin). Jawaban dokter mendapatkan credibility badge dan voting sistem untuk memastikan kualitas informasi. Fitur kategori spesialisasi memudahkan pencarian informasi medis yang spesifik.'
+            problem: 'Pasien sulit mendapatkan verifikasi opini kedua dari dokter karena forum publik dicampur dengan informasi hoaks dan tanpa ada sistem voting kredibilitas.',
+            solution: 'Mengembangkan arsitektur Backend monolithic Laravel dengan database relasional MySQL yang solid. Sistem ACL (Access Control List) custom membedakan User awam dan Dokter *verified*, serta mengimplementasi sistem upvote/downvote ala Reddit untuk validasi keakuratan medis.'
         },
         {
             num: '04', title: 'QHealth Mobile',
-            desc: 'Native mobile app QHealth dengan UX yang dioptimasi penuh untuk penggunaan mobile.',
+            desc: 'Versi mobile QHealth dengan UX dioptimasi penuh untuk native mobile experience.',
             image: 'assets/image4.png',
             tags: ['React Native', 'Laravel API', 'Redux'],
             link: '#',
             github: '#',
             accent: '#0891b2',
-            client: 'Academic Project',
+            client: 'Medical Startup Hub',
             role: 'Mobile App Developer',
             timeline: '2 Months',
-            problem: 'Versi web QHealth tidak memberikan pengalaman mobile yang optimal. User membutuhkan notifikasi push untuk jawaban dokter dan antarmuka yang disesuaikan untuk layar kecil dengan navigasi satu tangan.',
-            solution: 'Mengembangkan aplikasi React Native yang terhubung dengan Laravel API QHealth. Implementasi Redux untuk state management yang konsisten, push notification via FCM untuk real-time updates, dan UI/UX yang didesain ulang khusus untuk interaksi mobile.'
+            problem: 'User base membutuhkan interaksi lebih cepat di platform mobile ketimbang PWA atau browser mobile biasa, terutama untuk push-notification jadwal tele-konsultasi.',
+            solution: 'Memporting inti logika QHealth menjadi Native App lewat React Native. Memanfaatkan Redux Toolkit untuk state management offline sementara dan REST API Laravel untuk sinkronisasi async.'
         },
     ];
 
