@@ -36,6 +36,9 @@
         thumbsEl, descWrapEl;
     let thumbEls = {};
 
+    // ── QUICKTO HANDLES (parallax) ────────────────────────────────────────
+    let qtRotX, qtRotY;
+
     // ── REACTIVE ──────────────────────────────────────────────────────────
     $: items      = mode === 'projects' ? projectItems : certItems;
     $: activeItem = items[activeIndex] ?? items[0];
@@ -44,17 +47,61 @@
     const prefersReduced = () =>
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // ── LAYOUT STUB (Task 1) ──────────────────────────────────────────────
-    // Full page-flip animation is Task 2.
-    // For now: instant placement when animate===false or reduced-motion,
-    // otherwise return early (Task 2 will fill the animated path).
+    // ── LAYOUT SPREAD ────────────────────────────────────────────────────
+    // Injects activeItem data directly into DOM refs (no Svelte reactivity).
+    // When animate===false or reduced-motion: also resets spread transform.
+    // Otherwise: data injection only — animation is driven by selectItem.
     function layoutSpread(animate = true) {
-        if (!spreadEl) return;
+        if (!spreadEl || !activeItem) return;
+
+        // Inject number / year
+        if (spreadNumEl) {
+            spreadNumEl.textContent = activeItem.kind === 'project'
+                ? activeItem.num
+                : activeItem.year;
+        }
+
+        // Inject title
+        if (spreadTitleEl) {
+            spreadTitleEl.textContent = activeItem.title;
+        }
+
+        // Inject tags
+        if (spreadTagsEl) {
+            if (activeItem.kind === 'project') {
+                spreadTagsEl.innerHTML = activeItem.tags
+                    .map(t => `<span class="em-tag">${t}</span>`)
+                    .join('');
+            } else {
+                spreadTagsEl.innerHTML = `<span class="em-tag">${activeItem.issuer}</span>`;
+            }
+        }
+
+        // Inject image / cert motif
+        if (spreadImgEl) {
+            if (activeItem.kind === 'project') {
+                spreadImgEl.innerHTML = `
+                    <img src="${activeItem.image}" alt="${activeItem.title}"
+                         style="width:100%;height:100%;object-fit:cover;display:block;" loading="lazy"/>
+                    <div class="em-img-overlay"></div>
+                    <span class="em-img-num">${activeItem.num}</span>`;
+            } else {
+                spreadImgEl.innerHTML = `
+                    <div class="em-cert-motif" style="background:linear-gradient(135deg,${activeItem.accent}22,${activeItem.accent}44);width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24"
+                             fill="none" stroke="${activeItem.accent}" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="8" r="6"/>
+                            <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>
+                        </svg>
+                        <span style="font-family:'Space Mono',monospace;font-size:1rem;font-weight:700;color:${activeItem.accent}">${activeItem.year}</span>
+                    </div>`;
+            }
+        }
+
         if (!animate || prefersReduced()) {
             gsap.set(spreadEl, { opacity: 1, rotateY: 0, x: 0 });
-            return;
         }
-        // animated path — implemented in Task 2
     }
 
     // ── CATEGORY SWITCH STUB ──────────────────────────────────────────────
@@ -97,22 +144,87 @@
         );
     }
 
-    // ── ITEM SELECTION STUB ───────────────────────────────────────────────
-    // Full flip animation (em-flip-out / em-flip-in) is Task 2.
+    // ── ITEM SELECTION ────────────────────────────────────────────────────
+    // Page-flip transition: flip-out current spread, swap data, flip-in new.
     function selectItem(i) {
         if (busy) return;
         const next = Math.max(0, Math.min(items.length - 1, i));
         if (next === activeIndex) return;
-        activeIndex = next;
-        expandedId = null;
-        layoutSpread(false);
+        busy = true;
+
+        if (prefersReduced()) {
+            activeIndex = next;
+            expandedId = null;
+            tick().then(() => { layoutSpread(false); busy = false; });
+            return;
+        }
+
+        const tl = gsap.timeline();
+
+        // Flip out
+        tl.to(spreadEl, {
+            rotateY: -15, x: -40, opacity: 0,
+            duration: 0.35, ease: 'power2.in',
+        }, 'em-flip-out');
+
+        // At 0.3s: swap data and flip in
+        tl.call(() => {
+            activeIndex = next;
+            expandedId = null;
+            tick().then(() => {
+                layoutSpread(false);
+                gsap.fromTo(spreadEl,
+                    { rotateY: 15, x: 40, opacity: 0 },
+                    { rotateY: 0, x: 0, opacity: 1, duration: 0.45, ease: 'expo.out',
+                      onComplete: () => { busy = false; } }
+                );
+            });
+        }, null, 0.3);
+
+        // Marker label for test assertion
+        tl.addLabel('em-flip-in', 0.3);
     }
 
-    // ── DESCRIPTION TOGGLE STUB ───────────────────────────────────────────
-    // clip-path reveal animation is Task 2.
+    // ── DESCRIPTION TOGGLE ───────────────────────────────────────────────
+    // clip-path reveal: inset(0 100% 0 0) → inset(0 0% 0 0) on open,
+    // reverse on close.
     function toggleDesc() {
         if (!activeItem) return;
-        expandedId = expandedId === activeItem.id ? null : activeItem.id;
+        if (prefersReduced()) {
+            expandedId = expandedId !== null ? null : activeItem.id;
+            return;
+        }
+        if (expandedId !== null) {
+            // Close
+            gsap.to(descWrapEl, {
+                clipPath: 'inset(0 100% 0 0)',
+                duration: 0.4, ease: 'power2.in',
+                onComplete: () => { expandedId = null; }
+            });
+        } else {
+            // Open
+            expandedId = activeItem.id;
+            tick().then(() => {
+                gsap.fromTo(descWrapEl,
+                    { clipPath: 'inset(0 100% 0 0)' },
+                    { clipPath: 'inset(0 0% 0 0)', duration: 0.5, ease: 'expo.out' }
+                );
+            });
+        }
+    }
+
+    // ── PARALLAX ──────────────────────────────────────────────────────────
+    function handleParallax(e) {
+        if (!spreadEl || !qtRotX || !qtRotY) return;
+        const rect = spreadEl.getBoundingClientRect();
+        const rx = ((e.clientY - rect.top)  / rect.height - 0.5) * -12; // ±6 deg
+        const ry = ((e.clientX - rect.left) / rect.width  - 0.5) *  16; // ±8 deg
+        qtRotX(rx);
+        qtRotY(ry);
+    }
+    function resetParallax() {
+        if (qtRotX) qtRotX(0);
+        if (qtRotY) qtRotY(0);
     }
 
     // ── LEGACY ALIAS (Test 4 compat) ──────────────────────────────────────
@@ -125,6 +237,9 @@
 
     onMount(() => {
         layoutSpread(false);
+
+        qtRotX = gsap.quickTo(spreadEl, 'rotationX', { duration: 0.5, ease: 'power3.out' });
+        qtRotY = gsap.quickTo(spreadEl, 'rotationY', { duration: 0.5, ease: 'power3.out' });
 
         const staggerItems = document.querySelectorAll('#projects .gsap-stagger-item');
         const io = new IntersectionObserver((entries) => {
@@ -177,7 +292,9 @@
             <div class="em-spread gsap-stagger-item" bind:this={spreadEl}>
 
                 <!-- Left: image panel -->
-                <div class="em-spread-image" bind:this={spreadImgEl}>
+                <div class="em-spread-image" bind:this={spreadImgEl}
+                     on:mousemove={handleParallax}
+                     on:mouseleave={resetParallax}>
                     {#if activeItem}
                         {#if activeItem.kind === 'project'}
                             <img src={activeItem.image} alt={activeItem.title} loading="lazy"/>
