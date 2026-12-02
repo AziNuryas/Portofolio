@@ -538,16 +538,12 @@
         .em-switch button,
         .em-desc-toggle,
         .em-thumb,
-        .em-thumb-indicator,
-        .em-desc-wrap {
+        .em-thumb-indicator {
             transition: none;
             animation: none;
         }
-        .em-desc-wrap {
-            clip-path: none;
-        }
-        .em-desc-wrap.open {
-            clip-path: none;
-        }
+        /* Do NOT remove clip-path from .em-desc-wrap here —
+           its open/closed state is controlled by GSAP set() so
+           the toggle still works without animation. */
     }
 </style>
