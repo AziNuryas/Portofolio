@@ -104,9 +104,9 @@
         }
     }
 
-    // ── CATEGORY SWITCH STUB ──────────────────────────────────────────────
-    // Resets state and stagger-animates the thumb strip.
-    // Full spread animation is Task 2.
+    // ── CATEGORY SWITCH ───────────────────────────────────────────────────
+    // Stagger-animates old thumbs + spread out, swaps mode, stagger-animates
+    // new thumbs + spread in. Guards against re-entrant calls via `busy`.
     async function switchMode(next) {
         if (busy || next === mode) return;
         busy = true;
@@ -121,27 +121,31 @@
             return;
         }
 
-        // Stagger-out current thumbnails
-        const outThumbs = items.map(it => thumbEls[it.id]).filter(Boolean);
-        await new Promise(resolve => {
-            gsap.to(outThumbs, {
-                opacity: 0, y: 12, scale: 0.9,
-                duration: 0.25, ease: 'power2.in', stagger: 0.03, onComplete: resolve,
-            });
+        // Collect outgoing: all current thumbs + the spread panel
+        const outgoing = [...Object.values(thumbEls).filter(Boolean), spreadEl];
+
+        gsap.to(outgoing, {
+            opacity: 0, y: 20,
+            duration: 0.28, ease: 'power2.in', stagger: 0.04,
+            onComplete() {
+                mode = next;
+                activeIndex = 0;
+                expandedId = null;
+                tick().then(() => {
+                    layoutSpread(false);
+                    // Collect incoming: new thumbs + spread panel
+                    const incoming = [...Object.values(thumbEls).filter(Boolean), spreadEl];
+                    gsap.fromTo(incoming,
+                        { opacity: 0, y: 28 },
+                        {
+                            opacity: 1, y: 0,
+                            duration: 0.45, ease: 'expo.out', stagger: 0.05,
+                            onComplete: () => { busy = false; },
+                        }
+                    );
+                });
+            },
         });
-
-        mode = next;
-        activeIndex = 0;
-        expandedId = null;
-        await tick();
-
-        // Stagger-in new thumbnails
-        const inThumbs = items.map(it => thumbEls[it.id]).filter(Boolean);
-        gsap.fromTo(inThumbs,
-            { opacity: 0, y: 16, scale: 0.9 },
-            { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: 'expo.out', stagger: 0.04,
-              onComplete: () => { layoutSpread(false); busy = false; } }
-        );
     }
 
     // ── ITEM SELECTION ────────────────────────────────────────────────────
