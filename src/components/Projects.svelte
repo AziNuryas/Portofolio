@@ -92,6 +92,7 @@
     ];
 
     const certificates = [
+        { title:'Magang Web Developer Intern',         issuer:'CV Netmedia Komunika',     year:'2026', accent:'#e11d48', number:'SU/NETD/26/IX/04', period:'19 Jan – 30 Jun 2026' },
         { title:'Belajar Dasar Pemrograman Web',      issuer:'Dicoding Indonesia',       year:'2024', accent:'#7c3aed' },
         { title:'Belajar Aplikasi Back-End',           issuer:'Dicoding Indonesia',       year:'2024', accent:'#0891b2' },
         { title:'Belajar Fundamental Aplikasi Web',    issuer:'Dicoding Indonesia',       year:'2024', accent:'#059669' },
@@ -479,6 +480,11 @@
                             <div class="em-meta">
                                 <span>{activeItem.role}</span>
                                 <span>{activeItem.timeline}</span>
+                            </div>
+                        {:else if activeItem.period || activeItem.number}
+                            <div class="em-meta">
+                                {#if activeItem.period}<span>{activeItem.period}</span>{/if}
+                                {#if activeItem.number}<span>{activeItem.number}</span>{/if}
                             </div>
                         {/if}
 
