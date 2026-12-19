@@ -340,6 +340,13 @@
     border-color: rgba(59, 130, 246, 0.14);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
   }
+  @media (max-width: 860px) {
+    .tl-card {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    :global(.dark) .tl-card { background: rgba(7, 14, 33, 0.92); }
+  }
 
   /* Rail dot */
   .tl-card::after {

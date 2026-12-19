@@ -22,6 +22,16 @@
     ];
 
     onMount(() => {
+        // Phones / reduced-motion: skip the entry timeline and typewriter
+        // timers so the hero paints instantly and stays idle while scrolling.
+        const lightMode =
+            window.matchMedia("(max-width: 860px)").matches ||
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (lightMode) {
+            typedText = roles[0];
+            return;
+        }
+
         // Entry Animation
         const tl = gsap.timeline();
         tl.from(".hero-reveal", {
@@ -246,8 +256,8 @@
 
                 <!-- True Antigravity Organic Cutout (Half-Body Zoom) -->
                 <!-- The image is enlarged to prioritize the upper body, and the lower body smoothly fades out to transparency to simulate a half-body bust shot. -->
-                <div class="relative w-[110%] sm:w-[125%] lg:w-[140%] pointer-events-auto transform transition-transform duration-[1200ms] hover:-translate-y-4 hover:scale-[1.02] z-20 flex justify-center translate-y-6 lg:translate-y-12" style="filter: drop-shadow(0 30px 45px rgba(0,0,0,0.3));">
-                    <img src="/guweh.png" alt="Azi Nuryas" width="480" height="580" fetchpriority="high" class="w-full h-auto object-cover object-top filter contrast-[1.15] saturate-[1.05] grayscale-[5%] transition-all duration-700 ease-out" style="-webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 98%); mask-image: linear-gradient(to bottom, black 65%, transparent 98%);" />
+                <div class="hero-portrait-wrap relative w-[110%] sm:w-[125%] lg:w-[140%] pointer-events-auto transform transition-transform duration-[1200ms] hover:-translate-y-4 hover:scale-[1.02] z-20 flex justify-center translate-y-6 lg:translate-y-12">
+                    <img src="/guweh.webp" srcset="/guweh-700.webp 700w, /guweh.webp 1086w" sizes="(max-width: 640px) 115vw, 480px" alt="Azi Nuryas" width="1086" height="1448" fetchpriority="high" decoding="async" class="w-full h-auto object-cover object-top filter contrast-[1.15] saturate-[1.05] grayscale-[5%] transition-all duration-700 ease-out" style="-webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 98%); mask-image: linear-gradient(to bottom, black 65%, transparent 98%);" />
                 </div>
             </div>
         </div>
@@ -316,6 +326,18 @@
         color: #7c3aed;
         background: rgba(255, 255, 255, 0.8);
         backdrop-filter: blur(10px);
+    }
+    .hero-portrait-wrap {
+        filter: drop-shadow(0 30px 45px rgba(0, 0, 0, 0.3));
+    }
+    @media (max-width: 860px) {
+        .hero-portrait-wrap { filter: none; }
+        .btn-outline {
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        :global(.dark) .btn-outline { background: rgba(255, 255, 255, 0.08); }
     }
     :global(.dark) .btn-outline {
         border-color: rgba(167, 139, 250, 0.3);

@@ -32,7 +32,7 @@ const { title } = Astro.props;
 
 	<!-- ══════════ OPTIMIZED AMBIENT GLOWS (Reduced size & no heavy blur) ══════════ -->
 	<!-- Top Left Violet Glow -->
-	<div class="fixed pointer-events-none z-0 
+	<div class="bg-glow fixed pointer-events-none z-0 
 				w-[100vw] h-[100vw] md:w-[600px] md:h-[600px] rounded-full 
 				top-[-20vh] left-[-15vw] 
 				theme-transition
@@ -40,7 +40,7 @@ const { title } = Astro.props;
 		 style="background: radial-gradient(circle closest-side, rgba(124,58,237,0.08) 0%, transparent 70%); transform: translate3d(0,0,0); opacity: 0.6;"></div>
 
 	<!-- Bottom Right Cyan Glow -->
-	<div class="fixed pointer-events-none z-0 
+	<div class="bg-glow fixed pointer-events-none z-0 
 				w-[80vw] h-[80vw] md:w-[500px] md:h-[500px] rounded-full 
 				bottom-[-15vh] right-[-15vw] 
 				theme-transition
@@ -48,7 +48,7 @@ const { title } = Astro.props;
 		 style="background: radial-gradient(circle closest-side, rgba(6,182,212,0.06) 0%, transparent 70%); transform: translate3d(0,0,0); opacity: 0.6;"></div>
 
 	<!-- Extra Accent Pink Glow (Dark Mode only) -->
-	<div class="fixed pointer-events-none z-0 
+	<div class="bg-glow fixed pointer-events-none z-0 
 				w-[60vw] h-[60vw] md:w-[400px] md:h-[400px] rounded-full 
 				top-[35%] right-[15%] 
 				opacity-0 dark:opacity-40 theme-transition
@@ -67,23 +67,33 @@ const { title } = Astro.props;
 
 		gsap.registerPlugin(ScrollTrigger);
 
-		// ── Lenis — iOS-feel easing ──────────────────────────────────────────
-		const lenis = new Lenis({
-			duration: 0.9,
-			easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // expo-out — snappy like iOS
-			orientation: 'vertical',
-			gestureOrientation: 'vertical',
-			smoothWheel: true,
-			wheelMultiplier: 0.8,
-			touchMultiplier: 0.85,
-			infinite: false,
-		});
+		// ── Mobile performance mode ─────────────────────────────────────────
+		// Phones get native scrolling and static reveals: no Lenis RAF, no
+		// ScrollTriggers/3D tweens, no backdrop blurs or blurred glows running
+		// during scroll (those were what made mobile feel heavy/stuttery).
+		const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const isMobileView = window.matchMedia('(max-width: 860px)').matches;
+		const lightMode = isMobileView || prefersReducedMotion;
+
+		// ── Lenis — iOS-feel easing (desktop only) ──────────────────────────
+		let lenis: any = null;
+		if (!lightMode) {
+			lenis = new Lenis({
+				duration: 0.9,
+				easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // expo-out — snappy like iOS
+				orientation: 'vertical',
+				gestureOrientation: 'vertical',
+				smoothWheel: true,
+				wheelMultiplier: 0.8,
+				touchMultiplier: 0.85,
+				infinite: false,
+			});
+			lenis.on('scroll', () => ScrollTrigger.update());
+			gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+			gsap.ticker.lagSmoothing(0);
+		}
 
 		(window as any).lenis = lenis;
-
-		lenis.on('scroll', () => ScrollTrigger.update());
-		gsap.ticker.add((time) => { lenis.raf(time * 1000); });
-		gsap.ticker.lagSmoothing(0);
 
 		document.addEventListener('click', (e: MouseEvent) => {
 			const target = (e.target as HTMLElement).closest('a[href^="#"]');
@@ -91,12 +101,16 @@ const { title } = Astro.props;
 				const href = target.getAttribute('href');
 				if (href && href !== '#') {
 					const el = document.querySelector(href);
-					if (el) { e.preventDefault(); lenis.scrollTo(el as HTMLElement, { offset: -70, duration: 1.0 }); }
+					if (el) {
+						e.preventDefault();
+						if (lenis) lenis.scrollTo(el as HTMLElement, { offset: -70, duration: 1.0 });
+						else el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+					}
 				}
 			}
 		});
 
-		window.addEventListener('resize', () => ScrollTrigger.refresh());
+		if (!lightMode) window.addEventListener('resize', () => ScrollTrigger.refresh());
 
 		// ── colorOS 17 / iOS spring eases ──────────────────────────────────
 		const SPRING_BIG = 'back.out(1.6)';  // dramatic — colorOS card expand
@@ -226,20 +240,25 @@ const { title } = Astro.props;
 			ScrollTrigger.refresh();
 		};
 
-		document.documentElement.classList.add('js');
-
-		// Initial hidden states — set after JS marker added so SSR stays visible
-		gsap.set('.gsap-reveal',       { y: 60, opacity: 0, scale: 0.92 });
-		gsap.set('.gsap-reveal-left',  { x: -60, opacity: 0, scale: 0.95 });
-		gsap.set('.gsap-reveal-right', { x: 60, opacity: 0, scale: 0.95 });
-		gsap.set('.gsap-reveal-scale', { opacity: 0, y: 50, scale: 0.88 });
-		gsap.set('.gsap-stagger-item', { opacity: 0, y: 55, scale: 0.88 });
-		gsap.set('.gsap-heading',      { clipPath: 'inset(0 100% 0 0)', opacity: 0 });
-
-		if (document.readyState === 'complete') {
-			initAnimations();
+		if (lightMode) {
+			// Mobile / reduced motion: content is already visible — skip all
+			// GSAP initial states, ScrollTriggers and 3D reveal tweens.
 		} else {
-			window.addEventListener('load', initAnimations);
+			document.documentElement.classList.add('js');
+
+			// Initial hidden states — set after JS marker added so SSR stays visible
+			gsap.set('.gsap-reveal',       { y: 60, opacity: 0, scale: 0.92 });
+			gsap.set('.gsap-reveal-left',  { x: -60, opacity: 0, scale: 0.95 });
+			gsap.set('.gsap-reveal-right', { x: 60, opacity: 0, scale: 0.95 });
+			gsap.set('.gsap-reveal-scale', { opacity: 0, y: 50, scale: 0.88 });
+			gsap.set('.gsap-stagger-item', { opacity: 0, y: 55, scale: 0.88 });
+			gsap.set('.gsap-heading',      { clipPath: 'inset(0 100% 0 0)', opacity: 0 });
+
+			if (document.readyState === 'complete') {
+				initAnimations();
+			} else {
+				window.addEventListener('load', initAnimations);
+			}
 		}
 
 	</script>
@@ -444,6 +463,25 @@ const { title } = Astro.props;
 		body {
 			padding-bottom: calc(96px + env(safe-area-inset-bottom));
 		}
+		/* Kill the GPU-expensive decoration that made mobile scrolling stutter */
+		.bg-glow,
+		[class*="blur-["] {
+			display: none !important;
+		}
+		/* Cards don't need frosted blur on phones — solid-ish translucency is enough */
+		[class*="backdrop-blur"] {
+			--tw-backdrop-blur: none !important;
+			-webkit-backdrop-filter: none !important;
+			backdrop-filter: none !important;
+		}
+		.gsap-reveal,
+		.gsap-reveal-left,
+		.gsap-reveal-scale,
+		.gsap-stagger-item,
+		.gsap-heading {
+			will-change: auto !important;
+		}
+		.grad-multi { animation: none !important; }
 	}
 	@media (max-width: 640px) {
 		section { scroll-margin-top: 20px; }

@@ -4,7 +4,7 @@
 
 <section id="contact" class="py-20 md:py-32 relative overflow-hidden transition-colors duration-500 bg-transparent">
     
-    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] pointer-events-none transition-opacity duration-500 opacity-60 dark:opacity-100"
+    <div class="bg-glow absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] pointer-events-none transition-opacity duration-500 opacity-60 dark:opacity-100"
         style="background: radial-gradient(circle, rgba(124,58,237,0.06) 0%, transparent 70%); filter: blur(60px);"></div>
 
     <div class="container mx-auto px-6 lg:px-12 relative z-10">

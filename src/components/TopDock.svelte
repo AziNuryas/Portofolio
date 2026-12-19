@@ -108,10 +108,12 @@
     activeSection = id;
     updatePill();
     const target = document.getElementById(id);
-    if (target && window.lenis) {
+    if (!target) return;
+    if (window.lenis) {
       window.lenis.scrollTo(target, { offset: -70, duration: 1.2 });
-    } else if (target) {
-      target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });
+    } else {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: smooth && !reduce ? 'smooth' : 'auto', block: 'start' });
     }
   }
 
@@ -121,15 +123,8 @@
       e.preventDefault();
       return;
     }
-    activeSection = id;
-    updatePill();
-
-    // Explicitly use Lenis for scrolling if available (fallback to default if not)
-    const target = document.getElementById(id);
-    if (target && window.lenis) {
-      e.preventDefault();
-      window.lenis.scrollTo(target, { offset: -70, duration: 1.2 });
-    }
+    e.preventDefault();
+    goTo(id);
   }
 
   // ── Touch / pointer swipe on the pill dock ────────────────────────────
@@ -483,8 +478,8 @@
         0 2px 8px rgba(15, 23, 42, 0.06),
         inset 0 1px 0 rgba(255, 255, 255, 0.9),
         inset 0 -1px 0 rgba(15, 23, 42, 0.06);
-      backdrop-filter: blur(26px) saturate(190%);
-      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
     }
     :global(.dark) .nav-inner {
       background: linear-gradient(

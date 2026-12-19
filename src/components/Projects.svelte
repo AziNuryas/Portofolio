@@ -92,24 +92,12 @@
     ];
 
     const certificates = [
-        { title:'Magang Web Developer Intern',         issuer:'CV Netmedia Komunika',     year:'2026', accent:'#e11d48', number:'SU/NETD/26/IX/04', period:'19 Jan – 30 Jun 2026' },
-        { title:'Belajar Dasar Pemrograman Web',      issuer:'Dicoding Indonesia',       year:'2024', accent:'#7c3aed' },
-        { title:'Belajar Aplikasi Back-End',           issuer:'Dicoding Indonesia',       year:'2024', accent:'#0891b2' },
-        { title:'Belajar Fundamental Aplikasi Web',    issuer:'Dicoding Indonesia',       year:'2024', accent:'#059669' },
-        { title:'Foundations of Project Management',   issuer:'Google / Coursera',        year:'2024', accent:'#db2777' },
-        { title:'Oracle Academy — Database Design',    issuer:'Oracle Academy',           year:'2023', accent:'#f59e0b' },
-        { title:'Introduction to Cybersecurity',       issuer:'Cisco Networking Academy', year:'2023', accent:'#06b6d4' },
+        { title:'Magang Web Developer Intern', issuer:'CV Netmedia Komunika', year:'2026', accent:'#e11d48', image:'assets/sertifikat-netmedia.jpg', number:'SU/NETD/26/IX/04', period:'19 Jan – 30 Jun 2026' },
     ];
 
     // Stable ids for keyed rows; source arrays stay untouched.
     const projectItems = projects.map((p, i) => ({ ...p, id: `project-${i}`, kind: 'project' }));
     const certItems    = certificates.map((c, i) => ({ ...c, id: `cert-${i}`, kind: 'cert' }));
-
-    // Two empty placeholder slots so the cert strip always shows at least 2 thumbs
-    const certPlaceholders = [
-        { id: 'cert-ph-0', kind: 'cert-placeholder', title: '—', num: '+', issuer: '', year: '', accent: '#94a3b8' },
-        { id: 'cert-ph-1', kind: 'cert-placeholder', title: '—', num: '+', issuer: '', year: '', accent: '#94a3b8' },
-    ];
 
     // ── STATE ─────────────────────────────────────────────────────────────
     let mode        = 'projects';
@@ -129,7 +117,7 @@
     let qtRotX, qtRotY;
 
     // ── REACTIVE ──────────────────────────────────────────────────────────
-    $: items      = mode === 'projects' ? projectItems : [...certItems, ...certPlaceholders];
+    $: items      = mode === 'projects' ? projectItems : certItems;
     $: activeItem = items[activeIndex] ?? items[0];
 
     // ── HELPERS ───────────────────────────────────────────────────────────
@@ -150,23 +138,27 @@
     async function layoutSpread(animate = true) {
         if (!spreadEl || !activeItem) return;
 
-        // Inject image / cert motif
+        // Inject image (project cover or certificate scan)
         if (spreadImgEl) {
-            if (activeItem.kind === 'project') {
+            const imgSrc = activeItem.image;
+            spreadImgEl.style.background = activeItem.kind === 'cert' && imgSrc ? '#ffffff' : '';
+            if (imgSrc) {
                 const existingImg = spreadImgEl.querySelector('img');
                 const existingNum = spreadImgEl.querySelector('.em-img-num');
-                if (existingImg && existingNum) {
+                if (existingImg && existingNum && activeItem.kind === 'project') {
                     // Reuse the same <img> node: switching projects only swaps the
                     // (preloaded) source instead of re-creating and re-decoding it.
-                    existingImg.src = activeItem.image;
+                    existingImg.src = imgSrc;
                     existingImg.alt = activeItem.title;
+                    existingImg.className = '';
                     existingNum.textContent = activeItem.num;
                 } else {
                     spreadImgEl.innerHTML = `
-                        <img src="${activeItem.image}" alt="${activeItem.title}"
-                             style="width:100%;height:100%;object-fit:cover;display:block;" loading="lazy" decoding="async"/>
+                        <img src="${imgSrc}" alt="${activeItem.title}"
+                             class="${activeItem.kind === 'cert' ? 'em-cert-img' : ''}"
+                             style="width:100%;height:100%;object-fit:${activeItem.kind === 'cert' ? 'contain' : 'cover'};display:block;" loading="lazy" decoding="async"/>
                         <div class="em-img-overlay"></div>
-                        <span class="em-img-num">${activeItem.num}</span>`;
+                        ${activeItem.kind === 'project' ? `<span class="em-img-num">${activeItem.num}</span>` : ''}`;
                 }
             } else {
                 spreadImgEl.innerHTML = `
@@ -275,7 +267,6 @@
     // Page-flip transition: flip-out current spread, swap data, flip-in new.
     function selectItem(i) {
         const next = Math.max(0, Math.min(items.length - 1, i));
-        if (items[next]?.kind === 'cert-placeholder') return;
         // Mid-animation clicks are queued (latest wins) instead of dropped,
         // so the spread always settles on the last project actually clicked.
         if (busy) { pendingIndex = next; return; }
@@ -357,7 +348,6 @@
         if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
         const next = activeIndex + (dx < 0 ? 1 : -1);
         if (next < 0 || next >= items.length) return;
-        if (items[next]?.kind === 'cert-placeholder') return;
         selectItem(next);
     }
 
@@ -512,31 +502,30 @@
                 </div>
             </div>
 
-            <!-- Thumbnail strip -->
+            <!-- Thumbnail strip (hidden when there is only a single item) -->
+            {#if items.length > 1}
             <div class="em-thumb-strip" bind:this={thumbsEl}>
                 {#each items as item, i (item.id)}
                 <button
                     class="em-thumb"
                     class:on={i === activeIndex}
-                    class:placeholder={item.kind === 'cert-placeholder'}
                     bind:this={thumbEls[item.id]}
-                    on:click={() => item.kind !== 'cert-placeholder' && selectItem(i)}
-                    aria-label={item.kind === 'cert-placeholder' ? 'Empty slot' : item.title}
-                    disabled={item.kind === 'cert-placeholder' || undefined}
-                    aria-disabled={item.kind === 'cert-placeholder'}>
+                    on:click={() => selectItem(i)}
+                    aria-label={item.title}>
                     {#if item.kind === 'project'}
                         <img src={item.image} alt={item.title} loading="lazy" decoding="async"/>
-                    {:else if item.kind === 'cert'}
+                    {:else if item.image}
+                        <img class="em-cert-thumb-img" src={item.image} alt={item.title} loading="lazy" decoding="async"/>
+                    {:else}
                         <div class="em-thumb-cert" style="background:linear-gradient(135deg,{item.accent}33,{item.accent}55);">
                             <Award size={20} color={item.accent}/>
                         </div>
-                    {:else}
-                        <div class="em-thumb-ph">+</div>
                     {/if}
                     <div class="em-thumb-overlay"></div>
                 </button>
                 {/each}
             </div>
+            {/if}
 
         </div>
         </div>
@@ -822,6 +811,9 @@
         justify-content: center;
     }
 
+    /* Cert thumbnail (scan) */
+    .em-cert-thumb-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
     /* Placeholder slot */
     .em-thumb.placeholder {
         opacity: 0.3;
@@ -847,7 +839,7 @@
     /* ── Mobile polish ────────────────────────────────────────────────── */
     @media (max-width: 767px) {
         .em-spread { gap: 22px; }
-        .em-spread-image { border-radius: 16px; touch-action: pan-y; }
+        .em-spread-image { border-radius: 16px; touch-action: pan-y; will-change: auto; }
         .em-spread-title { font-size: 1.35rem; }
         .em-spread-body { gap: 12px; }
         .em-switch button { padding: 10px 22px; }

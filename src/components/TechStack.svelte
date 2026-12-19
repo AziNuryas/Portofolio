@@ -77,6 +77,16 @@
     .group:hover .marquee-track-right {
         animation-play-state: paused;
     }
+    @media (max-width: 860px) {
+        /* Static stack on phones: no giant continuously-animating layer */
+        .marquee-track-left,
+        .marquee-track-right {
+            animation: none;
+            will-change: auto;
+            transform: none;
+        }
+        .marquee-track-right { margin-left: 0 !important; }
+    }
     @keyframes scrollLeft {
         0%   { transform: translate3d(0, 0, 0); }
         100% { transform: translate3d(-50%, 0, 0); }
