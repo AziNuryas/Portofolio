@@ -31,7 +31,7 @@ console.log('--- Running Portfolio Audit Test Suite ---');
   console.log('✔ Test 2: TechStack.svelte no stray syntax & GPU marquee');
 }
 
-// Test 3: Timeline.svelte education alignment & mobile card visibility
+// Test 3: Timeline.svelte two-column Career Log (Pendidikan | Pengalaman)
 {
   const timeline = fs.readFileSync('src/components/Timeline.svelte', 'utf-8');
   assert.ok(
@@ -43,10 +43,22 @@ console.log('--- Running Portfolio Audit Test Suite ---');
     'FAIL: Timeline.svelte should specify IPS concentration'
   );
   assert.ok(
-    timeline.includes('tl-slot-right') && timeline.includes('md:hidden'),
-    'FAIL: Timeline.svelte right slot must render the card on mobile when side is left'
+    timeline.includes("group: 'education'") && timeline.includes("group: 'experience'"),
+    'FAIL: Timeline.svelte entries must be grouped into education/experience columns'
   );
-  console.log('✔ Test 3: Timeline.svelte education history consistent and mobile-safe');
+  assert.ok(
+    timeline.includes('Pendidikan') && timeline.includes('Pengalaman') && timeline.includes('tl-cols'),
+    'FAIL: Timeline.svelte must render left Pendidikan and right Pengalaman columns'
+  );
+  assert.ok(
+    timeline.includes('SMPN 01 Salem'),
+    'FAIL: Timeline.svelte education column must include SMPN 01 Salem'
+  );
+  assert.ok(
+    timeline.includes('Kurir Paket') && timeline.includes('FORMADIKSI') && timeline.includes('POPI'),
+    'FAIL: Timeline.svelte experience column must include courier 2023 and 2024 organizations'
+  );
+  console.log('✔ Test 3: Timeline.svelte two-column Career Log (Pendidikan | Pengalaman), mobile stacks');
 }
 
 // Test 4: Projects.svelte contrast and interaction
@@ -85,7 +97,7 @@ console.log('--- Running Portfolio Audit Test Suite ---');
 {
   const p = fs.readFileSync('src/components/Projects.svelte', 'utf-8');
   assert.ok(p.includes('em-spread'), 'FAIL: editorial spread wrapper .em-spread missing');
-  assert.ok(p.includes('em-pill-strip'), 'FAIL: numbered pill strip .em-pill-strip missing');
+  assert.ok(p.includes('em-thumb-strip'), 'FAIL: thumbnail strip .em-thumb-strip missing');
   assert.ok(!p.includes('cf-track'), 'FAIL: old coverflow .cf-track still present');
   assert.ok(!p.includes('cf-card'), 'FAIL: old coverflow .cf-card still present');
   console.log('✔ Test 6: editorial spread markup; coverflow removed');

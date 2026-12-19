@@ -60,9 +60,16 @@
     }
   }
 
-  function handleNav(id) {
+  function handleNav(e, id) {
     activeSection = id;
     updatePill();
+    
+    // Explicitly use Lenis for scrolling if available (fallback to default if not)
+    const target = document.getElementById(id);
+    if (target && window.lenis) {
+      e.preventDefault();
+      window.lenis.scrollTo(target, { offset: -70, duration: 1.2 });
+    }
   }
 
   function toggleTheme() {
@@ -91,7 +98,7 @@
           bind:this={navRefs[i]}
           class="nav-link"
           class:active={activeSection === item.id}
-          on:click={() => handleNav(item.id)}
+          on:click={(e) => handleNav(e, item.id)}
           aria-current={activeSection === item.id ? 'page' : undefined}
         >
           <div class="nav-icon-wrap">
@@ -131,8 +138,8 @@
     opacity: 0;
     pointer-events: none;
     transition:
-      transform 0.65s cubic-bezier(0.23, 1, 0.32, 1),
-      opacity   0.65s cubic-bezier(0.23, 1, 0.32, 1);
+      transform 0.4s cubic-bezier(0.23, 1, 0.32, 1),
+      opacity   0.4s cubic-bezier(0.23, 1, 0.32, 1);
   }
   .navbar.visible {
     transform: translateX(-50%) translateY(0);
@@ -155,8 +162,8 @@
       0 4px 28px rgba(37, 99, 235, 0.09),
       0 1px 4px rgba(0, 0, 0, 0.04),
       inset 0 1px 0 rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(32px) saturate(180%);
-    -webkit-backdrop-filter: blur(32px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
 
     transition:
       background 0.5s ease,
@@ -227,7 +234,7 @@
     display: block;
     padding: 9px 17px;
     border-radius: 999px;
-    font-family: 'Syne', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: 0.8rem;
     font-weight: 600;
     letter-spacing: 0.01em;
@@ -305,18 +312,18 @@
   @media (max-width: 860px) {
     .navbar {
       top: auto;
-      bottom: 24px;
+      bottom: max(14px, env(safe-area-inset-bottom));
       transform: translateX(-50%) translateY(40px);
-      width: 92vw;
-      max-width: 420px;
+      width: 94vw;
+      max-width: 440px;
     }
     .navbar.visible {
       transform: translateX(-50%) translateY(0);
     }
 
     .nav-inner {
-      padding: 10px 8px; /* Much thicker padding */
-      border-radius: 18px; /* Squarish corners */
+      padding: 6px 6px;
+      border-radius: 20px;
       width: 100%;
       display: flex;
       justify-content: space-between;
@@ -332,13 +339,13 @@
 
     .nav-link {
       flex: 1;
-      padding: 10px 0; /* More height */
+      padding: 8px 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      border-radius: 12px;
+      gap: 4px;
+      border-radius: 14px;
     }
 
     .nav-icon-wrap {
@@ -346,34 +353,33 @@
       align-items: center;
       justify-content: center;
       transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-      /* Massive icon size up on mobile */
-      transform: scale(1.25);
+      transform: scale(1.05);
     }
     
     .nav-link.active .nav-icon-wrap {
-      transform: translateY(-3px) scale(1.4);
+      transform: translateY(-2px) scale(1.15);
     }
 
     .nav-label {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
       line-height: 1;
     }
 
     .nav-sep { 
-      height: 40px; 
-      margin: auto 8px;
+      height: 32px; 
+      margin: auto 4px;
     }
 
     .nav-theme {
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
     }
     
     .nav-pill {
-      border-radius: 12px;
+      border-radius: 14px;
     }
     
     /* Move shadow angle to top for bottom dock */

@@ -8,7 +8,7 @@
         {
             num: '01', title: 'Stellar Hub',
             desc: 'Komunitas astronomi interaktif — mengubah data mentah dari NASA menjadi sebuah postingan diskusi layaknya timeline sosial media.',
-            image: 'assets/image.png',
+            image: 'assets/project-01.jpg',
             tags: ['React', 'NASA API', 'Chart.js'],
             link: 'https://stellar-hub-i5zx.vercel.app/',
             github: '#',
@@ -22,7 +22,7 @@
         {
             num: '02', title: 'CUPID Photobooth',
             desc: 'Web-based photo booth interaktif dengan filter kamera live, frame, dan sharing instan.',
-            image: 'assets/image1.png',
+            image: 'assets/project-02.jpg',
             tags: ['React', 'Canvas API', 'WebRTC'],
             link: 'https://cupidphotobooth.netlify.app/',
             github: '#',
@@ -36,7 +36,7 @@
         {
             num: '03', title: 'QHealth Forum',
             desc: 'Platform forum diskusi kesehatan: tanya-jawab, voting, dan kategori spesialisasi.',
-            image: 'assets/image3.png',
+            image: 'assets/project-03.jpg',
             tags: ['Laravel', 'MySQL', 'Bootstrap'],
             link: '#',
             github: '#',
@@ -50,7 +50,7 @@
         {
             num: '04', title: 'QHealth Mobile',
             desc: 'Versi mobile QHealth dengan UX dioptimasi penuh untuk native mobile experience.',
-            image: 'assets/image4.png',
+            image: 'assets/project-04.jpg',
             tags: ['React Native', 'Laravel API', 'Redux'],
             link: '#',
             github: '#',
@@ -60,6 +60,34 @@
             timeline: '2 Months',
             problem: 'User base membutuhkan interaksi lebih cepat di platform mobile ketimbang PWA atau browser mobile biasa, terutama untuk push-notification jadwal tele-konsultasi.',
             solution: 'Memporting inti logika QHealth menjadi Native App lewat React Native. Memanfaatkan Redux Toolkit untuk state management offline sementara dan REST API Laravel untuk sinkronisasi async.'
+        },
+        {
+            num: '05', title: 'Scolify',
+            desc: 'Sistem manajemen sekolah untuk SMP dan SMK berbasis Laravel dan MySQL.',
+            image: 'assets/scolify.svg',
+            tags: ['Laravel', 'MySQL'],
+            link: '#',
+            github: '#',
+            accent: '#2563eb',
+            client: 'SMP & SMK',
+            role: 'Full-Stack Developer',
+            timeline: '2026',
+            problem: 'Pengelolaan sekolah untuk SMP dan SMK memerlukan sistem yang terpusat dan terstruktur untuk mengelola data dan administrasi sekolah.',
+            solution: 'Membangun Scolify sebagai sistem manajemen sekolah menggunakan Laravel untuk logika aplikasi dan MySQL sebagai database relasional.'
+        },
+        {
+            num: '06', title: 'Dead Stock Intelligence',
+            desc: 'Sistem pendukung keputusan inventaris berbasis web yang mengidentifikasi produk berisiko dead stock dengan Machine Learning dan memberikan rekomendasi tindakan melalui Expert System.',
+            image: 'assets/deadstock.svg',
+            tags: ['Machine Learning', 'Expert System', 'Web Dashboard'],
+            link: '#',
+            github: '#',
+            accent: '#dc2626',
+            client: 'Kandidat Skripsi — Semester Akhir',
+            role: 'Full-Stack Developer',
+            timeline: 'Semester Akhir (Skripsi)',
+            problem: 'Pemilik toko dan bisnis retail sering menumpuk produk yang lama tidak terjual, sehingga modal tertahan dalam stok yang tidak produktif.',
+            solution: 'Machine Learning mengklasifikasikan kondisi stok (Fast Moving, Normal, Slow Moving, Dead Stock) dari data penjualan dan inventaris, lalu Expert System berbasis aturan bisnis memberikan rekomendasi tindakan seperti menghentikan restock sementara atau mempertimbangkan diskon.'
         },
     ];
 
@@ -87,6 +115,9 @@
     let activeIndex = 0;
     let expandedId  = null;
     let busy        = false;
+    // Latest click intent queued while an animation is running (latest wins)
+    let pendingIndex = null;
+    let pendingMode  = null;
 
     // ── DOM REFS ──────────────────────────────────────────────────────────
     let spreadEl, spreadImgEl, spreadNumEl, spreadTitleEl, spreadTagsEl,
@@ -105,43 +136,37 @@
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // ── LAYOUT SPREAD ────────────────────────────────────────────────────
-    // Injects activeItem data directly into DOM refs (no Svelte reactivity).
+    // Only the image panel is written imperatively: it has no
+    // Svelte-rendered children, so it is safe to manage directly.
+    // The body panel (number/title/tags/desc) is rendered by Svelte
+    // reactivity from activeItem — writing textContent/innerHTML into those
+    // Svelte-owned nodes destroys Svelte's anchors and crashes the next
+    // update that needs to create a node (e.g. a project with more tags
+    // than the previous one: "Cannot read properties of null (reading
+    // 'insertBefore')", after which the component freezes).
     // When animate===false or reduced-motion: also resets spread transform.
     // Otherwise: data injection only — animation is driven by selectItem.
-    function layoutSpread(animate = true) {
+    async function layoutSpread(animate = true) {
         if (!spreadEl || !activeItem) return;
-
-        // Inject number / year
-        if (spreadNumEl) {
-            spreadNumEl.textContent = activeItem.kind === 'project'
-                ? activeItem.num
-                : activeItem.year;
-        }
-
-        // Inject title
-        if (spreadTitleEl) {
-            spreadTitleEl.textContent = activeItem.title;
-        }
-
-        // Inject tags
-        if (spreadTagsEl) {
-            if (activeItem.kind === 'project') {
-                spreadTagsEl.innerHTML = activeItem.tags
-                    .map(t => `<span class="em-tag">${t}</span>`)
-                    .join('');
-            } else {
-                spreadTagsEl.innerHTML = `<span class="em-tag">${activeItem.issuer}</span>`;
-            }
-        }
 
         // Inject image / cert motif
         if (spreadImgEl) {
             if (activeItem.kind === 'project') {
-                spreadImgEl.innerHTML = `
-                    <img src="${activeItem.image}" alt="${activeItem.title}"
-                         style="width:100%;height:100%;object-fit:cover;display:block;" loading="lazy"/>
-                    <div class="em-img-overlay"></div>
-                    <span class="em-img-num">${activeItem.num}</span>`;
+                const existingImg = spreadImgEl.querySelector('img');
+                const existingNum = spreadImgEl.querySelector('.em-img-num');
+                if (existingImg && existingNum) {
+                    // Reuse the same <img> node: switching projects only swaps the
+                    // (preloaded) source instead of re-creating and re-decoding it.
+                    existingImg.src = activeItem.image;
+                    existingImg.alt = activeItem.title;
+                    existingNum.textContent = activeItem.num;
+                } else {
+                    spreadImgEl.innerHTML = `
+                        <img src="${activeItem.image}" alt="${activeItem.title}"
+                             style="width:100%;height:100%;object-fit:cover;display:block;" loading="lazy" decoding="async"/>
+                        <div class="em-img-overlay"></div>
+                        <span class="em-img-num">${activeItem.num}</span>`;
+                }
             } else {
                 spreadImgEl.innerHTML = `
                     <div class="em-cert-motif" style="background:linear-gradient(135deg,${activeItem.accent}22,${activeItem.accent}44);width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;">
@@ -156,16 +181,57 @@
             }
         }
 
+        // For projects, only resolve once the (possibly swapped) image has
+        // actually loaded, so the title/tags can never describe a different
+        // project than the picture on screen. The timeout guards failures.
+        const spreadImg = spreadImgEl?.querySelector('img');
+        if (spreadImg && !(spreadImg.complete && spreadImg.naturalWidth > 0)) {
+            await new Promise((resolve) => {
+                const done = () => resolve();
+                spreadImg.addEventListener('load', done, { once: true });
+                spreadImg.addEventListener('error', done, { once: true });
+                setTimeout(done, 600);
+            });
+        }
+
         if (!animate || prefersReduced()) {
             gsap.set(spreadEl, { opacity: 1, rotateY: 0, x: 0 });
         }
+    }
+
+    // ── PENDING INTENT (latest click wins) ───────────────────────────────
+    // Clicks arriving mid-animation used to be dropped by the busy guard, so
+    // the spread settled on an earlier project than the last one clicked.
+    // Queue only the latest intent and run it when the transition finishes.
+    function flushPending() {
+        if (busy) return;
+        if (pendingMode && pendingMode !== mode) {
+            const m = pendingMode;
+            pendingMode = null;
+            pendingIndex = null;
+            switchMode(m);
+            return;
+        }
+        pendingMode = null;
+        if (pendingIndex !== null && pendingIndex !== activeIndex) {
+            const i = pendingIndex;
+            pendingIndex = null;
+            selectItem(i);
+            return;
+        }
+        pendingIndex = null;
+    }
+    function finishBusy() {
+        busy = false;
+        flushPending();
     }
 
     // ── CATEGORY SWITCH ───────────────────────────────────────────────────
     // Stagger-animates old thumbs + spread out, swaps mode, stagger-animates
     // new thumbs + spread in. Guards against re-entrant calls via `busy`.
     async function switchMode(next) {
-        if (busy || next === mode) return;
+        if (busy) { pendingMode = next; return; }
+        if (next === mode) return;
         busy = true;
 
         if (prefersReduced()) {
@@ -173,8 +239,8 @@
             activeIndex = 0;
             expandedId = null;
             await tick();
-            layoutSpread(false);
-            busy = false;
+            await layoutSpread(false);
+            finishBusy();
             return;
         }
 
@@ -188,8 +254,7 @@
                 mode = next;
                 activeIndex = 0;
                 expandedId = null;
-                tick().then(() => {
-                    layoutSpread(false);
+                tick().then(() => layoutSpread(false)).then(() => {
                     // Collect incoming: new thumbs + spread panel
                     const incoming = [...Object.values(thumbEls).filter(Boolean), spreadEl];
                     gsap.fromTo(incoming,
@@ -197,7 +262,7 @@
                         {
                             opacity: 1, y: 0,
                             duration: 0.45, ease: 'expo.out', stagger: 0.05,
-                            onComplete: () => { busy = false; },
+                            onComplete: () => { finishBusy(); },
                         }
                     );
                 });
@@ -208,16 +273,18 @@
     // ── ITEM SELECTION ────────────────────────────────────────────────────
     // Page-flip transition: flip-out current spread, swap data, flip-in new.
     function selectItem(i) {
-        if (busy) return;
         const next = Math.max(0, Math.min(items.length - 1, i));
-        if (next === activeIndex) return;
         if (items[next]?.kind === 'cert-placeholder') return;
+        // Mid-animation clicks are queued (latest wins) instead of dropped,
+        // so the spread always settles on the last project actually clicked.
+        if (busy) { pendingIndex = next; return; }
+        if (next === activeIndex) return;
         busy = true;
 
         if (prefersReduced()) {
             activeIndex = next;
             expandedId = null;
-            tick().then(() => { layoutSpread(false); busy = false; });
+            tick().then(() => layoutSpread(false)).then(() => finishBusy());
             return;
         }
 
@@ -233,12 +300,11 @@
         tl.call(() => {
             activeIndex = next;
             expandedId = null;
-            tick().then(() => {
-                layoutSpread(false);
+            tick().then(() => layoutSpread(false)).then(() => {
                 gsap.fromTo(spreadEl,
                     { rotateY: 15, x: 40, opacity: 0 },
                     { rotateY: 0, x: 0, opacity: 1, duration: 0.3, ease: 'expo.out',
-                      onComplete: () => { busy = false; } }
+                      onComplete: () => { finishBusy(); } }
                 );
             });
         }, null, 0.18);
@@ -279,8 +345,8 @@
     function handleParallax(e) {
         if (!spreadEl || !qtRotX || !qtRotY) return;
         const rect = spreadImgEl.getBoundingClientRect();
-        const rx = ((e.clientY - rect.top)  / rect.height - 0.5) * -12; // ±6 deg
-        const ry = ((e.clientX - rect.left) / rect.width  - 0.5) *  16; // ±8 deg
+        const rx = ((e.clientY - rect.top)  / rect.height - 0.5) * -6; // ±3 deg — kept subtle so the image never feels zoomed/distorted
+        const ry = ((e.clientX - rect.left) / rect.width  - 0.5) *  8; // ±4 deg
         qtRotX(rx);
         qtRotY(ry);
     }
@@ -300,8 +366,20 @@
     onMount(() => {
         layoutSpread(false);
 
-        qtRotX = gsap.quickTo(spreadImgEl, 'rotationX', { duration: 0.5, ease: 'power3.out' });
-        qtRotY = gsap.quickTo(spreadImgEl, 'rotationY', { duration: 0.5, ease: 'power3.out' });
+        // Preload the (now lightweight) project images once so switching
+        // projects swaps a cached source instead of fetching/decoding cold.
+        projectItems.forEach((p) => {
+            const im = new Image();
+            im.decoding = 'async';
+            im.src = p.image;
+        });
+
+        // Parallax tilt only for fine pointers (mouse/trackpad) and when the
+        // user has not asked for reduced motion; quickTo = transform-only/rAF.
+        if (window.matchMedia('(pointer: fine)').matches && !prefersReduced()) {
+            qtRotX = gsap.quickTo(spreadImgEl, 'rotationX', { duration: 0.35, ease: 'power3.out' });
+            qtRotY = gsap.quickTo(spreadImgEl, 'rotationY', { duration: 0.35, ease: 'power3.out' });
+        }
 
         const staggerItems = document.querySelectorAll('#projects .gsap-stagger-item');
         const io = new IntersectionObserver((entries) => {
@@ -407,11 +485,11 @@
                 </div>
             </div>
 
-            <!-- Numbered pill strip -->
-            <div class="em-pill-strip" bind:this={thumbsEl}>
+            <!-- Thumbnail strip -->
+            <div class="em-thumb-strip" bind:this={thumbsEl}>
                 {#each items as item, i (item.id)}
                 <button
-                    class="em-pill"
+                    class="em-thumb"
                     class:on={i === activeIndex}
                     class:placeholder={item.kind === 'cert-placeholder'}
                     bind:this={thumbEls[item.id]}
@@ -419,8 +497,16 @@
                     aria-label={item.kind === 'cert-placeholder' ? 'Empty slot' : item.title}
                     disabled={item.kind === 'cert-placeholder' || undefined}
                     aria-disabled={item.kind === 'cert-placeholder'}>
-                    <span class="em-pill-num">{item.num ?? item.year ?? '—'}</span>
-                    <span class="em-pill-label">{item.title}</span>
+                    {#if item.kind === 'project'}
+                        <img src={item.image} alt={item.title} loading="lazy" decoding="async"/>
+                    {:else if item.kind === 'cert'}
+                        <div class="em-thumb-cert" style="background:linear-gradient(135deg,{item.accent}33,{item.accent}55);">
+                            <Award size={20} color={item.accent}/>
+                        </div>
+                    {:else}
+                        <div class="em-thumb-ph">+</div>
+                    {/if}
+                    <div class="em-thumb-overlay"></div>
                 </button>
                 {/each}
             </div>
@@ -495,6 +581,8 @@
     .em-spread-image img {
         width: 100%;
         height: 100%;
+        /* Panel is 16/9 and every cover asset is now 16/9 too, so cover fills
+           the panel exactly — no side gaps, and nothing gets cropped. */
         object-fit: cover;
         display: block;
     }
@@ -634,60 +722,94 @@
     }
     :global(.dark) .em-link { color: #a78bfa; }
 
-    /* ── Numbered pill strip ──────────────────────────────────────────── */
-    .em-pill-strip {
+    /* ── Thumbnail strip ──────────────────────────────────────────────── */
+    .em-thumb-strip {
         display: flex;
-        flex-wrap: wrap;
         gap: 10px;
+        flex-wrap: wrap;
     }
 
-    .em-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        padding: 10px 18px;
-        border-radius: 999px;
-        border: 1.5px solid rgba(148, 163, 184, 0.3);
-        background: none;
+    .em-thumb {
+        position: relative;
+        width: 88px;
+        height: 50px; /* 88/50 ≈ 16/9 — matches cover assets, so thumbs fill without crop or side gaps */
+        border-radius: 12px;
+        overflow: hidden;
+        flex-shrink: 0;
+        border: 2px solid transparent;
+        padding: 0;
         cursor: pointer;
-        font-family: 'Outfit', sans-serif;
-        font-size: 0.82rem;
-        color: #64748b;
-        transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease, transform 0.25s ease;
-        white-space: nowrap;
+        background: rgba(148, 163, 184, 0.15);
+        transform-origin: center bottom;
+        transition: transform 0.25s ease,
+                    border-color 0.25s ease,
+                    box-shadow 0.25s ease;
     }
-    .em-pill:hover:not(.placeholder) {
-        border-color: rgba(124, 58, 237, 0.5);
-        color: #7c3aed;
-        transform: translateY(-1px);
+    .em-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
     }
-    .em-pill.on {
-        background: #7c3aed;
+
+    /* Hover — slight lift only, no zoom/scale */
+    .em-thumb:hover:not(.placeholder) {
+        transform: translateY(-3px);
+    }
+
+    /* Active — lift with violet glow ring, no zoom/scale */
+    .em-thumb.on {
+        transform: translateY(-5px);
         border-color: #7c3aed;
-        color: white;
+        box-shadow: 0 8px 24px rgba(124, 58, 237, 0.35),
+                    0 0 0 3px rgba(124, 58, 237, 0.2);
     }
-    .em-pill.placeholder {
-        opacity: 0.35;
+    .em-thumb.on img {
+        transform: scale(1.0);
+    }
+    :global(.dark) .em-thumb.on {
+        border-color: #a78bfa;
+        box-shadow: 0 8px 24px rgba(167, 139, 250, 0.4),
+                    0 0 0 3px rgba(167, 139, 250, 0.25);
+    }
+
+    /* Overlay — subtle dark scrim, disappears on active */
+    .em-thumb-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.3);
+        transition: opacity 0.25s ease;
+        pointer-events: none;
+    }
+    .em-thumb.on .em-thumb-overlay,
+    .em-thumb:hover .em-thumb-overlay {
+        opacity: 0;
+    }
+
+    /* Cert thumbnail */
+    .em-thumb-cert {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Placeholder slot */
+    .em-thumb.placeholder {
+        opacity: 0.3;
         cursor: default;
         border-style: dashed;
+        border-color: rgba(148, 163, 184, 0.4);
     }
-    :global(.dark) .em-pill { color: #94a3b8; border-color: rgba(255, 255, 255, 0.12); }
-    :global(.dark) .em-pill:hover:not(.placeholder) { border-color: rgba(167, 139, 250, 0.5); color: #a78bfa; }
-    :global(.dark) .em-pill.on { background: #7c3aed; border-color: #7c3aed; color: white; }
-
-    .em-pill-num {
-        font-family: 'Space Mono', monospace;
-        font-size: 0.7rem;
-        font-weight: 700;
-        opacity: 0.6;
-    }
-    .em-pill.on .em-pill-num { opacity: 0.85; }
-
-    .em-pill-label {
-        font-weight: 700;
-        max-width: 140px;
-        overflow: hidden;
-        text-overflow: ellipsis;
+    .em-thumb-ph {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: #94a3b8;
     }
 
     /* ── Dark mode card backgrounds ───────────────────────────────────── */
@@ -699,9 +821,9 @@
     @media (prefers-reduced-motion: reduce) {
         .em-switch button,
         .em-desc-toggle,
-        .em-pill,
-        .em-pill-num,
-        .em-pill-label {
+        .em-thumb,
+        .em-thumb img,
+        .em-thumb-overlay {
             transition: none;
             animation: none;
         }

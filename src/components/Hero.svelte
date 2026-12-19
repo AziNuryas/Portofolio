@@ -1,5 +1,6 @@
 <script>
     import { onMount } from "svelte";
+    import { gsap } from "gsap";
     import {
         ArrowDownRight,
         Zap,
@@ -21,6 +22,25 @@
     ];
 
     onMount(() => {
+        // Entry Animation
+        const tl = gsap.timeline();
+        tl.from(".hero-reveal", {
+            y: 40,
+            opacity: 0,
+            duration: 1.2,
+            stagger: 0.15,
+            ease: "power4.out",
+            delay: 0.2
+        });
+
+        tl.from(".hero-orb", {
+            scale: 0.5,
+            opacity: 0,
+            duration: 2,
+            stagger: 0.4,
+            ease: "power2.out"
+        }, "-=1");
+
         function typeLoop() {
             const current = roles[roleIdx];
             if (!isDeleting) {
@@ -48,12 +68,14 @@
     class="hero-wrap min-h-[100svh] flex items-center relative overflow-hidden"
     style="padding-top: 60px;"
 >
-    <!-- ✨ Premium Ambient Orbs ✨ -->
+    <!-- ✨ Ambient Orbs (Hardware-Accelerated) ✨ -->
     <div
-        class="absolute top-[-5%] left-[-5%] w-[60vw] h-[60vw] max-w-[600px] max-h-[600px] bg-violet-600/30 dark:bg-violet-600/20 rounded-full blur-[120px] mix-blend-screen opacity-50 dark:opacity-60 pointer-events-none animate-[pulse_6s_ease-in-out_infinite]"
+        class="hero-orb absolute top-[-5%] left-[-5%] w-[60vw] h-[60vw] max-w-[600px] max-h-[600px] bg-violet-600/20 dark:bg-violet-600/15 rounded-full blur-[50px] opacity-40 dark:opacity-50 pointer-events-none will-change-transform"
+        style="transform: translate3d(0,0,0);"
     ></div>
     <div
-        class="absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] max-w-[500px] max-h-[500px] bg-cyan-600/30 dark:bg-cyan-600/15 rounded-full blur-[100px] mix-blend-screen opacity-50 dark:opacity-60 pointer-events-none animate-[pulse_8s_ease-in-out_infinite_2s]"
+        class="hero-orb absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] max-w-[500px] max-h-[500px] bg-cyan-600/20 dark:bg-cyan-600/12 rounded-full blur-[40px] opacity-40 dark:opacity-50 pointer-events-none will-change-transform"
+        style="transform: translate3d(0,0,0);"
     ></div>
 
     <div
@@ -64,11 +86,11 @@
             class="relative w-full lg:w-[55%] flex flex-col justify-center text-center lg:text-left pt-12 pb-10 lg:py-20 lg:pt-24 order-2 lg:order-1"
         >
             <div
-                class="mb-6 lg:mb-8 w-max mx-auto lg:mx-0 gsap-reveal flex items-center gap-2 bg-white/70 dark:bg-white/5 backdrop-blur-md border border-slate-200/80 dark:border-white/10 px-4 py-2 rounded-full shadow-[0_8px_30px_rgba(0,0,0,0.04)] dark:shadow-none hover:border-violet-300 dark:hover:border-violet-500/50 transition-colors"
+                class="mb-6 lg:mb-8 w-max mx-auto lg:mx-0 gsap-reveal flex items-center gap-2 bg-white/80 dark:bg-white/5 backdrop-blur-sm border border-slate-300/80 dark:border-white/10 px-4 py-2 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-none hover:border-violet-400 dark:hover:border-violet-500/50 transition-colors"
             >
                 <span class="pulse-dot"></span>
                 <span
-                    class="font-mono text-[10px] font-bold tracking-[0.2em] uppercase text-slate-700 dark:text-slate-300"
+                    class="font-mono text-[10px] font-bold tracking-[0.2em] uppercase text-slate-800 dark:text-slate-200"
                     >Available For Hire</span
                 >
             </div>
@@ -104,11 +126,11 @@
 
             <!-- Typing effect Premium Widget -->
             <div
-                class="flex items-center justify-center lg:justify-start gap-3 font-mono text-[13px] lg:text-base mb-8 lg:mb-10 gsap-reveal h-[38px] lg:h-[44px] z-20 bg-slate-100/80 dark:bg-[#080d1a]/80 backdrop-blur-md w-max mx-auto lg:mx-0 px-5 lg:px-6 rounded-2xl border border-slate-200/80 dark:border-white/5 shadow-inner transition-colors duration-500 hover:border-emerald-300 dark:hover:border-emerald-500/30"
+                class="flex items-center justify-center lg:justify-start gap-3 font-mono text-[13px] lg:text-base mb-8 lg:mb-10 gsap-reveal h-[38px] lg:h-[44px] z-20 bg-slate-200/70 dark:bg-[#0c1222]/90 backdrop-blur-sm w-max mx-auto lg:mx-0 px-5 lg:px-6 rounded-2xl border border-slate-300/80 dark:border-white/10 shadow-sm transition-colors duration-500 hover:border-emerald-400 dark:hover:border-emerald-500/40"
             >
-                <span class="text-emerald-500 font-bold">~%</span>
+                <span class="text-emerald-600 dark:text-emerald-400 font-bold">~%</span>
                 <span
-                    class="text-slate-800 dark:text-slate-200 font-semibold whitespace-nowrap tracking-tight"
+                    class="text-slate-900 dark:text-slate-100 font-semibold whitespace-nowrap tracking-tight"
                     >{typedText}</span
                 >
                 <span class="caret"></span>
@@ -116,15 +138,15 @@
 
             <!-- Desc -->
             <p
-                class="leading-relaxed text-[15px] lg:text-[17px] max-w-[540px] mx-auto lg:mx-0 mb-10 lg:mb-12 gsap-reveal z-20 font-medium text-slate-600 dark:text-slate-400"
+                class="leading-relaxed text-[15px] lg:text-[17px] max-w-[540px] mx-auto lg:mx-0 mb-10 lg:mb-12 gsap-reveal z-20 font-medium text-slate-700 dark:text-slate-300"
             >
                 Mahasiswa <strong
-                    class="text-slate-900 dark:text-slate-100 relative inline-block group cursor-default"
+                    class="text-slate-900 dark:text-white relative inline-block group cursor-default"
                     >Politeknik Negeri Indramayu<span
                         class="absolute bottom-0 left-0 w-full h-[2px] bg-violet-500/40 group-hover:h-full group-hover:bg-violet-500/10 transition-all duration-300 -z-10"
                     ></span></strong
                 >
-                — RPL Semester 6. Membuat
+                — RPL Semester 8 (Semester Akhir). Membuat
                 <span class="font-bold text-violet-600 dark:text-violet-400"
                     >produk digital interaktif</span
                 >
@@ -138,18 +160,18 @@
             >
                 {#each [["50+", "Projects"], ["3+", "Yrs Exp"], ["∞", "Commits"]] as [n, l]}
                     <div
-                        class="group/stat relative px-4 py-4 lg:py-5 flex flex-col justify-center items-center rounded-2xl lg:rounded-[24px] bg-white/60 dark:bg-[#0f172a]/40 border border-slate-200/60 dark:border-white/5 hover:border-violet-300 dark:hover:border-violet-500/30 shadow-lg shadow-black/[0.03] dark:shadow-[0_8px_30px_rgba(0,0,0,0.12)] transition-all duration-500 md:hover:-translate-y-2 backdrop-blur-md overflow-hidden cursor-default"
+                        class="group/stat relative px-4 py-4 lg:py-5 flex flex-col justify-center items-center rounded-2xl lg:rounded-[24px] bg-white/90 dark:bg-[#0f172a]/70 border border-slate-200 dark:border-white/10 hover:border-violet-400 dark:hover:border-violet-500/40 shadow-sm hover:shadow-md dark:shadow-[0_8px_30px_rgba(0,0,0,0.2)] transition-all duration-500 md:hover:-translate-y-2 backdrop-blur-md overflow-hidden cursor-default"
                     >
                         <div
                             class="absolute inset-0 bg-gradient-to-tr from-violet-500/0 via-transparent to-transparent group-hover/stat:from-violet-500/10 dark:group-hover/stat:from-violet-500/20 transition-colors duration-500"
                         ></div>
                         <div
-                            class="font-outfit font-black text-2xl lg:text-3xl text-slate-800 dark:text-white leading-none mb-1 group-hover/stat:text-violet-600 dark:group-hover/stat:text-violet-400 transition-colors duration-300 relative z-10"
+                            class="font-outfit font-black text-2xl lg:text-3xl text-slate-900 dark:text-white leading-none mb-1 group-hover/stat:text-violet-600 dark:group-hover/stat:text-violet-400 transition-colors duration-300 relative z-10"
                         >
                             {n}
                         </div>
                         <div
-                            class="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500 relative z-10"
+                            class="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 relative z-10"
                         >
                             {l}
                         </div>
@@ -202,7 +224,7 @@
 
                 <!-- Halftone Dots Pattern -->
                 <div
-                    class="absolute top-1/4 -left-12 w-32 h-40 opacity-30 dark:opacity-40 [-webkit-mask-image:radial-gradient(circle,black_50%,transparent_50%))] mask-image:radial-gradient(circle,black_50%,transparent_50%)"
+                    class="absolute top-1/4 -left-12 w-32 h-40 opacity-30 dark:opacity-40 [-webkit-mask-image:radial-gradient(circle,black_50%,transparent_50%)] mask-image:radial-gradient(circle,black_50%,transparent_50%)"
                     style="background-image: radial-gradient(#64748b 2px, transparent 2px); background-size: 10px 10px; clip-path: polygon(0 0, 100% 0, 100% 70%, 0 100%);"
                 ></div>
 
@@ -225,7 +247,7 @@
                 <!-- True Antigravity Organic Cutout (Half-Body Zoom) -->
                 <!-- The image is enlarged to prioritize the upper body, and the lower body smoothly fades out to transparency to simulate a half-body bust shot. -->
                 <div class="relative w-[110%] sm:w-[125%] lg:w-[140%] pointer-events-auto transform transition-transform duration-[1200ms] hover:-translate-y-4 hover:scale-[1.02] z-20 flex justify-center translate-y-6 lg:translate-y-12" style="filter: drop-shadow(0 30px 45px rgba(0,0,0,0.3));">
-                    <img src="/guweh.png" alt="Azi Nuryas" class="w-full h-auto object-cover object-top filter contrast-[1.15] saturate-[1.05] grayscale-[5%] transition-all duration-700 ease-out" style="-webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 98%); mask-image: linear-gradient(to bottom, black 65%, transparent 98%);" />
+                    <img src="/guweh.png" alt="Azi Nuryas" width="480" height="580" fetchpriority="high" class="w-full h-auto object-cover object-top filter contrast-[1.15] saturate-[1.05] grayscale-[5%] transition-all duration-700 ease-out" style="-webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 98%); mask-image: linear-gradient(to bottom, black 65%, transparent 98%);" />
                 </div>
             </div>
         </div>

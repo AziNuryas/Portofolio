@@ -1,61 +1,108 @@
 <script>
   import { onMount } from 'svelte';
 
-  const entries = [
-    {
-      id:      'internship',
-      side:    'right',           // card appears on this side
-      year:    '2026 — Present',
-      title:   'Full-Stack Developer',
-      org:     'CV. Net Media Komunika · Internship',
-      desc:    'Pengembangan web enterprise dan mobile app cross-platform. Fokus pada performa, skalabilitas, dan user experience yang optimal dengan Laravel dan React Native.',
-      tags:    ['Laravel', 'React Native', 'MySQL', 'REST API'],
-      active:  true,
-      accent:  'blue',            // 'blue' | 'cyan' | 'muted'
-    },
-    {
-      id:      'campus',
-      side:    'left',
-      year:    '2023 — Present',
-      title:   'D4 Teknik Informatika (RPL)',
-      org:     'Politeknik Negeri Indramayu',
-      desc:    'Semester 6. Fokus Rekayasa Perangkat Lunak, Algorithms, System Design, dan pengembangan aplikasi berbasis web & mobile.',
-      tags:    ['RPL', 'Algorithms', 'System Design'],
-      active:  false,
-      accent:  'cyan',
-    },
-    {
-      id:      'highschool',
-      side:    'right',
-      year:    '2019 — 2023',
-      title:   'SMA Negeri 01 Salem',
-      org:     'MIPA Concentration',
-      desc:    '',
-      tags:    [],
-      active:  false,
-      accent:  'muted',
-      faded:   true,
-    },
-  ];
-
-  let visibleIds = new Set();
-
+  // Fallback IntersectionObserver — ensures cards become visible even if
+  // GSAP ScrollTrigger misses them (e.g. when component hydrates late via client:visible)
   onMount(() => {
+    const cards = document.querySelectorAll('.tl-card');
+
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach(e => {
           if (e.isIntersecting) {
-            visibleIds = new Set([...visibleIds, e.target.dataset.id]);
+            e.target.style.opacity = '1';
+            e.target.style.transform = 'translateY(0)';
             io.unobserve(e.target);
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.05, rootMargin: '0px 0px -40px 0px' }
     );
 
-    document.querySelectorAll('.tl-row').forEach(el => io.observe(el));
+    cards.forEach(card => io.observe(card));
+
     return () => io.disconnect();
   });
+
+  const columns = [
+    { group: 'education',  label: 'Pendidikan' },
+    { group: 'experience', label: 'Pengalaman' },
+  ];
+
+  const entries = [
+    // ── Pendidikan (kiri) ──────────────────────────────────────────────
+    {
+      group:   'education',
+      year:    '2023 — Present',
+      title:   'D4 Teknik Informatika (RPL)',
+      org:     'Politeknik Negeri Indramayu',
+      desc:    'Semester 8 (semester akhir). Fokus Rekayasa Perangkat Lunak, Algorithms, System Design, dan pengembangan aplikasi berbasis web & mobile.',
+      tags:    ['RPL', 'Algorithms', 'System Design'],
+      active:  false,
+      accent:  'cyan',            // 'blue' | 'cyan' | 'muted'
+    },
+    {
+      group:   'education',
+      year:    '2019 — 2023',
+      title:   'SMA Negeri 01 Salem',
+      org:     'IPS Concentration',
+      desc:    'Latar belakang jurusan IPS yang bertransformasi menjadi Software Engineer melalui kemandirian eksplorasi teknologi dan coding.',
+      tags:    ['Self-Taught', 'Eksplorasi Mandiri'],
+      active:  false,
+      accent:  'muted',
+    },
+    {
+      group:   'education',
+      year:    '2016 — 2019',
+      title:   'SMPN 01 Salem',
+      org:     'Sekolah Menengah Pertama',
+      desc:    'Jenjang Sekolah Menengah Pertama sebelum melanjutkan ke SMA Negeri 01 Salem.',
+      tags:    [],
+      active:  false,
+      accent:  'muted',
+    },
+    // ── Pengalaman (kanan) ─────────────────────────────────────────────
+    {
+      group:   'experience',
+      year:    '2026 · Selesai',
+      title:   'Full-Stack Developer',
+      org:     'CV. Net Media Komunika · Internship',
+      desc:    'Pengembangan web enterprise dan mobile app cross-platform. Fokus pada performa, skalabilitas, dan user experience yang optimal dengan Laravel dan React Native. Internship telah selesai pada semester 7.',
+      tags:    ['Laravel', 'React Native', 'MySQL', 'REST API'],
+      active:  false,
+      accent:  'blue',
+    },
+    {
+      group:   'experience',
+      year:    '2024',
+      title:   'FORMADIKSI',
+      org:     'Politeknik Negeri Indramayu',
+      desc:    'Pengalaman organisasi kampus pada tahun 2024 (semester 4).',
+      tags:    ['Organisasi'],
+      active:  false,
+      accent:  'blue',
+    },
+    {
+      group:   'experience',
+      year:    '2024',
+      title:   'POPI',
+      org:     'Persatuan Olahraga Politeknik Negeri Indramayu',
+      desc:    'Pengalaman organisasi pada tahun 2024 (semester 4).',
+      tags:    ['Organisasi', 'Olahraga'],
+      active:  false,
+      accent:  'cyan',
+    },
+    {
+      group:   'experience',
+      year:    'Apr — Jun 2023',
+      title:   'Kurir Paket',
+      org:     'Pengiriman Paket',
+      desc:    'Bekerja sebagai kurir paket pada April–Juni 2023.',
+      tags:    [],
+      active:  false,
+      accent:  'muted',
+    },
+  ];
 </script>
 
 <section id="experience" class="tl-section">
@@ -74,33 +121,20 @@
       <h2 class="sec-title">
         Career <span class="title-accent">Log</span>
       </h2>
-      <p class="sec-meta">2019 — Present</p>
+      <p class="sec-meta">2016 — Present</p>
     </div>
 
-    <!-- Timeline -->
-    <div class="tl-track gsap-stagger-group">
-
-      <!-- Gradient spine -->
-      <div class="tl-spine" aria-hidden="true"></div>
-
-      {#each entries as entry, i}
-        <div
-          class="tl-row gsap-stagger-item"
-          class:visible={visibleIds.has(entry.id)}
-          class:faded={entry.faded}
-          class:side-left={entry.side === 'left'}
-          class:side-right={entry.side === 'right'}
-          data-id={entry.id}
-          style="--delay: {i * 0.14}s"
-        >
-          <!-- Left slot -->
-          <div class="tl-slot tl-slot-left">
-            {#if entry.side === 'right'}
-              <!-- Date chip echoed on opposite side -->
-              <div class="tl-date-chip">{entry.year}</div>
-            {:else}
-              <!-- Card on the left -->
-              <div class="tl-card accent-{entry.accent}">
+    <!-- Two columns: Pendidikan (left) | Pengalaman (right) -->
+    <div class="tl-cols gsap-stagger-group">
+      {#each columns as col}
+        <div class="tl-col">
+          <h3 class="tl-col-title"><span class="tl-col-bar" aria-hidden="true"></span>{col.label}</h3>
+          <div class="tl-col-list">
+            {#each entries.filter(e => e.group === col.group) as entry, i}
+              <article
+                class="tl-card accent-{entry.accent} gsap-stagger-item"
+                style="--delay: {i * 0.1}s"
+              >
                 {#if entry.active}
                   <div class="tl-active-badge">
                     <span class="badge-dot" aria-hidden="true"></span>
@@ -108,7 +142,7 @@
                   </div>
                 {/if}
                 <p class="tl-year">{entry.year}</p>
-                <h3 class="tl-title">{entry.title}</h3>
+                <h4 class="tl-title">{entry.title}</h4>
                 <p class="tl-org accent-text-{entry.accent}">{entry.org}</p>
                 {#if entry.desc}
                   <p class="tl-desc">{entry.desc}</p>
@@ -120,55 +154,13 @@
                     {/each}
                   </div>
                 {/if}
-              </div>
-            {/if}
-          </div>
-
-          <!-- Center dot -->
-          <div class="tl-mid">
-            <div
-              class="tl-dot accent-dot-{entry.accent}"
-              class:dot-active={entry.active}
-              class:dot-sm={entry.faded}
-            >
-              {#if !entry.faded}
-                <span class="dot-core" aria-hidden="true"></span>
-              {/if}
-            </div>
-          </div>
-
-          <!-- Right slot -->
-          <div class="tl-slot tl-slot-right">
-            {#if entry.side === 'left'}
-              <div class="tl-date-chip">{entry.year}</div>
-            {:else}
-              <div class="tl-card accent-{entry.accent}">
-                {#if entry.active}
-                  <div class="tl-active-badge">
-                    <span class="badge-dot" aria-hidden="true"></span>
-                    ACTIVE
-                  </div>
-                {/if}
-                <p class="tl-year">{entry.year}</p>
-                <h3 class="tl-title">{entry.title}</h3>
-                <p class="tl-org accent-text-{entry.accent}">{entry.org}</p>
-                {#if entry.desc}
-                  <p class="tl-desc">{entry.desc}</p>
-                {/if}
-                {#if entry.tags.length}
-                  <div class="tl-tags">
-                    {#each entry.tags as tag}
-                      <span class="tl-tag accent-tag-{entry.accent}">{tag}</span>
-                    {/each}
-                  </div>
-                {/if}
-              </div>
-            {/if}
+              </article>
+            {/each}
           </div>
         </div>
       {/each}
-
     </div>
+
   </div>
 </section>
 
@@ -181,7 +173,6 @@
     background: transparent;
   }
 
-  /* Section ambient tint - blue glow from top */
   .tl-ambient {
     position: absolute;
     inset: 0;
@@ -202,7 +193,7 @@
 
   /* ─── Container ─── */
   .tl-container {
-    max-width: 920px;
+    max-width: 1040px;
     margin: 0 auto;
     position: relative;
     z-index: 1;
@@ -211,7 +202,7 @@
   /* ─── Header ─── */
   .tl-header {
     text-align: center;
-    margin-bottom: 5rem;
+    margin-bottom: 3.5rem;
   }
 
   .sec-eyebrow {
@@ -228,7 +219,7 @@
     background: linear-gradient(to right, #2563eb, #0891b2);
   }
   .eyebrow-text {
-    font-family: 'DM Mono', monospace;
+    font-family: 'Space Mono', monospace;
     font-size: 0.68rem;
     letter-spacing: 0.22em;
     text-transform: uppercase;
@@ -237,7 +228,7 @@
   :global(.dark) .eyebrow-text { color: #60a5fa; }
 
   .sec-title {
-    font-family: 'Syne', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: clamp(2.6rem, 5vw, 4rem);
     font-weight: 800;
     letter-spacing: -0.03em;
@@ -256,143 +247,72 @@
 
   .sec-meta {
     margin-top: 0.5rem;
-    font-family: 'DM Mono', monospace;
+    font-family: 'Space Mono', monospace;
     font-size: 0.72rem;
     color: #94a3b8;
   }
 
-  /* ─── Track (relative container for spine) ─── */
-  .tl-track {
-    position: relative;
-  }
-
-  /* Gradient vertical spine */
-  .tl-spine {
-    position: absolute;
-    left: 50%;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    transform: translateX(-50%);
-    pointer-events: none;
-    background: linear-gradient(
-      to bottom,
-      transparent 0%,
-      rgba(37, 99, 235, 0.5) 8%,
-      rgba(59, 130, 246, 0.4) 50%,
-      rgba(8, 145, 178, 0.25) 85%,
-      transparent 100%
-    );
-  }
-  :global(.dark) .tl-spine {
-    background: linear-gradient(
-      to bottom,
-      transparent 0%,
-      rgba(59, 130, 246, 0.6) 8%,
-      rgba(96, 165, 250, 0.4) 50%,
-      rgba(6, 182, 212, 0.3) 85%,
-      transparent 100%
-    );
-  }
-
-  /* ─── Row: 3 columns (left | mid | right) ─── */
-  .tl-row {
+  /* ─── Two columns: Pendidikan | Pengalaman ─── */
+  .tl-cols {
     display: grid;
-    grid-template-columns: 1fr 56px 1fr;
-    align-items: flex-start;
-    margin-bottom: 4rem;
-    opacity: 0;
-    transform: translateY(28px);
-    transition:
-      opacity  0.65s ease var(--delay, 0s),
-      transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s);
-  }
-  .tl-row.visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  .tl-row.faded { opacity: 0.45 !important; }
-  .tl-row.faded:hover { opacity: 1 !important; transition: opacity 0.3s; }
-
-  /* ─── Slots ─── */
-  .tl-slot {
-    padding-top: 4px;
-  }
-  .tl-slot-left  { padding-right: 28px; display: flex; justify-content: flex-end; }
-  .tl-slot-right { padding-left: 28px; }
-
-  /* Date chip (opposite side echo) */
-  .tl-date-chip {
-    display: inline-flex;
-    align-items: center;
-    padding: 5px 13px;
-    border-radius: 999px;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.7rem;
-    color: #94a3b8;
-    background: rgba(255, 255, 255, 0.7);
-    border: 1px solid rgba(37, 99, 235, 0.1);
-    backdrop-filter: blur(8px);
-    white-space: nowrap;
-    margin-top: 6px;
-  }
-  :global(.dark) .tl-date-chip {
-    background: rgba(4, 10, 24, 0.6);
-    border-color: rgba(59, 130, 246, 0.15);
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+    align-items: start;
   }
 
-  /* ─── Center dot column ─── */
-  .tl-mid {
-    display: flex;
-    justify-content: center;
-    padding-top: 10px;
-    position: relative;
-    z-index: 2;
-  }
-
-  .tl-dot {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    border: 2px solid #2563eb;
-    background: #ffffff;
+  .tl-col-title {
     display: flex;
     align-items: center;
-    justify-content: center;
-    transition:
-      transform 0.3s ease,
-      box-shadow 0.3s ease;
-    cursor: default;
+    gap: 10px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #0f172a;
+    margin-bottom: 1.4rem;
+    transition: color 0.5s;
   }
-  :global(.dark) .tl-dot { background: #040a18; }
+  :global(.dark) .tl-col-title { color: #f1f5ff; }
 
-  .tl-row:hover .tl-dot {
-    transform: scale(1.35);
-    box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.12);
-  }
-  :global(.dark) .tl-row:hover .tl-dot {
-    box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.18);
-  }
-
-  .dot-core {
+  .tl-col-bar {
     display: block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #2563eb, #0891b2);
-  }
-  .dot-active .dot-core {
-    animation: dotPulse 1.8s ease-in-out infinite;
-  }
-  @keyframes dotPulse {
-    0%, 100% { opacity: 1; transform: scale(1);    }
-    50%       { opacity: 0.4; transform: scale(0.72); }
+    width: 26px;
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(to right, #2563eb, #0891b2);
+    flex-shrink: 0;
   }
 
-  /* Dot accent variants */
-  .accent-dot-cyan  { border-color: #0891b2; }
-  .accent-dot-muted { border-color: #94a3b8; width: 14px; height: 14px; }
-  .accent-dot-muted .dot-core { background: #94a3b8; width: 5px; height: 5px; }
+  /* Vertical rail per column, cards sit to its right with a dot */
+  .tl-col-list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    padding-left: 1.5rem;
+  }
+  .tl-col-list::before {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+    background: linear-gradient(
+      to bottom,
+      rgba(37, 99, 235, 0.45),
+      rgba(8, 145, 178, 0.25),
+      transparent
+    );
+  }
+  :global(.dark) .tl-col-list::before {
+    background: linear-gradient(
+      to bottom,
+      rgba(59, 130, 246, 0.55),
+      rgba(6, 182, 212, 0.3),
+      transparent
+    );
+  }
 
   /* ─── Card ─── */
   .tl-card {
@@ -401,20 +321,38 @@
     border-radius: 18px;
     background: rgba(255, 255, 255, 0.82);
     border: 1px solid rgba(37, 99, 235, 0.13);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     box-shadow: 0 2px 12px rgba(37, 99, 235, 0.05);
     overflow: hidden;
     transition:
       border-color 0.3s ease,
       box-shadow   0.3s ease,
-      background   0.3s ease;
+      background   0.3s ease,
+      transform    0.3s ease;
   }
   :global(.dark) .tl-card {
     background: rgba(7, 14, 33, 0.8);
     border-color: rgba(59, 130, 246, 0.14);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
   }
+
+  /* Rail dot */
+  .tl-card::after {
+    content: '';
+    position: absolute;
+    left: -1.5rem;
+    top: 26px;
+    width: 11px;
+    height: 11px;
+    margin-left: -1px;
+    border-radius: 50%;
+    border: 2px solid #2563eb;
+    background: #ffffff;
+  }
+  :global(.dark) .tl-card::after { background: #040a18; }
+  .accent-cyan::after  { border-color: #0891b2; }
+  .accent-muted::after { border-color: #94a3b8; width: 9px; height: 9px; top: 27px; }
 
   /* Top accent bar that sweeps in on hover */
   .tl-card::before {
@@ -428,18 +366,18 @@
     transform-origin: left center;
     transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .tl-row:hover .tl-card::before { transform: scaleX(1); }
+  .tl-card:hover::before { transform: scaleX(1); }
 
-  .tl-row:hover .tl-card {
+  .tl-card:hover {
     border-color: rgba(37, 99, 235, 0.28);
     box-shadow: 0 12px 40px rgba(37, 99, 235, 0.1);
+    transform: translateY(-2px);
   }
-  :global(.dark) .tl-row:hover .tl-card {
+  :global(.dark) .tl-card:hover {
     border-color: rgba(59, 130, 246, 0.3);
     box-shadow: 0 12px 40px rgba(59, 130, 246, 0.12);
   }
 
-  /* Accent variants */
   .accent-cyan::before {
     background: linear-gradient(to right, #0891b2, #06b6d4);
   }
@@ -454,7 +392,7 @@
     gap: 6px;
     padding: 3px 10px;
     border-radius: 999px;
-    font-family: 'DM Mono', monospace;
+    font-family: 'Space Mono', monospace;
     font-size: 0.66rem;
     font-weight: 500;
     letter-spacing: 0.08em;
@@ -471,16 +409,20 @@
     background: #0891b2;
     animation: dotPulse 1.8s ease-in-out infinite;
   }
+  @keyframes dotPulse {
+    0%, 100% { opacity: 1; transform: scale(1);    }
+    50%       { opacity: 0.4; transform: scale(0.72); }
+  }
 
   /* ─── Card typography ─── */
   .tl-year {
-    font-family: 'DM Mono', monospace;
+    font-family: 'Space Mono', monospace;
     font-size: 0.7rem;
     color: #94a3b8;
     margin-bottom: 6px;
   }
   .tl-title {
-    font-family: 'Syne', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: 1.02rem;
     font-weight: 700;
     color: #0f172a;
@@ -490,7 +432,7 @@
   :global(.dark) .tl-title { color: #f1f5ff; }
 
   .tl-org {
-    font-family: 'DM Mono', monospace;
+    font-family: 'Space Mono', monospace;
     font-size: 0.74rem;
     font-weight: 500;
     margin-bottom: 10px;
@@ -518,7 +460,7 @@
   .tl-tag {
     padding: 3px 11px;
     border-radius: 999px;
-    font-family: 'DM Mono', monospace;
+    font-family: 'Space Mono', monospace;
     font-size: 0.68rem;
     transition: background 0.3s, border-color 0.3s;
   }
@@ -532,6 +474,11 @@
     background: rgba(8, 145, 178, 0.07);
     border: 1px solid rgba(8, 145, 178, 0.2);
   }
+  .accent-tag-muted {
+    color: #64748b;
+    background: rgba(148, 163, 184, 0.08);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+  }
   :global(.dark) .accent-tag-blue {
     color: #93c5fd;
     background: rgba(59, 130, 246, 0.1);
@@ -543,19 +490,17 @@
     border-color: rgba(6, 182, 212, 0.2);
   }
 
-  /* ─── Mobile: single column ─── */
+  /* ─── Mobile: columns stack (Pendidikan first, then Pengalaman) ─── */
   @media (max-width: 700px) {
-    .tl-spine { left: 20px; }
-    .tl-row {
-      grid-template-columns: 44px 1fr;
-      grid-template-rows: auto;
-    }
-    .tl-slot-left  { display: none; }
-    .tl-mid        { grid-column: 1; grid-row: 1; padding-top: 12px; justify-content: flex-start; }
-    .tl-slot-right {
-      grid-column: 2; grid-row: 1;
-      padding-left: 16px;
-      padding-right: 0;
+    .tl-cols { grid-template-columns: 1fr; gap: 3rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tl-card,
+    .tl-card::before,
+    .badge-dot {
+      transition: none;
+      animation: none;
     }
   }
 </style>

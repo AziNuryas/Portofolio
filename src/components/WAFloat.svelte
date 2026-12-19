@@ -1,5 +1,6 @@
 <script>
     import { onMount } from 'svelte';
+    import { MessageCircle, X, ArrowUp } from 'lucide-svelte';
     let isOpen = false;
 
     onMount(() => {
@@ -21,12 +22,16 @@
     });
 
     function scrollTop() {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (window.lenis) {
+            window.lenis.scrollTo(0, { duration: 1.5 });
+        } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
     }
 </script>
 
-<!-- WA Floating Group (bottom-right) -->
-<div class="fixed bottom-7 right-6 z-[9998] flex flex-col items-end gap-3">
+<!-- WA Floating Group (bottom-right, elevated on mobile to avoid dock collision) -->
+<div class="fixed bottom-[84px] md:bottom-7 right-5 md:right-6 z-[9990] flex flex-col items-end gap-3">
     
     <!-- QR Popup -->
     <div
@@ -39,7 +44,7 @@
             background: rgba(10,10,18,0.96);
             border: 1px solid rgba(255,255,255,0.07);
             box-shadow: 0 24px 64px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.02), inset 0 1px 0 rgba(255,255,255,0.05);
-            backdrop-filter: blur(32px) saturate(180%);
+            backdrop-filter: blur(14px) saturate(150%);
             transition: opacity 0.3s cubic-bezier(0.4,0,0.2,1), transform 0.35s cubic-bezier(0.34,1.4,0.64,1);
             transform-origin: bottom right;
         "
@@ -110,16 +115,19 @@
         {#if !isOpen}
             <span class="absolute inset-0 rounded-full animate-ping bg-[#25d366]/40 pointer-events-none"></span>
         {/if}
-        <i class="fa-brands fa-whatsapp text-white text-2xl" style="display:{isOpen?'none':'block'}"></i>
-        <i class="fa-solid fa-xmark text-white text-xl" style="display:{isOpen?'block':'none'}"></i>
+        {#if !isOpen}
+            <MessageCircle size={26} class="text-white" />
+        {:else}
+            <X size={26} class="text-white" />
+        {/if}
     </button>
 </div>
 
-<!-- Back to Top (bottom-left) -->
+<!-- Back to Top (bottom-left, elevated on mobile) -->
 <button
     id="back-top-btn"
     on:click={scrollTop}
-    class="fixed bottom-7 left-6 z-[9998] w-11 h-11 rounded-full font-mono text-sm flex items-center justify-center transition-all duration-300 active:scale-90 hover:scale-110"
+    class="fixed bottom-[84px] md:bottom-7 left-5 md:left-6 z-[9990] w-11 h-11 rounded-full font-mono text-sm flex items-center justify-center transition-all duration-300 active:scale-90 hover:scale-110"
     style="
         opacity: 0;
         pointer-events: none;
@@ -128,9 +136,10 @@
         border: 1px solid rgba(255,255,255,0.08);
         color: white;
         box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-        backdrop-filter: blur(12px);
+        backdrop-filter: blur(8px);
+        transition: opacity 0.3s ease, transform 0.3s ease;
     "
     aria-label="Back to top"
 >
-    <i class="fa-solid fa-arrow-up text-sm text-white/80"></i>
+    <ArrowUp size={18} class="text-white/90" />
 </button>

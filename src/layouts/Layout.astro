@@ -12,7 +12,6 @@ const { title } = Astro.props;
 	<meta name="description" content="Azi Nuryas — Premium Full-Stack Developer Portfolio" />
 	<meta name="viewport" content="width=device-width" />
 	<title>{title}</title>
-	<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
 	<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" />
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,34 +28,32 @@ const { title } = Astro.props;
 	</script>
 </head>
 
-<body class="bg-[#f0f4f8] text-[#1e293b] dark:bg-[#0b1120] dark:text-[#f1f5f9] overflow-x-hidden antialiased selection:bg-violet-500/30 selection:text-violet-700 dark:selection:text-violet-300">
+<body class="bg-[#f8fafc] text-[#0f172a] dark:bg-[#090d16] dark:text-[#f8fafc] overflow-x-hidden antialiased selection:bg-violet-500/30 selection:text-violet-700 dark:selection:text-violet-300">
 
-	<!-- ══════════ OPTIMIZED AMBIENT GLOWS ══════════ -->
-	<!-- Optimized: Replaced expensive filter:blur() with native radial gradients for huge performance boost -->
-	
+	<!-- ══════════ OPTIMIZED AMBIENT GLOWS (Reduced size & no heavy blur) ══════════ -->
 	<!-- Top Left Violet Glow -->
 	<div class="fixed pointer-events-none z-0 
-				w-[120vw] h-[120vw] md:w-[800px] md:h-[800px] rounded-full 
-				top-[-30vh] left-[-20vw] 
+				w-[100vw] h-[100vw] md:w-[600px] md:h-[600px] rounded-full 
+				top-[-20vh] left-[-15vw] 
 				theme-transition
-				animate-[aurora1_20s_ease-in-out_infinite]"
-		 style="background: radial-gradient(circle closest-side, rgba(124,58,237,0.12) 0%, transparent 100%);"></div>
+				will-change-transform"
+		 style="background: radial-gradient(circle closest-side, rgba(124,58,237,0.08) 0%, transparent 70%); transform: translate3d(0,0,0); opacity: 0.6;"></div>
 
 	<!-- Bottom Right Cyan Glow -->
 	<div class="fixed pointer-events-none z-0 
-				w-[100vw] h-[100vw] md:w-[600px] md:h-[600px] rounded-full 
-				bottom-[-20vh] right-[-20vw] 
+				w-[80vw] h-[80vw] md:w-[500px] md:h-[500px] rounded-full 
+				bottom-[-15vh] right-[-15vw] 
 				theme-transition
-				animate-[aurora2_25s_ease-in-out_infinite_reverse]"
-		 style="background: radial-gradient(circle closest-side, rgba(6,182,212,0.1) 0%, transparent 100%);"></div>
+				will-change-transform"
+		 style="background: radial-gradient(circle closest-side, rgba(6,182,212,0.06) 0%, transparent 70%); transform: translate3d(0,0,0); opacity: 0.6;"></div>
 
 	<!-- Extra Accent Pink Glow (Dark Mode only) -->
 	<div class="fixed pointer-events-none z-0 
-				w-[80vw] h-[80vw] md:w-[500px] md:h-[500px] rounded-full 
-				top-[40%] right-[20%] 
-				opacity-0 dark:opacity-100 theme-transition
-				animate-[aurora3_18s_ease-in-out_infinite]"
-		 style="background: radial-gradient(circle closest-side, rgba(219,39,119,0.08) 0%, transparent 100%);"></div>
+				w-[60vw] h-[60vw] md:w-[400px] md:h-[400px] rounded-full 
+				top-[35%] right-[15%] 
+				opacity-0 dark:opacity-40 theme-transition
+				will-change-transform"
+		 style="background: radial-gradient(circle closest-side, rgba(219,39,119,0.04) 0%, transparent 70%); transform: translate3d(0,0,0);"></div>
 
 	<!-- Main content slot floats over the background -->
 	<div class="relative z-10">
@@ -70,37 +67,180 @@ const { title } = Astro.props;
 
 		gsap.registerPlugin(ScrollTrigger);
 
+		// ── Lenis — iOS-feel easing ──────────────────────────────────────────
 		const lenis = new Lenis({
-			duration: 1.2,
-			easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+			duration: 0.9,
+			easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // expo-out — snappy like iOS
+			orientation: 'vertical',
+			gestureOrientation: 'vertical',
+			smoothWheel: true,
+			wheelMultiplier: 0.8,
+			touchMultiplier: 0.85,
+			infinite: false,
 		});
 
-		lenis.on('scroll', ScrollTrigger.update);
-		gsap.ticker.add((time) => { lenis.raf(time * 1000) });
+		(window as any).lenis = lenis;
+
+		lenis.on('scroll', () => ScrollTrigger.update());
+		gsap.ticker.add((time) => { lenis.raf(time * 1000); });
 		gsap.ticker.lagSmoothing(0);
 
-		function raf(time: number) {
-			lenis.raf(time);
-			requestAnimationFrame(raf);
+		document.addEventListener('click', (e: MouseEvent) => {
+			const target = (e.target as HTMLElement).closest('a[href^="#"]');
+			if (target) {
+				const href = target.getAttribute('href');
+				if (href && href !== '#') {
+					const el = document.querySelector(href);
+					if (el) { e.preventDefault(); lenis.scrollTo(el as HTMLElement, { offset: -70, duration: 1.0 }); }
+				}
+			}
+		});
+
+		window.addEventListener('resize', () => ScrollTrigger.refresh());
+
+		// ── colorOS 17 / iOS spring eases ──────────────────────────────────
+		const SPRING_BIG = 'back.out(1.6)';  // dramatic — colorOS card expand
+		const SPRING_MED = 'back.out(1.2)';  // moderate — bento grid items
+		const EXPO       = 'expo.out';        // smooth heavy decel — headers
+
+		// perspective on body for all 3D transforms
+		document.body.style.perspective = '1200px';
+
+		// ── Helper ──────────────────────────────────────────────────────────
+		function registerReveal(
+			el: Element,
+			fromVars: gsap.TweenVars,
+			toVars: gsap.TweenVars,
+			triggerStart = 'top 90%'
+		) {
+			const alreadyVisible = el.getBoundingClientRect().top < window.innerHeight;
+			if (alreadyVisible) {
+				gsap.fromTo(el, fromVars, { ...toVars, scrollTrigger: undefined });
+			} else {
+				gsap.fromTo(el, fromVars, {
+					...toVars,
+					scrollTrigger: { trigger: el, start: triggerStart, toggleActions: 'play none none reverse', invalidateOnRefresh: true },
+				});
+			}
 		}
-		requestAnimationFrame(raf);
 
-		setTimeout(() => {
+		const initAnimations = () => {
+
+			// ── 1. SECTION HEADERS — big lift + scale spring ─────────────────
 			document.querySelectorAll('.gsap-reveal').forEach((el) => {
-				gsap.fromTo(el,
-					{ y: 50, opacity: 0 },
-					{ scrollTrigger: { trigger: el, start: "top 88%" }, y: 0, opacity: 1, duration: 1.1, ease: "power4.out" }
+				registerReveal(el,
+					{ y: 60, opacity: 0, scale: 0.92, rotateX: 6 },
+					{ y: 0, opacity: 1, scale: 1, rotateX: 0, duration: 0.9, ease: SPRING_BIG },
+					'top 88%'
 				);
 			});
 
-			document.querySelectorAll('.gsap-stagger-group').forEach((grid) => {
-				const items = grid.querySelectorAll('.gsap-stagger-item');
-				gsap.fromTo(items,
-					{ y: 40, opacity: 0 },
-					{ scrollTrigger: { trigger: grid, start: "top 85%" }, y: 0, opacity: 1, duration: 0.9, stagger: 0.09, ease: "power3.out" }
+			// ── 2. SLIDE FROM LEFT — geser masuk dengan momentum ─────────────
+			document.querySelectorAll('.gsap-reveal-left').forEach((el) => {
+				registerReveal(el,
+					{ x: -60, opacity: 0, scale: 0.95 },
+					{ x: 0, opacity: 1, scale: 1, duration: 0.85, ease: SPRING_MED },
+					'top 88%'
 				);
 			});
-		}, 300);
+
+			// ── 3. SLIDE FROM RIGHT ───────────────────────────────────────────
+			document.querySelectorAll('.gsap-reveal-right').forEach((el) => {
+				registerReveal(el,
+					{ x: 60, opacity: 0, scale: 0.95 },
+					{ x: 0, opacity: 1, scale: 1, duration: 0.85, ease: SPRING_MED },
+					'top 88%'
+				);
+			});
+
+			// ── 4. SCALE-UP — iOS sheet naik dari bawah ──────────────────────
+			document.querySelectorAll('.gsap-reveal-scale').forEach((el) => {
+				registerReveal(el,
+					{ opacity: 0, y: 50, scale: 0.88, rotateX: 10 },
+					{ opacity: 1, y: 0, scale: 1, rotateX: 0, duration: 0.85, ease: SPRING_BIG },
+					'top 90%'
+				);
+			});
+
+			// ── 5. BENTO STAGGER — masuk satu-satu dengan spring obvious ─────
+			// Setiap card punya delay sendiri, spring besar = terasa colorOS
+			document.querySelectorAll('.gsap-stagger-group').forEach((grid) => {
+				const items = Array.from(grid.querySelectorAll('.gsap-stagger-item'));
+				if (!items.length) return;
+				const alreadyVisible = grid.getBoundingClientRect().top < window.innerHeight;
+
+				const fromV = { opacity: 0, y: 55, scale: 0.88, rotateX: 8 };
+				const toV: gsap.TweenVars = {
+					opacity: 1, y: 0, scale: 1, rotateX: 0,
+					duration: 0.8,
+					ease: SPRING_BIG,
+					stagger: {
+						amount: 0.55,
+						ease: 'power1.inOut',
+						from: 'start',
+					},
+				};
+
+				if (alreadyVisible) {
+					gsap.fromTo(items, fromV, { ...toV });
+				} else {
+					gsap.fromTo(items, fromV, {
+						...toV,
+						scrollTrigger: { trigger: grid, start: 'top 88%', toggleActions: 'play none none reverse', invalidateOnRefresh: true },
+					});
+				}
+			});
+
+			// ── 6. HEADING CLIP-PATH — sweep in cepat ────────────────────────
+			document.querySelectorAll('.gsap-heading').forEach((el) => {
+				registerReveal(el,
+					{ clipPath: 'inset(0 100% 0 0)', opacity: 0 },
+					{ clipPath: 'inset(0 0% 0 0)', opacity: 1, duration: 1.0, ease: EXPO },
+					'top 90%'
+				);
+			});
+
+			// ── 7. PARALLAX — depth per section seperti colorOS widget stack ──
+			document.querySelectorAll('.gsap-parallax').forEach((el) => {
+				const strength = parseFloat((el as HTMLElement).dataset.parallax ?? '20');
+				gsap.to(el, {
+					yPercent: -strength,
+					ease: 'none',
+					scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.8 },
+				});
+			});
+
+			// ── 8. COUNTER ANIMATE ────────────────────────────────────────────
+			document.querySelectorAll('.gsap-counter').forEach((el) => {
+				const target = parseFloat((el as HTMLElement).dataset.target ?? '0');
+				const suffix = (el as HTMLElement).dataset.suffix ?? '';
+				const obj = { val: 0 };
+				gsap.to(obj, {
+					val: target, duration: 1.4, ease: 'power2.out',
+					scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+					onUpdate: () => { el.textContent = Math.round(obj.val) + suffix; }
+				});
+			});
+
+			ScrollTrigger.refresh();
+		};
+
+		document.documentElement.classList.add('js');
+
+		// Initial hidden states — set after JS marker added so SSR stays visible
+		gsap.set('.gsap-reveal',       { y: 60, opacity: 0, scale: 0.92 });
+		gsap.set('.gsap-reveal-left',  { x: -60, opacity: 0, scale: 0.95 });
+		gsap.set('.gsap-reveal-right', { x: 60, opacity: 0, scale: 0.95 });
+		gsap.set('.gsap-reveal-scale', { opacity: 0, y: 50, scale: 0.88 });
+		gsap.set('.gsap-stagger-item', { opacity: 0, y: 55, scale: 0.88 });
+		gsap.set('.gsap-heading',      { clipPath: 'inset(0 100% 0 0)', opacity: 0 });
+
+		if (document.readyState === 'complete') {
+			initAnimations();
+		} else {
+			window.addEventListener('load', initAnimations);
+		}
+
 	</script>
 </body>
 </html>
@@ -109,14 +249,24 @@ const { title } = Astro.props;
 	h1, h2, h3, h4, h5, h6, .font-outfit { font-family: 'Outfit', sans-serif; }
 	.font-mono, code { font-family: 'Space Mono', monospace; }
 
-	/* ══════════ SMOOTH GLOBAL TRANSITION ══════════ */
-	/* Applying transition strictly to backgrounds, borders, and colors for butter-smooth toggle */
-	*, *::before, *::after {
-		transition-property: background-color, border-color, color, fill, stroke, box-shadow;
+	/* ══════════ TARGETED INTERACTIVE TRANSITIONS & HARDWARE ACCEL ══════════ */
+	a, button, input, textarea, [role="button"] {
+		transition-property: background-color, border-color, color, transform, box-shadow, opacity;
 		transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-		transition-duration: 600ms;
+		transition-duration: 200ms;
 	}
+
 	.theme-transition { transition: opacity 800ms ease, background 800ms ease; }
+
+	/* Tactile Click / Press Feedback for All Buttons and Interactive Elements */
+	button, a, input[type="submit"], [role="button"] {
+		-webkit-tap-highlight-color: transparent;
+		user-select: none;
+	}
+	button:active, a:active, input[type="submit"]:active, [role="button"]:active {
+		transform: scale(0.96) !important;
+		transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1) !important;
+	}
 
 	/* ══════════ SCROLLBAR ══════════ */
 	::-webkit-scrollbar { width: 6px; }
@@ -130,8 +280,11 @@ const { title } = Astro.props;
 	.lenis.lenis-smooth { scroll-behavior: auto !important; }
 	.lenis.lenis-stopped { overflow: hidden; }
 
+	/* ══════════ SCROLL PERFORMANCE ══════════ */
+	/* Promote fixed background glows to their own compositor layer */
+	.fixed.pointer-events-none { contain: layout style paint; }
+
 	/* ══════════ OPTIMIZED ANIMATIONS ══════════ */
-	/* Removed translates that cause reflows, using pure transforms */
 	@keyframes aurora1 {
 		0%,100% { transform: scale(1) translate(0,0); }
 		33%      { transform: scale(1.05) translate(40px, -20px); }
@@ -148,8 +301,6 @@ const { title } = Astro.props;
 	}
 
 	/* ══════════ FIX: VISIBLE BENTO GRID / HIGH CONTRAST ══════════ */
-	/* Light mode: crisp white cards against tinted #f0f4f8 background */
-	/* Dark mode: Deep Slate 800 against Navy #0b1120 background */
 	.bento-card {
 		background: #ffffff;
 		border-radius: 24px;
@@ -158,6 +309,7 @@ const { title } = Astro.props;
 		position: relative;
 		overflow: hidden;
 		transform: translateZ(0); /* Hardware accel trigger to prevent lag */
+		transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.4s ease, border-color 0.4s ease, background-color 0.4s ease;
 	}
 	.dark .bento-card {
 		background: #151e32; /* Rich Slate Blue */
@@ -168,13 +320,13 @@ const { title } = Astro.props;
 	/* Hover effects */
 	.bento-card:hover {
 		border-color: rgba(124, 58, 237, 0.4);
-		transform: translateY(-2px);
-		box-shadow: 0 12px 30px rgba(124, 58, 237, 0.08);
+		transform: translateY(-4px) scale(1.005);
+		box-shadow: 0 16px 35px rgba(124, 58, 237, 0.12);
 	}
 	.dark .bento-card:hover {
-		background: #1a253c; /* Slightly lighter on hover */
+		background: #1a253c;
 		border-color: rgba(124, 58, 237, 0.6);
-		box-shadow: 0 12px 40px rgba(124, 58, 237, 0.15), inset 0 1px 1px rgba(255,255,255,0.05);
+		box-shadow: 0 16px 45px rgba(124, 58, 237, 0.2), inset 0 1px 1px rgba(255,255,255,0.05);
 	}
 
 	/* ══════════ GRADIENTS ══════════ */
@@ -187,6 +339,30 @@ const { title } = Astro.props;
 	.dark .grad-multi {
 		background: linear-gradient(135deg, #a78bfa 0%, #f472b6 50%, #22d3ee 100%);
 		background-size: 200% auto;
+		-webkit-background-clip: text; background-clip: text; color: transparent;
+	}
+	.grad-violet-cyan {
+		background: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%);
+		-webkit-background-clip: text; background-clip: text; color: transparent;
+	}
+	.dark .grad-violet-cyan {
+		background: linear-gradient(135deg, #a78bfa 0%, #22d3ee 100%);
+		-webkit-background-clip: text; background-clip: text; color: transparent;
+	}
+	.grad-emerald-cyan {
+		background: linear-gradient(135deg, #059669 0%, #06b6d4 100%);
+		-webkit-background-clip: text; background-clip: text; color: transparent;
+	}
+	.dark .grad-emerald-cyan {
+		background: linear-gradient(135deg, #34d399 0%, #22d3ee 100%);
+		-webkit-background-clip: text; background-clip: text; color: transparent;
+	}
+	.grad-pink-violet {
+		background: linear-gradient(135deg, #db2777 0%, #7c3aed 100%);
+		-webkit-background-clip: text; background-clip: text; color: transparent;
+	}
+	.dark .grad-pink-violet {
+		background: linear-gradient(135deg, #f472b6 0%, #a78bfa 100%);
 		-webkit-background-clip: text; background-clip: text; color: transparent;
 	}
 	@keyframes gradShift {
@@ -206,12 +382,41 @@ const { title } = Astro.props;
 		border: 1px solid rgba(124, 58, 237, 0.25);
 		color: #7c3aed;
 		box-shadow: 0 4px 12px rgba(124, 58, 237, 0.08);
+		transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+	}
+	.premium-badge:hover {
+		transform: scale(1.05);
 	}
 	.dark .premium-badge {
 		background: rgba(124, 58, 237, 0.1);
 		border-color: rgba(167, 139, 250, 0.3);
 		color: #c4b5fd;
 		box-shadow: 0 0 15px rgba(124, 58, 237, 0.2);
+	}
+
+	/* ══════════ SCROLL ANIMATION INITIAL STATES ══════════ */
+	/* will-change only — opacity is set by GSAP via JS so SSR content stays visible */
+	.gsap-reveal,
+	.gsap-reveal-left,
+	.gsap-reveal-scale,
+	.gsap-stagger-item,
+	.gsap-heading {
+		will-change: transform, opacity;
+		transform-origin: center bottom; /* iOS cards scale from bottom center */
+	}
+	/* Respect reduced motion */
+	@media (prefers-reduced-motion: reduce) {
+		.gsap-reveal,
+		.gsap-reveal-left,
+		.gsap-reveal-scale,
+		.gsap-stagger-item,
+		.gsap-heading {
+			opacity: 1 !important;
+			transform: none !important;
+			clip-path: none !important;
+			transition: none !important;
+			animation: none !important;
+		}
 	}
 
 	/* ══════════ SECTION LABEL ══════════ */

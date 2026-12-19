@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Dead Stock Intelligence — Machine Learning dan Expert System">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#140b0b"/>
+      <stop offset="0.55" stop-color="#3b0a0a"/>
+      <stop offset="1" stop-color="#991b1b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="1040" cy="90" r="200" fill="#f87171" opacity="0.16"/>
+  <circle cx="120" cy="620" r="170" fill="#fbbf24" opacity="0.12"/>
+  <rect x="90" y="60" width="150" height="44" rx="22" fill="#ffffff" opacity="0.12"/>
+  <text x="165" y="89" text-anchor="middle" font-family="ui-monospace, monospace" font-size="22" letter-spacing="3" fill="#fecaca">06</text>
+  <text x="90" y="205" font-family="system-ui, sans-serif" font-size="96" font-weight="800" fill="#ffffff">DEAD STOCK</text>
+  <text x="92" y="300" font-family="system-ui, sans-serif" font-size="96" font-weight="800" fill="#fca5a5">INTELLIGENCE</text>
+  <text x="92" y="355" font-family="system-ui, sans-serif" font-size="34" font-weight="600" fill="#fee2e2">Deteksi stok tidak produktif + rekomendasi tindakan</text>
+  <g font-family="ui-monospace, monospace" font-size="23">
+    <rect x="92" y="392" width="480" height="40" rx="10" fill="#22c55e" opacity="0.85"/>
+    <text x="114" y="420" fill="#052e16" font-weight="700">Fast Moving</text>
+    <rect x="92" y="442" width="380" height="40" rx="10" fill="#38bdf8" opacity="0.85"/>
+    <text x="114" y="470" fill="#082f49" font-weight="700">Normal</text>
+    <rect x="92" y="492" width="270" height="40" rx="10" fill="#fbbf24" opacity="0.9"/>
+    <text x="114" y="520" fill="#451a03" font-weight="700">Slow Moving</text>
+    <rect x="92" y="542" width="150" height="40" rx="10" fill="#ef4444"/>
+    <text x="114" y="570" fill="#ffffff" font-weight="700">Dead Stock</text>
+  </g>
+  <g font-family="ui-monospace, monospace" font-size="23" fill="#ffe4e6">
+    <rect x="720" y="392" width="300" height="48" rx="24" fill="#ffffff" opacity="0.12"/>
+    <text x="870" y="424" text-anchor="middle">Machine Learning</text>
+    <rect x="720" y="456" width="300" height="48" rx="24" fill="#ffffff" opacity="0.12"/>
+    <text x="870" y="488" text-anchor="middle">Expert System</text>
+  </g>
+</svg>
