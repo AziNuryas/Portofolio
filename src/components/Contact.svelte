@@ -2,7 +2,7 @@
     import { ArrowUpRight, Mail, MessageCircle, AtSign, Send, Github, Linkedin, Music2 } from 'lucide-svelte';
 </script>
 
-<section id="contact" class="py-32 relative overflow-hidden transition-colors duration-500 bg-transparent">
+<section id="contact" class="py-20 md:py-32 relative overflow-hidden transition-colors duration-500 bg-transparent">
     
     <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] pointer-events-none transition-opacity duration-500 opacity-60 dark:opacity-100"
         style="background: radial-gradient(circle, rgba(124,58,237,0.06) 0%, transparent 70%); filter: blur(60px);"></div>
@@ -12,7 +12,7 @@
         <!-- Giant CTA header -->
         <div class="gsap-reveal mb-16">
             <div class="sec-line"><span>Let's Build</span></div>
-            <h2 class="font-outfit font-black leading-[0.9] tracking-tighter text-slate-900 dark:text-white transition-colors duration-500" style="font-size: clamp(3.5rem, 10vw, 11rem);">
+            <h2 class="font-outfit font-black leading-[0.9] tracking-tighter text-slate-900 dark:text-white transition-colors duration-500" style="font-size: clamp(2.9rem, 12vw, 11rem);">
                 Say <span class="grad-pink-violet">Hello!</span>
             </h2>
         </div>

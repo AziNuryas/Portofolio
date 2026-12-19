@@ -195,7 +195,7 @@
         }
 
         if (!animate || prefersReduced()) {
-            gsap.set(spreadEl, { opacity: 1, rotateY: 0, x: 0 });
+            gsap.set(spreadEl, { opacity: 1, rotateY: 0, x: 0, transformPerspective: 1200 });
         }
     }
 
@@ -292,7 +292,7 @@
 
         // Flip out
         tl.to(spreadEl, {
-            rotateY: -15, x: -40, opacity: 0,
+            rotateY: -15, x: -40, opacity: 0, transformPerspective: 1200,
             duration: 0.22, ease: 'power2.in',
         }, 'em-flip-out');
 
@@ -302,8 +302,8 @@
             expandedId = null;
             tick().then(() => layoutSpread(false)).then(() => {
                 gsap.fromTo(spreadEl,
-                    { rotateY: 15, x: 40, opacity: 0 },
-                    { rotateY: 0, x: 0, opacity: 1, duration: 0.3, ease: 'expo.out',
+                    { rotateY: 15, x: 40, opacity: 0, transformPerspective: 1200 },
+                    { rotateY: 0, x: 0, opacity: 1, transformPerspective: 1200, duration: 0.3, ease: 'expo.out',
                       onComplete: () => { finishBusy(); } }
                 );
             });
@@ -339,6 +339,25 @@
                 );
             });
         }
+    }
+
+    // ── MOBILE SWIPE (prev / next project on the spread image) ───────────
+    let touchStartX = 0;
+    let touchStartY = 0;
+    function handleSpreadTouchStart(e) {
+        const t = e.changedTouches[0];
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+    }
+    function handleSpreadTouchEnd(e) {
+        const t = e.changedTouches[0];
+        const dx = t.clientX - touchStartX;
+        const dy = t.clientY - touchStartY;
+        if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        const next = activeIndex + (dx < 0 ? 1 : -1);
+        if (next < 0 || next >= items.length) return;
+        if (items[next]?.kind === 'cert-placeholder') return;
+        selectItem(next);
     }
 
     // ── PARALLAX ──────────────────────────────────────────────────────────
@@ -400,7 +419,7 @@
     });
 </script>
 
-<section id="projects" class="py-32 relative overflow-hidden">
+<section id="projects" class="py-20 md:py-32 relative overflow-hidden">
     <div class="container mx-auto px-6 lg:px-12 relative z-10">
 
         <!-- Header -->
@@ -434,7 +453,9 @@
                 <!-- Left: image panel — content injected exclusively by layoutSpread() -->
                 <div class="em-spread-image" bind:this={spreadImgEl}
                      on:mousemove={handleParallax}
-                     on:mouseleave={resetParallax}>
+                     on:mouseleave={resetParallax}
+                     on:touchstart={handleSpreadTouchStart}
+                     on:touchend={handleSpreadTouchEnd}>
                 </div>
 
                 <!-- Right: body panel -->
@@ -815,6 +836,32 @@
     /* ── Dark mode card backgrounds ───────────────────────────────────── */
     :global(.dark) .em-spread-body {
         /* inherits from parent — no additional bg needed here */
+    }
+
+    /* ── Mobile polish ────────────────────────────────────────────────── */
+    @media (max-width: 767px) {
+        .em-spread { gap: 22px; }
+        .em-spread-image { border-radius: 16px; touch-action: pan-y; }
+        .em-spread-title { font-size: 1.35rem; }
+        .em-spread-body { gap: 12px; }
+        .em-switch button { padding: 10px 22px; }
+        .em-desc-toggle { padding: 10px 20px; }
+        /* Thumbnail strip becomes a swipeable snap rail */
+        .em-thumb-strip {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-snap-type: x proximity;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding: 6px 2px 12px;
+            margin: -6px -2px -12px;
+        }
+        .em-thumb-strip::-webkit-scrollbar { display: none; }
+        .em-thumb { width: 78px; height: 44px; scroll-snap-align: center; }
+        .em-thumb:hover:not(.placeholder) { transform: none; }
+        .em-thumb.on { transform: translateY(-3px); }
     }
 
     /* ── Reduced motion ───────────────────────────────────────────────── */

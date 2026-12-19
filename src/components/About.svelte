@@ -50,7 +50,7 @@
     ];
 </script>
 
-<section id="about" class="py-32 relative overflow-hidden">
+<section id="about" class="py-20 md:py-32 relative overflow-hidden">
 
     <div class="container mx-auto px-6 lg:px-12 relative z-10">
 

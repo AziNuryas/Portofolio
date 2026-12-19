@@ -172,6 +172,10 @@
     overflow: hidden;
     background: transparent;
   }
+  @media (max-width: 640px) {
+    .tl-section { padding: 4.5rem 1.15rem; }
+    .tl-header { margin-bottom: 2.5rem; }
+  }
 
   .tl-ambient {
     position: absolute;

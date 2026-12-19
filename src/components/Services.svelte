@@ -49,7 +49,7 @@
     ];
 </script>
 
-<section id="services" class="py-32 relative overflow-hidden transition-colors duration-500 bg-transparent">
+<section id="services" class="py-20 md:py-32 relative overflow-hidden transition-colors duration-500 bg-transparent">
     <!-- Soft ambient glow -->
     <div class="absolute top-1/4 left-0 w-[500px] h-[500px] rounded-full pointer-events-none transition-colors duration-500 opacity-40 dark:opacity-70 will-change-transform" style="background: radial-gradient(circle, rgba(124,58,237,0.08) 0%, transparent 70%); transform: translate3d(0,0,0);"></div>
 
