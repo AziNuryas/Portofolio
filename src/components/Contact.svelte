@@ -93,7 +93,6 @@
         <!-- Footer -->
         <div class="mt-28 pt-10 flex flex-col md:flex-row justify-between items-center gap-4 gsap-reveal border-t border-slate-200 dark:border-white/10 transition-colors duration-500">
             <div class="font-outfit font-black text-2xl text-slate-900 dark:text-white transition-colors duration-500">Azi<span class="grad-violet-cyan">.</span></div>
-            <div class="font-mono text-xs text-center text-slate-500 dark:text-slate-400 transition-colors">&copy; 2026 Azi Nuryas · Astro + Svelte + GSAP</div>
             <div class="flex gap-5">
                 <!-- TODO: ganti href '#' pada LinkedIn/TikTok/Threads dengan link aslinya -->
                 {#each [{href:'https://github.com/AziNuryas',l:'GitHub'},{href:'https://instagram.com/azinurr_',l:'Instagram'},{href:'#',l:'LinkedIn'},{href:'#',l:'TikTok'},{href:'#',l:'Threads'}] as lnk}

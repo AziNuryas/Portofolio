@@ -112,9 +112,7 @@ const { title } = Astro.props;
 
 		if (!lightMode) window.addEventListener('resize', () => ScrollTrigger.refresh());
 
-		// ── colorOS 17 / iOS spring eases ──────────────────────────────────
-		const SPRING_BIG = 'back.out(1.6)';  // dramatic — colorOS card expand
-		const SPRING_MED = 'back.out(1.2)';  // moderate — bento grid items
+		// ── Smooth easing curves ───────────────────────────────────────────
 		const EXPO       = 'expo.out';        // smooth heavy decel — headers
 
 		// NOTE: never set perspective on <body> — it turns body into a containing
@@ -141,20 +139,20 @@ const { title } = Astro.props;
 
 		const initAnimations = () => {
 
-			// ── 1. SECTION HEADERS — big lift + scale spring ─────────────────
+			// ── 1. SECTION HEADERS — clean lift + fade (no 3D tilt) ──────────
 			document.querySelectorAll('.gsap-reveal').forEach((el) => {
 				registerReveal(el,
-					{ y: 60, opacity: 0, scale: 0.92, rotateX: 6, transformPerspective: 1200 },
-					{ y: 0, opacity: 1, scale: 1, rotateX: 0, transformPerspective: 1200, duration: 0.9, ease: SPRING_BIG },
+					{ y: 36, opacity: 0 },
+					{ y: 0, opacity: 1, duration: 0.75, ease: 'power3.out' },
 					'top 88%'
 				);
 			});
 
-			// ── 2. SLIDE FROM LEFT — geser masuk dengan momentum ─────────────
+			// ── 2. SLIDE FROM LEFT — geser masuk halus ───────────────────────
 			document.querySelectorAll('.gsap-reveal-left').forEach((el) => {
 				registerReveal(el,
-					{ x: -60, opacity: 0, scale: 0.95 },
-					{ x: 0, opacity: 1, scale: 1, duration: 0.85, ease: SPRING_MED },
+					{ x: -48, opacity: 0 },
+					{ x: 0, opacity: 1, duration: 0.75, ease: 'power3.out' },
 					'top 88%'
 				);
 			});
@@ -162,8 +160,8 @@ const { title } = Astro.props;
 			// ── 3. SLIDE FROM RIGHT ───────────────────────────────────────────
 			document.querySelectorAll('.gsap-reveal-right').forEach((el) => {
 				registerReveal(el,
-					{ x: 60, opacity: 0, scale: 0.95 },
-					{ x: 0, opacity: 1, scale: 1, duration: 0.85, ease: SPRING_MED },
+					{ x: 48, opacity: 0 },
+					{ x: 0, opacity: 1, duration: 0.75, ease: 'power3.out' },
 					'top 88%'
 				);
 			});
@@ -171,27 +169,26 @@ const { title } = Astro.props;
 			// ── 4. SCALE-UP — iOS sheet naik dari bawah ──────────────────────
 			document.querySelectorAll('.gsap-reveal-scale').forEach((el) => {
 				registerReveal(el,
-					{ opacity: 0, y: 50, scale: 0.88, rotateX: 10 },
-					{ opacity: 1, y: 0, scale: 1, rotateX: 0, transformPerspective: 1200, duration: 0.85, ease: SPRING_BIG },
+					{ opacity: 0, y: 36, scale: 0.97 },
+					{ opacity: 1, y: 0, scale: 1, duration: 0.75, ease: 'power3.out' },
 					'top 90%'
 				);
 			});
 
-			// ── 5. BENTO STAGGER — masuk satu-satu dengan spring obvious ─────
-			// Setiap card punya delay sendiri, spring besar = terasa colorOS
+			// ── 5. BENTO STAGGER — masuk satu-satu, tetap snappy ─────────────
 			document.querySelectorAll('.gsap-stagger-group').forEach((grid) => {
 				const items = Array.from(grid.querySelectorAll('.gsap-stagger-item'));
 				if (!items.length) return;
 				const alreadyVisible = grid.getBoundingClientRect().top < window.innerHeight;
 
-				const fromV = { opacity: 0, y: 55, scale: 0.88, rotateX: 8, transformPerspective: 1200 };
+				const fromV = { opacity: 0, y: 36, scale: 0.98 };
 				const toV: gsap.TweenVars = {
-					opacity: 1, y: 0, scale: 1, rotateX: 0, transformPerspective: 1200,
-					duration: 0.8,
-					ease: SPRING_BIG,
+					opacity: 1, y: 0, scale: 1,
+					duration: 0.65,
+					ease: 'power3.out',
 					stagger: {
-						amount: 0.55,
-						ease: 'power1.inOut',
+						amount: 0.4,
+						ease: 'power1.out',
 						from: 'start',
 					},
 				};
@@ -247,11 +244,11 @@ const { title } = Astro.props;
 			document.documentElement.classList.add('js');
 
 			// Initial hidden states — set after JS marker added so SSR stays visible
-			gsap.set('.gsap-reveal',       { y: 60, opacity: 0, scale: 0.92 });
-			gsap.set('.gsap-reveal-left',  { x: -60, opacity: 0, scale: 0.95 });
-			gsap.set('.gsap-reveal-right', { x: 60, opacity: 0, scale: 0.95 });
-			gsap.set('.gsap-reveal-scale', { opacity: 0, y: 50, scale: 0.88 });
-			gsap.set('.gsap-stagger-item', { opacity: 0, y: 55, scale: 0.88 });
+			gsap.set('.gsap-reveal',       { y: 36, opacity: 0 });
+			gsap.set('.gsap-reveal-left',  { x: -48, opacity: 0 });
+			gsap.set('.gsap-reveal-right', { x: 48, opacity: 0 });
+			gsap.set('.gsap-reveal-scale', { opacity: 0, y: 36, scale: 0.97 });
+			gsap.set('.gsap-stagger-item', { opacity: 0, y: 36, scale: 0.98 });
 			gsap.set('.gsap-heading',      { clipPath: 'inset(0 100% 0 0)', opacity: 0 });
 
 			if (document.readyState === 'complete') {

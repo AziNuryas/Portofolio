@@ -1,6 +1,5 @@
 <script>
     import { onMount } from "svelte";
-    import { gsap } from "gsap";
     import {
         ArrowDownRight,
         Zap,
@@ -32,25 +31,6 @@
             return;
         }
 
-        // Entry Animation
-        const tl = gsap.timeline();
-        tl.from(".hero-reveal", {
-            y: 40,
-            opacity: 0,
-            duration: 1.2,
-            stagger: 0.15,
-            ease: "power4.out",
-            delay: 0.2
-        });
-
-        tl.from(".hero-orb", {
-            scale: 0.5,
-            opacity: 0,
-            duration: 2,
-            stagger: 0.4,
-            ease: "power2.out"
-        }, "-=1");
-
         function typeLoop() {
             const current = roles[roleIdx];
             if (!isDeleting) {
@@ -78,15 +58,8 @@
     class="hero-wrap min-h-[100svh] flex items-center relative overflow-hidden"
     style="padding-top: 60px;"
 >
-    <!-- ✨ Ambient Orbs (Hardware-Accelerated) ✨ -->
-    <div
-        class="hero-orb absolute top-[-5%] left-[-5%] w-[60vw] h-[60vw] max-w-[600px] max-h-[600px] bg-violet-600/20 dark:bg-violet-600/15 rounded-full blur-[50px] opacity-40 dark:opacity-50 pointer-events-none will-change-transform"
-        style="transform: translate3d(0,0,0);"
-    ></div>
-    <div
-        class="hero-orb absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] max-w-[500px] max-h-[500px] bg-cyan-600/20 dark:bg-cyan-600/12 rounded-full blur-[40px] opacity-40 dark:opacity-50 pointer-events-none will-change-transform"
-        style="transform: translate3d(0,0,0);"
-    ></div>
+    <!-- ✨ Hero ambient backdrop (pure gradient layers — cheap to paint) ✨ -->
+    <div class="hero-bg" aria-hidden="true"></div>
 
     <div
         class="container mx-auto px-6 md:px-12 lg:px-16 flex flex-col lg:flex-row items-center justify-between z-10 relative lg:mt-0 pb-16 lg:pb-0"
@@ -222,40 +195,24 @@
         >
             <!-- Collage Canvas area -->
             <div
-                class="relative w-full sm:w-[400px] lg:w-[480px] aspect-[3.5/4] flex items-center justify-center pointer-events-none group lg:hover:-translate-y-4 transition-transform duration-[1200ms] ease-[cubic-bezier(0.25,1,0.5,1)]"
+                class="hero-visual relative w-full sm:w-[400px] lg:w-[480px] aspect-[3.5/4] flex items-center justify-center pointer-events-none"
             >
-                <!-- Pastel Abstract Shapes -->
-                <div
-                    class="absolute -top-6 -left-8 w-44 h-44 rounded-full bg-[#fcd4a1]/80 dark:bg-[#fcd4a1]/30 mix-blend-multiply dark:mix-blend-screen opacity-90 transition-transform duration-[1500ms] group-hover:-translate-x-6 group-hover:-translate-y-4"
-                ></div>
-                <div
-                    class="absolute -bottom-8 -right-4 w-52 h-52 rounded-full bg-[#fdf2b3]/80 dark:bg-[#fdf2b3]/30 mix-blend-multiply dark:mix-blend-screen opacity-90 transition-transform duration-[1500ms] delay-75 group-hover:translate-x-4 group-hover:translate-y-6"
-                ></div>
+                <!-- Soft aurora halo behind the portrait -->
+                <div class="hero-halo" aria-hidden="true"></div>
 
-                <!-- Halftone Dots Pattern -->
-                <div
-                    class="absolute top-1/4 -left-12 w-32 h-40 opacity-30 dark:opacity-40 [-webkit-mask-image:radial-gradient(circle,black_50%,transparent_50%)] mask-image:radial-gradient(circle,black_50%,transparent_50%)"
-                    style="background-image: radial-gradient(#64748b 2px, transparent 2px); background-size: 10px 10px; clip-path: polygon(0 0, 100% 0, 100% 70%, 0 100%);"
-                ></div>
-
-                <!-- Tropical Leaf Silhouette SVG -->
-                <div
-                    class="absolute top-0 right-0 w-48 h-48 opacity-[0.06] dark:opacity-[0.1] -rotate-[15deg] transition-transform duration-[2000ms] group-hover:rotate-[5deg] group-hover:-translate-y-4 origin-bottom-right"
-                >
-                    <svg
-                        viewBox="0 0 512 512"
-                        fill="currentColor"
-                        class="text-slate-900 dark:text-white"
-                        xmlns="http://www.w3.org/2000/svg"
-                    >
-                        <path
-                            d="M496.3 35.8c-12-16.5-35.1-23.7-54-16.9-29.2 10.5-62.7 27.6-96.1 52.6-32.9 24.6-64 56.6-88.7 94.6-11.8-8.2-24.1-15.6-36.8-22.3-12.7-6.7-25.9-12.6-39.7-17.6 15.6-34 19.3-71 11-106.8C183.7-3.1 144.3-8.8 112 11c-29.8 18.2-46.8 53-48 94C62.8 141.5 86 173.3 118.8 196.4c-9.6 1.8-19.1 4-28.5 6.6-9.5 2.6-18.9 5.6-28.2 9 8.2-28 3.5-59.4-15.6-83-16.2-20-41.5-29.8-67.9-27.4-24.3 2.1-46.4 17.5-58.4 40.5-11.5 22.1-12.5 49.3-2.6 74.3 22 55.4 75.3 88.5 133 92.5 10.1 77.2 59.8 146.4 135 186l14.4 7.6 13.9-8.4c48-28.8 84.7-77 100.9-132.8 30.6-25 57-55.5 76-90 19-34.5 31-72.7 34.6-113V151c1-39.3-13.4-80-36.2-115.2M172 386.3c-41-31.5-67.3-81.5-72.3-140.2 6.5-2 13-4 19.6-5.8 5.7 6.4 12.3 12.3 19.8 17.6 46.5 32.7 101.4 34.2 144.1 11.2C251 306 210.4 345.5 172 386.3zm121-124.9c-29.6 12.6-65 14-100 2.2-7.5-2.5-15.2-6-23-10.4-5.2-2.9-10.4-6.4-15.5-10.4 37-23 79.5-31 120.3-25.1 11.2 1.6 22 4.4 32.3 8-1.5 12-6 24.3-14.1 35.7zm134.7-28c-18.7 33-44.4 62-75 86.2l-23 18.2V279c17.5-36 21-72.6 10-104-5.3-14.9-14-27.5-25.2-37.2v-27.1c25.4-37 53.6-67.8 83-90.5 28.3-21.7 54.7-36 76.5-44l11 15c20.1 27.5 31.7 58.7 31.7 87v6c-4.4 38.6-16.8 77-36 110z"
-                        />
-                    </svg>
+                <!-- Subtle 3D orbital rings (animated on desktop, static on mobile) -->
+                <div class="hero-orbit" aria-hidden="true">
+                    <span class="orbit-ring r1"></span>
+                    <span class="orbit-ring r2"></span>
+                    <span class="orbit-ring r3"></span>
                 </div>
 
-                <!-- True Antigravity Organic Cutout (Half-Body Zoom) -->
-                <!-- The image is enlarged to prioritize the upper body, and the lower body smoothly fades out to transparency to simulate a half-body bust shot. -->
+                <!-- Floating liquid-glass orbs -->
+                <span class="glass-orb g1" aria-hidden="true"></span>
+                <span class="glass-orb g2" aria-hidden="true"></span>
+                <span class="glass-orb g3" aria-hidden="true"></span>
+
+                <!-- Cutout portrait -->
                 <div class="hero-portrait-wrap relative w-[110%] sm:w-[125%] lg:w-[140%] pointer-events-auto transform transition-transform duration-[1200ms] hover:-translate-y-4 hover:scale-[1.02] z-20 flex justify-center translate-y-6 lg:translate-y-12">
                     <img src="/guweh.webp" srcset="/guweh-700.webp 700w, /guweh.webp 1086w" sizes="(max-width: 640px) 115vw, 480px" alt="Azi Nuryas" width="1086" height="1448" fetchpriority="high" decoding="async" class="w-full h-auto object-cover object-top filter contrast-[1.15] saturate-[1.05] grayscale-[5%] transition-all duration-700 ease-out" style="-webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 98%); mask-image: linear-gradient(to bottom, black 65%, transparent 98%);" />
                 </div>
@@ -265,6 +222,164 @@
 </section>
 
 <style>
+    /* ── Hero ambient gradient backdrop (no blur filters = smooth scroll) ── */
+    .hero-bg {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background:
+            radial-gradient(44vw 44vw at 10% 16%, rgba(124, 58, 237, 0.16), transparent 62%),
+            radial-gradient(38vw 38vw at 90% 82%, rgba(6, 182, 212, 0.13), transparent 64%),
+            radial-gradient(28vw 28vw at 74% 6%, rgba(219, 39, 119, 0.07), transparent 66%);
+    }
+    :global(.dark) .hero-bg {
+        background:
+            radial-gradient(44vw 44vw at 10% 16%, rgba(124, 58, 237, 0.26), transparent 62%),
+            radial-gradient(38vw 38vw at 90% 82%, rgba(6, 182, 212, 0.2), transparent 64%),
+            radial-gradient(28vw 28vw at 74% 6%, rgba(219, 39, 119, 0.12), transparent 66%);
+    }
+
+    /* ── Hero visual composition ── */
+    .hero-visual { isolation: isolate; }
+
+    .hero-halo {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 92%;
+        aspect-ratio: 1;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        z-index: 0;
+        pointer-events: none;
+        background:
+            radial-gradient(circle at 34% 30%, rgba(167, 139, 250, 0.34), rgba(124, 58, 237, 0.12) 42%, transparent 68%),
+            radial-gradient(circle at 72% 74%, rgba(34, 211, 238, 0.24), transparent 58%);
+        opacity: 0.9;
+    }
+    :global(.dark) .hero-halo { opacity: 0.72; }
+
+    .hero-orbit {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        perspective: 900px;
+        z-index: 1;
+        pointer-events: none;
+    }
+    .orbit-ring {
+        position: absolute;
+        border-radius: 50%;
+        border: 1px solid rgba(124, 58, 237, 0.26);
+        box-shadow: 0 0 36px rgba(124, 58, 237, 0.12);
+        will-change: auto;
+    }
+    .orbit-ring::after {
+        content: '';
+        position: absolute;
+        top: -3.5px;
+        left: 50%;
+        width: 7px;
+        height: 7px;
+        margin-left: -3.5px;
+        border-radius: 50%;
+        background: #a78bfa;
+        box-shadow: 0 0 14px rgba(167, 139, 250, 0.95);
+    }
+    .r1 {
+        width: 100%;
+        height: 74%;
+        transform: rotateX(66deg) rotateZ(0deg);
+    }
+    .r2 {
+        width: 86%;
+        height: 64%;
+        border-color: rgba(6, 182, 212, 0.26);
+        box-shadow: 0 0 36px rgba(6, 182, 212, 0.12);
+        transform: rotateX(-62deg) rotateZ(120deg);
+    }
+    .r2::after {
+        background: #22d3ee;
+        box-shadow: 0 0 14px rgba(34, 211, 238, 0.95);
+    }
+    .r3 {
+        width: 70%;
+        height: 84%;
+        border-color: rgba(219, 39, 119, 0.18);
+        box-shadow: 0 0 30px rgba(219, 39, 119, 0.1);
+        transform: rotateY(66deg) rotateZ(30deg);
+    }
+    .r3::after {
+        background: #fb7185;
+        box-shadow: 0 0 12px rgba(251, 113, 133, 0.9);
+    }
+    @media (min-width: 861px) {
+        .r1 { animation: orbitA 28s linear infinite; }
+        .r2 { animation: orbitB 36s linear infinite; }
+        .r3 { animation: orbitC 44s linear infinite; }
+    }
+    @keyframes orbitA {
+        from { transform: rotateX(66deg) rotateZ(0deg); }
+        to   { transform: rotateX(66deg) rotateZ(360deg); }
+    }
+    @keyframes orbitB {
+        from { transform: rotateX(-62deg) rotateZ(120deg); }
+        to   { transform: rotateX(-62deg) rotateZ(480deg); }
+    }
+    @keyframes orbitC {
+        from { transform: rotateY(66deg) rotateZ(30deg); }
+        to   { transform: rotateY(66deg) rotateZ(390deg); }
+    }
+
+    .glass-orb {
+        position: absolute;
+        border-radius: 50%;
+        z-index: 5;
+        pointer-events: none;
+        border: 1px solid rgba(255, 255, 255, 0.26);
+        background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.72), rgba(196, 181, 253, 0.34) 32%, rgba(124, 58, 237, 0.12) 58%, transparent 72%);
+        box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.3), 0 10px 26px rgba(15, 23, 42, 0.14);
+    }
+    .g1 { width: 62px; height: 62px; top: 5%; left: 1%; }
+    .g2 {
+        width: 88px;
+        height: 88px;
+        bottom: 7%;
+        right: -1%;
+        background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.68), rgba(103, 232, 249, 0.32) 34%, rgba(6, 182, 212, 0.12) 60%, transparent 74%);
+    }
+    .g3 {
+        width: 32px;
+        height: 32px;
+        top: 42%;
+        right: 2%;
+        background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.72), rgba(251, 113, 133, 0.34) 36%, rgba(225, 29, 72, 0.12) 62%, transparent 76%);
+    }
+    @media (min-width: 861px) {
+        .g1 { animation: floatA 9s ease-in-out infinite; }
+        .g2 { animation: floatB 11s ease-in-out infinite; }
+        .g3 { animation: floatC 7s ease-in-out infinite; }
+    }
+    @keyframes floatA {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-12px); }
+    }
+    @keyframes floatB {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(10px); }
+    }
+    @keyframes floatC {
+        0%, 100% { transform: translateY(0) translateX(0); }
+        50% { transform: translateY(-8px) translateX(-5px); }
+    }
+    @media (max-width: 640px) {
+        .g1 { width: 44px; height: 44px; top: 2%; left: -1%; }
+        .g2 { width: 62px; height: 62px; bottom: 4%; right: -2%; }
+        .g3 { display: none; }
+    }
+
     .tag-comment {
         color: #a78bfa;
     }
