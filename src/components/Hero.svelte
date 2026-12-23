@@ -197,20 +197,23 @@
             <div
                 class="hero-visual relative w-full sm:w-[400px] lg:w-[480px] aspect-[3.5/4] flex items-center justify-center pointer-events-none"
             >
-                <!-- Soft aurora halo behind the portrait -->
-                <div class="hero-halo" aria-hidden="true"></div>
-
-                <!-- Subtle 3D orbital rings (animated on desktop, static on mobile) -->
-                <div class="hero-orbit" aria-hidden="true">
-                    <span class="orbit-ring r1"></span>
-                    <span class="orbit-ring r2"></span>
-                    <span class="orbit-ring r3"></span>
+                <!-- Kamen Rider Decade-style henshin rings circling the body -->
+                <div class="henshin-scene" aria-hidden="true">
+                    <div class="henshin-ring ring-back">
+                        <span class="ring-base"></span>
+                        <span class="ring-beam"></span>
+                        <span class="ring-ticks"></span>
+                        <span class="ring-inner-base"></span>
+                        <span class="ring-beam-inner"></span>
+                    </div>
+                    <div class="henshin-ring ring-front">
+                        <span class="ring-base"></span>
+                        <span class="ring-beam"></span>
+                        <span class="ring-ticks"></span>
+                        <span class="ring-inner-base"></span>
+                        <span class="ring-beam-inner"></span>
+                    </div>
                 </div>
-
-                <!-- Floating liquid-glass orbs -->
-                <span class="glass-orb g1" aria-hidden="true"></span>
-                <span class="glass-orb g2" aria-hidden="true"></span>
-                <span class="glass-orb g3" aria-hidden="true"></span>
 
                 <!-- Cutout portrait -->
                 <div class="hero-portrait-wrap relative w-[110%] sm:w-[125%] lg:w-[140%] pointer-events-auto transform transition-transform duration-[1200ms] hover:-translate-y-4 hover:scale-[1.02] z-20 flex justify-center translate-y-6 lg:translate-y-12">
@@ -243,141 +246,138 @@
     /* ── Hero visual composition ── */
     .hero-visual { isolation: isolate; }
 
-    .hero-halo {
+    /* Kamen Rider Decade-style 3D henshin rings circling the body.
+       The ring plane is tilted into a horizontal ellipse; a full ring sits
+       behind the portrait and a bottom-half clone sits in front of it, so
+       the light passes around the body (front arc over, back arc behind). */
+    .henshin-scene {
         position: absolute;
-        top: 50%;
+        top: 60%;
         left: 50%;
-        width: 92%;
+        width: 124%;
         aspect-ratio: 1;
-        transform: translate(-50%, -50%);
-        border-radius: 50%;
-        z-index: 0;
+        margin-left: -62%;
+        margin-top: -62%;
         pointer-events: none;
-        background:
-            radial-gradient(circle at 34% 30%, rgba(167, 139, 250, 0.34), rgba(124, 58, 237, 0.12) 42%, transparent 68%),
-            radial-gradient(circle at 72% 74%, rgba(34, 211, 238, 0.24), transparent 58%);
-        opacity: 0.9;
     }
-    :global(.dark) .hero-halo { opacity: 0.72; }
-
-    .hero-orbit {
+    .henshin-ring {
         position: absolute;
         inset: 0;
-        display: grid;
-        place-items: center;
-        perspective: 900px;
-        z-index: 1;
-        pointer-events: none;
-    }
-    .orbit-ring {
-        position: absolute;
         border-radius: 50%;
-        border: 1px solid rgba(124, 58, 237, 0.26);
-        box-shadow: 0 0 36px rgba(124, 58, 237, 0.12);
-        will-change: auto;
+        transform: rotateX(71deg);
     }
-    .orbit-ring::after {
-        content: '';
-        position: absolute;
-        top: -3.5px;
-        left: 50%;
-        width: 7px;
-        height: 7px;
-        margin-left: -3.5px;
-        border-radius: 50%;
-        background: #a78bfa;
-        box-shadow: 0 0 14px rgba(167, 139, 250, 0.95);
-    }
-    .r1 {
-        width: 100%;
-        height: 74%;
-        transform: rotateX(66deg) rotateZ(0deg);
-    }
-    .r2 {
-        width: 86%;
-        height: 64%;
-        border-color: rgba(6, 182, 212, 0.26);
-        box-shadow: 0 0 36px rgba(6, 182, 212, 0.12);
-        transform: rotateX(-62deg) rotateZ(120deg);
-    }
-    .r2::after {
-        background: #22d3ee;
-        box-shadow: 0 0 14px rgba(34, 211, 238, 0.95);
-    }
-    .r3 {
-        width: 70%;
-        height: 84%;
-        border-color: rgba(219, 39, 119, 0.18);
-        box-shadow: 0 0 30px rgba(219, 39, 119, 0.1);
-        transform: rotateY(66deg) rotateZ(30deg);
-    }
-    .r3::after {
-        background: #fb7185;
-        box-shadow: 0 0 12px rgba(251, 113, 133, 0.9);
-    }
-    @media (min-width: 861px) {
-        .r1 { animation: orbitA 28s linear infinite; }
-        .r2 { animation: orbitB 36s linear infinite; }
-        .r3 { animation: orbitC 44s linear infinite; }
-    }
-    @keyframes orbitA {
-        from { transform: rotateX(66deg) rotateZ(0deg); }
-        to   { transform: rotateX(66deg) rotateZ(360deg); }
-    }
-    @keyframes orbitB {
-        from { transform: rotateX(-62deg) rotateZ(120deg); }
-        to   { transform: rotateX(-62deg) rotateZ(480deg); }
-    }
-    @keyframes orbitC {
-        from { transform: rotateY(66deg) rotateZ(30deg); }
-        to   { transform: rotateY(66deg) rotateZ(390deg); }
+    .ring-back { z-index: 5; }
+    .ring-front {
+        z-index: 30;
+        clip-path: inset(50% 0 0 0);
     }
 
-    .glass-orb {
+    .ring-base {
         position: absolute;
+        inset: 0;
         border-radius: 50%;
-        z-index: 5;
-        pointer-events: none;
-        border: 1px solid rgba(255, 255, 255, 0.26);
-        background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.72), rgba(196, 181, 253, 0.34) 32%, rgba(124, 58, 237, 0.12) 58%, transparent 72%);
-        box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.3), 0 10px 26px rgba(15, 23, 42, 0.14);
+        border: 2px solid rgba(255, 43, 214, 0.72);
+        box-shadow:
+            0 0 16px rgba(255, 43, 214, 0.55),
+            0 0 42px rgba(255, 43, 214, 0.22),
+            inset 0 0 20px rgba(34, 211, 238, 0.18);
     }
-    .g1 { width: 62px; height: 62px; top: 5%; left: 1%; }
-    .g2 {
-        width: 88px;
-        height: 88px;
-        bottom: 7%;
-        right: -1%;
-        background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.68), rgba(103, 232, 249, 0.32) 34%, rgba(6, 182, 212, 0.12) 60%, transparent 74%);
+    .ring-beam {
+        position: absolute;
+        inset: -3%;
+        border-radius: 50%;
+        background: conic-gradient(
+            from 0deg,
+            transparent 0deg 24deg,
+            rgba(255, 43, 214, 0.95) 34deg 76deg,
+            rgba(255, 255, 255, 0.95) 80deg 86deg,
+            rgba(255, 43, 214, 0) 94deg 150deg,
+            rgba(34, 211, 238, 0.9) 160deg 198deg,
+            rgba(255, 255, 255, 0.95) 202deg 208deg,
+            rgba(34, 211, 238, 0) 216deg 278deg,
+            rgba(255, 43, 214, 0.9) 288deg 326deg,
+            rgba(255, 255, 255, 0.95) 330deg 336deg,
+            transparent 344deg 360deg
+        );
+        -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 8px), #000 100%);
+        mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 8px), #000 100%);
     }
-    .g3 {
-        width: 32px;
-        height: 32px;
-        top: 42%;
-        right: 2%;
-        background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.72), rgba(251, 113, 133, 0.34) 36%, rgba(225, 29, 72, 0.12) 62%, transparent 76%);
+    .ring-ticks {
+        position: absolute;
+        inset: 5%;
+        border-radius: 50%;
+        background: repeating-conic-gradient(
+            from 0deg,
+            rgba(255, 255, 255, 0.8) 0deg 1.4deg,
+            transparent 1.4deg 9deg
+        );
+        -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 4px), #000 100%);
+        mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 4px), #000 100%);
+        opacity: 0.85;
     }
+    .ring-inner-base {
+        position: absolute;
+        inset: 12%;
+        border-radius: 50%;
+        border: 1.5px solid rgba(34, 211, 238, 0.62);
+        box-shadow: 0 0 14px rgba(34, 211, 238, 0.5), inset 0 0 16px rgba(255, 43, 214, 0.22);
+    }
+    .ring-beam-inner {
+        position: absolute;
+        inset: 9%;
+        border-radius: 50%;
+        background: conic-gradient(
+            from 0deg,
+            transparent 0deg 40deg,
+            rgba(34, 211, 238, 0.95) 52deg 88deg,
+            rgba(255, 255, 255, 0.95) 92deg 98deg,
+            rgba(34, 211, 238, 0) 106deg 190deg,
+            rgba(255, 43, 214, 0.9) 202deg 238deg,
+            rgba(255, 255, 255, 0.95) 242deg 248deg,
+            rgba(255, 43, 214, 0) 256deg 330deg,
+            rgba(34, 211, 238, 0.85) 340deg 362deg
+        );
+        -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 6px), #000 100%);
+        mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 6px), #000 100%);
+    }
+
+    /* Spin only on desktop; mobile keeps the rings static to stay light. */
     @media (min-width: 861px) {
-        .g1 { animation: floatA 9s ease-in-out infinite; }
-        .g2 { animation: floatB 11s ease-in-out infinite; }
-        .g3 { animation: floatC 7s ease-in-out infinite; }
+        .ring-beam {
+            animation: henshinSpin 5.5s linear infinite;
+            will-change: transform;
+        }
+        .ring-ticks {
+            animation: henshinSpinReverse 7s linear infinite;
+            will-change: transform;
+        }
+        .ring-beam-inner {
+            animation: henshinSpinReverse 6.5s linear infinite;
+            will-change: transform;
+        }
     }
-    @keyframes floatA {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-12px); }
+
+    @keyframes henshinSpin {
+        from { transform: rotate(0deg); }
+        to   { transform: rotate(360deg); }
     }
-    @keyframes floatB {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(10px); }
+    @keyframes henshinSpinReverse {
+        from { transform: rotate(360deg); }
+        to   { transform: rotate(0deg); }
     }
-    @keyframes floatC {
-        0%, 100% { transform: translateY(0) translateX(0); }
-        50% { transform: translateY(-8px) translateX(-5px); }
-    }
+
     @media (max-width: 640px) {
-        .g1 { width: 44px; height: 44px; top: 2%; left: -1%; }
-        .g2 { width: 62px; height: 62px; bottom: 4%; right: -2%; }
-        .g3 { display: none; }
+        .henshin-scene {
+            top: 59%;
+            width: 104%;
+            margin-left: -52%;
+            margin-top: -52%;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .ring-beam,
+        .ring-ticks,
+        .ring-beam-inner { animation: none; }
     }
 
     .tag-comment {
