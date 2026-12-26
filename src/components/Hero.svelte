@@ -213,19 +213,38 @@
                 <div class="hero-aura" aria-hidden="true"></div>
 
                 <!-- Kamen Rider Decade-style henshin: holographic Rider Cards
-                     orbiting in a 3D ring around the body. Front cards pass
-                     over the portrait, back cards pass behind it. -->
+                     orbiting in a ring around the body. A full ring sits behind
+                     the portrait and a bottom-half clone sits in front, so the
+                     ring clearly wraps around the body. -->
                 <div class="henshin-scene" aria-hidden="true">
-                    <div class="henshin-tilt">
-                        <div class="henshin-carousel">
+                    <div class="henshin-layer henshin-back">
+                        <div class="henshin-ring">
                             {#each henshinCards as card, i}
                                 <span class="ride-card" style={`--i:${i}; --accent:${card.accent}`}>
-                                    <span class="rc-barcode"></span>
-                                    <span class="rc-spine"></span>
-                                    <span class="rc-art"><i class={`${card.icon} colored`}></i></span>
-                                    <span class="rc-name">{card.name}</span>
-                                    <span class="rc-ride">TECH RIDE</span>
-                                    <span class="rc-crest"></span>
+                                    <span class="rc-fix">
+                                        <span class="rc-barcode"></span>
+                                        <span class="rc-spine"></span>
+                                        <span class="rc-art"><i class={`${card.icon} colored`}></i></span>
+                                        <span class="rc-name">{card.name}</span>
+                                        <span class="rc-ride">TECH RIDE</span>
+                                        <span class="rc-crest"></span>
+                                    </span>
+                                </span>
+                            {/each}
+                        </div>
+                    </div>
+                    <div class="henshin-layer henshin-front">
+                        <div class="henshin-ring">
+                            {#each henshinCards as card, i}
+                                <span class="ride-card" style={`--i:${i}; --accent:${card.accent}`}>
+                                    <span class="rc-fix">
+                                        <span class="rc-barcode"></span>
+                                        <span class="rc-spine"></span>
+                                        <span class="rc-art"><i class={`${card.icon} colored`}></i></span>
+                                        <span class="rc-name">{card.name}</span>
+                                        <span class="rc-ride">TECH RIDE</span>
+                                        <span class="rc-crest"></span>
+                                    </span>
                                 </span>
                             {/each}
                         </div>
@@ -262,8 +281,7 @@
 
     /* ── Hero visual composition ── */
     .hero-visual {
-        perspective: 1200px;
-        transform-style: preserve-3d;
+        isolation: isolate;
     }
 
     .hero-aura {
@@ -282,47 +300,58 @@
         );
     }
 
-    /* ── Decade henshin: 10 holographic Rider Cards orbiting the body ── */
+    /* ── Decade henshin: 10 holographic Rider Cards orbiting the body ──
+       A vertical ring tilted in 3D around the body. A full copy sits behind
+       the portrait and a bottom-half copy sits in front, so the lower arc
+       sweeps across the body while the upper arc passes behind the head. */
     .henshin-scene {
         position: absolute;
-        top: 58%;
-        left: 50%;
-        width: 120%;
-        aspect-ratio: 1;
-        margin-left: -60%;
-        margin-top: -60%;
+        inset: 0;
+        display: grid;
+        place-items: center;
         pointer-events: none;
-        transform-style: preserve-3d;
     }
-    .henshin-tilt {
+    .henshin-layer {
         position: absolute;
         inset: 0;
-        transform-style: preserve-3d;
-        transform: rotateX(-16deg);
+        display: grid;
+        place-items: center;
+        transform: translateY(6%) perspective(1100px) rotateX(16deg) rotateY(-8deg);
     }
-    .henshin-carousel {
-        --ring-r: 242px;
-        --cw: 76px;
-        --ch: 108px;
-        --icon-size: 31px;
-        --name-size: 8px;
-        --ride-size: 5.5px;
-        position: absolute;
-        inset: 0;
-        transform-style: preserve-3d;
-        transform: rotateY(-18deg);
+    .henshin-back { z-index: 5; }
+    .henshin-front {
+        z-index: 30;
+        /* ring center sits 6% below middle — clip exactly at that line */
+        clip-path: inset(56% 0 0 0);
+    }
+    .henshin-ring {
+        --ring-r: 250px;
+        --cw: 72px;
+        --ch: 102px;
+        --icon-size: 29px;
+        --name-size: 7.5px;
+        --ride-size: 5.2px;
+        position: relative;
+        width: 0;
+        height: 0;
     }
 
     /* Rider-card inspired frame: top barcode band, segmented spine,
        art panel, name strip, TECH RIDE bar and round crest. */
     .ride-card {
-        --card-main: #ff2bd6;
         position: absolute;
-        top: 50%;
-        left: 50%;
+        top: 0;
+        left: 0;
         width: var(--cw);
         height: var(--ch);
         margin: calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2);
+        transform: rotate(calc(var(--i) * 36deg)) translateY(calc(var(--ring-r) * -1));
+    }
+    .rc-fix {
+        --card-main: #ff2bd6;
+        position: absolute;
+        inset: 0;
+        display: block;
         border-radius: 5px;
         overflow: hidden;
         border: 1.5px solid rgba(255, 255, 255, 0.72);
@@ -330,17 +359,16 @@
         box-shadow:
             0 0 18px rgba(255, 43, 214, 0.3),
             0 8px 22px rgba(0, 0, 0, 0.32);
-        transform: rotateY(calc(var(--i) * 36deg)) translateZ(var(--ring-r));
-        backface-visibility: hidden;
+        transform: rotate(calc(var(--i) * -36deg));
     }
-    .ride-card:nth-child(3n + 2) {
+    .ride-card:nth-child(3n + 2) .rc-fix {
         --card-main: #22d3ee;
         border-color: rgba(200, 250, 255, 0.76);
         box-shadow:
             0 0 18px rgba(34, 211, 238, 0.3),
             0 8px 22px rgba(0, 0, 0, 0.32);
     }
-    .ride-card::after {
+    .rc-fix::after {
         content: '';
         position: absolute;
         inset: 3px;
@@ -484,18 +512,27 @@
 
     /* Orbit only on desktop; mobile keeps the card ring static to stay light. */
     @media (min-width: 861px) {
-        .henshin-carousel {
-            animation: henshinOrbit 26s linear infinite;
+        .henshin-back .henshin-ring,
+        .henshin-front .henshin-ring {
+            animation: henshinOrbit 34s linear infinite;
+        }
+        .henshin-back .rc-fix,
+        .henshin-front .rc-fix {
+            animation: henshinUpright 34s linear infinite;
         }
     }
     @keyframes henshinOrbit {
-        from { transform: rotateY(-18deg); }
-        to   { transform: rotateY(342deg); }
+        from { transform: rotate(0deg); }
+        to   { transform: rotate(360deg); }
+    }
+    @keyframes henshinUpright {
+        from { transform: rotate(calc(var(--i) * -36deg)); }
+        to   { transform: rotate(calc(var(--i) * -36deg - 360deg)); }
     }
 
     @media (max-width: 1023px) {
-        .henshin-carousel {
-            --ring-r: 198px;
+        .henshin-ring {
+            --ring-r: 196px;
             --cw: 62px;
             --ch: 88px;
             --icon-size: 26px;
@@ -504,28 +541,30 @@
         }
     }
     @media (max-width: 860px) {
-        .henshin-scene { top: 56%; }
-        .henshin-carousel {
-            --ring-r: 172px;
-            --cw: 54px;
-            --ch: 77px;
-            --icon-size: 23px;
-            --name-size: 5.6px;
-            --ride-size: 4px;
-        }
-    }
-    @media (max-width: 420px) {
-        .henshin-carousel {
-            --ring-r: 162px;
+        .henshin-ring {
+            --ring-r: 158px;
             --cw: 50px;
-            --ch: 72px;
+            --ch: 71px;
             --icon-size: 21px;
             --name-size: 5.2px;
             --ride-size: 3.7px;
         }
     }
+    @media (max-width: 380px) {
+        .henshin-ring {
+            --ring-r: 146px;
+            --cw: 46px;
+            --ch: 66px;
+            --icon-size: 19px;
+            --name-size: 4.8px;
+            --ride-size: 3.4px;
+        }
+    }
     @media (prefers-reduced-motion: reduce) {
-        .henshin-carousel { animation: none; }
+        .henshin-back .henshin-ring,
+        .henshin-front .henshin-ring,
+        .henshin-back .rc-fix,
+        .henshin-front .rc-fix { animation: none; }
     }
 
     .tag-comment {
@@ -591,6 +630,8 @@
         backdrop-filter: blur(10px);
     }
     .hero-portrait-wrap {
+        position: relative;
+        z-index: 20;
         filter: drop-shadow(0 30px 45px rgba(0, 0, 0, 0.3));
     }
     @media (max-width: 860px) {
