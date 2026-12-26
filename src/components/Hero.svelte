@@ -225,7 +225,7 @@
                                     <span class="rc-art"><i class={`${card.icon} colored`}></i></span>
                                     <span class="rc-name">{card.name}</span>
                                     <span class="rc-ride">TECH RIDE</span>
-                                    <span class="rc-crest"><i class={`${card.icon} colored`}></i></span>
+                                    <span class="rc-crest"></span>
                                 </span>
                             {/each}
                         </div>
@@ -301,13 +301,12 @@
         transform: rotateX(-16deg);
     }
     .henshin-carousel {
-        --ring-r: 224px;
-        --cw: 60px;
-        --ch: 86px;
-        --icon-size: 25px;
-        --crest-icon: 9px;
-        --name-size: 5.6px;
-        --ride-size: 3.8px;
+        --ring-r: 242px;
+        --cw: 76px;
+        --ch: 108px;
+        --icon-size: 31px;
+        --name-size: 8px;
+        --ride-size: 5.5px;
         position: absolute;
         inset: 0;
         transform-style: preserve-3d;
@@ -324,34 +323,29 @@
         width: var(--cw);
         height: var(--ch);
         margin: calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2);
-        border-radius: 4px;
+        border-radius: 5px;
         overflow: hidden;
-        border: 1px solid rgba(255, 255, 255, 0.68);
-        background:
-            linear-gradient(140deg, rgba(255, 255, 255, 0.14), transparent 34%),
-            linear-gradient(180deg, #181226 0%, #0b0818 58%, #06040f 100%);
+        border: 1.5px solid rgba(255, 255, 255, 0.72);
+        background: linear-gradient(180deg, #1b1530 0%, #0c0919 62%, #07050f 100%);
         box-shadow:
-            0 0 18px rgba(255, 43, 214, 0.32),
-            0 10px 26px rgba(0, 0, 0, 0.35),
-            inset 0 0 12px rgba(255, 255, 255, 0.08);
+            0 0 18px rgba(255, 43, 214, 0.3),
+            0 8px 22px rgba(0, 0, 0, 0.32);
         transform: rotateY(calc(var(--i) * 36deg)) translateZ(var(--ring-r));
-        backface-visibility: visible;
+        backface-visibility: hidden;
     }
     .ride-card:nth-child(3n + 2) {
         --card-main: #22d3ee;
-        border-color: rgba(200, 250, 255, 0.74);
+        border-color: rgba(200, 250, 255, 0.76);
         box-shadow:
-            0 0 18px rgba(34, 211, 238, 0.32),
-            0 10px 26px rgba(0, 0, 0, 0.35),
-            inset 0 0 12px rgba(255, 255, 255, 0.08);
+            0 0 18px rgba(34, 211, 238, 0.3),
+            0 8px 22px rgba(0, 0, 0, 0.32);
     }
     .ride-card::after {
         content: '';
         position: absolute;
-        inset: 2.5px;
-        border-radius: 2.5px;
-        border: 1px solid rgba(255, 255, 255, 0.22);
-        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.28);
+        inset: 3px;
+        border-radius: 3px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
         pointer-events: none;
         z-index: 8;
     }
@@ -367,15 +361,11 @@
         background-image:
             repeating-linear-gradient(
                 90deg,
-                rgba(7, 5, 15, 0.92) 0 1px,
-                transparent 1px 2.4px,
-                rgba(7, 5, 15, 0.92) 2.4px 3.8px,
-                transparent 3.8px 5.2px,
-                rgba(7, 5, 15, 0.92) 5.2px 6.2px,
-                transparent 6.2px 8.4px
+                rgba(7, 5, 15, 0.85) 0 3px,
+                transparent 3px 9px
             ),
-            linear-gradient(90deg, transparent 55%, rgba(0, 0, 0, 0.28));
-        border-bottom: 1px solid rgba(255, 255, 255, 0.42);
+            linear-gradient(90deg, transparent 65%, rgba(0, 0, 0, 0.22));
+        border-bottom: 1px solid rgba(255, 255, 255, 0.5);
     }
 
     /* Left segmented spine */
@@ -384,14 +374,14 @@
         top: 15%;
         bottom: 22%;
         left: 0;
-        width: 9%;
+        width: 10%;
         background-color: rgba(6, 4, 14, 0.92);
         background-image: repeating-linear-gradient(
             180deg,
-            rgba(222, 232, 255, 0.84) 0 2px,
-            transparent 2px 4.6px
+            rgba(222, 232, 255, 0.8) 0 4px,
+            transparent 4px 8px
         );
-        border-right: 1px solid rgba(255, 255, 255, 0.22);
+        border-right: 1px solid rgba(255, 255, 255, 0.26);
         opacity: 0.9;
     }
 
@@ -399,35 +389,22 @@
     .rc-art {
         position: absolute;
         top: 17%;
-        left: 11%;
+        left: 12%;
         right: 4%;
         bottom: 33%;
         display: grid;
         place-items: center;
         overflow: hidden;
-        border: 1px solid rgba(255, 255, 255, 0.17);
-        background:
-            linear-gradient(135deg, rgba(255, 255, 255, 0.11), transparent 42%),
-            radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.12), transparent 68%);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: linear-gradient(135deg, #2a2148 0%, #100c1f 62%, #0a0816 100%);
         clip-path: polygon(0 0, 100% 0, 100% 84%, 90% 100%, 0 100%);
-    }
-    .rc-art::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: repeating-linear-gradient(
-            0deg,
-            rgba(255, 255, 255, 0.045) 0 1px,
-            transparent 1px 3px
-        );
-        pointer-events: none;
     }
     .rc-art::after {
         content: '';
         position: absolute;
         top: 0;
         left: 0;
-        width: 22%;
+        width: 24%;
         height: 30%;
         background: var(--accent);
         clip-path: polygon(0 0, 100% 0, 0 100%);
@@ -444,81 +421,71 @@
     /* Tech name strip */
     .rc-name {
         position: absolute;
-        top: 67%;
-        left: 11%;
+        top: 66%;
+        left: 12%;
         right: 4%;
-        height: 9%;
+        height: 10%;
         display: flex;
         align-items: center;
-        padding-left: 4px;
+        padding-left: 5px;
         overflow: hidden;
         white-space: nowrap;
-        border-left: 2px solid var(--accent);
-        background: linear-gradient(90deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02));
+        border-left: 3px solid var(--accent);
+        background: #0d0a1a;
         font-family: 'Outfit', sans-serif;
         font-size: var(--name-size);
         font-weight: 800;
-        letter-spacing: 0.03em;
+        letter-spacing: 0.02em;
         line-height: 1;
         text-transform: uppercase;
         color: #ffffff;
+        -webkit-font-smoothing: antialiased;
     }
 
     /* Bottom TECH RIDE bar (KAMENRIDE style) */
     .rc-ride {
         position: absolute;
-        top: 78%;
-        left: 11%;
-        right: 31%;
-        height: 9%;
+        top: 79%;
+        left: 12%;
+        right: 32%;
+        height: 10%;
         display: flex;
         align-items: center;
         justify-content: center;
         overflow: hidden;
         white-space: nowrap;
-        border-radius: 1px;
-        background: linear-gradient(90deg, var(--card-main), rgba(255, 255, 255, 0.2));
+        border-radius: 2px;
+        background: var(--card-main);
         font-family: 'Space Mono', monospace;
         font-size: var(--ride-size);
         font-weight: 700;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.06em;
         line-height: 1;
         text-transform: uppercase;
-        color: #ffffff;
-        text-shadow: 0 0 4px rgba(0, 0, 0, 0.55);
+        color: #07050f;
+        -webkit-font-smoothing: antialiased;
     }
 
-    /* Circular rider crest badge */
+    /* Circular rider crest badge (no tiny glyphs — stays crisp) */
     .rc-crest {
         position: absolute;
         right: 4%;
         bottom: 5%;
         width: 27%;
         aspect-ratio: 1;
-        display: grid;
-        place-items: center;
         border-radius: 50%;
-        border: 1px solid var(--accent);
-        background:
-            radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.26), transparent 46%),
-            linear-gradient(160deg, #221b38, #080612);
+        background: var(--accent);
         box-shadow:
-            0 0 0 2px rgba(255, 255, 255, 0.18),
-            0 0 10px rgba(255, 43, 214, 0.35),
-            inset 0 0 0 2px rgba(0, 0, 0, 0.5);
+            0 0 0 2px rgba(255, 255, 255, 0.32),
+            inset 0 0 0 3px rgba(7, 5, 15, 0.92),
+            inset 0 0 0 4px rgba(255, 255, 255, 0.55);
         z-index: 4;
-    }
-    .rc-crest i {
-        display: block;
-        font-size: var(--crest-icon);
-        line-height: 1;
     }
 
     /* Orbit only on desktop; mobile keeps the card ring static to stay light. */
     @media (min-width: 861px) {
         .henshin-carousel {
             animation: henshinOrbit 26s linear infinite;
-            will-change: transform;
         }
     }
     @keyframes henshinOrbit {
@@ -528,36 +495,33 @@
 
     @media (max-width: 1023px) {
         .henshin-carousel {
-            --ring-r: 188px;
-            --cw: 52px;
-            --ch: 74px;
-            --icon-size: 21px;
-            --crest-icon: 8px;
-            --name-size: 4.7px;
-            --ride-size: 3.3px;
+            --ring-r: 198px;
+            --cw: 62px;
+            --ch: 88px;
+            --icon-size: 26px;
+            --name-size: 6.6px;
+            --ride-size: 4.6px;
         }
     }
     @media (max-width: 860px) {
         .henshin-scene { top: 56%; }
         .henshin-carousel {
-            --ring-r: 160px;
-            --cw: 44px;
-            --ch: 63px;
-            --icon-size: 18px;
-            --crest-icon: 7px;
-            --name-size: 4px;
-            --ride-size: 3px;
+            --ring-r: 172px;
+            --cw: 54px;
+            --ch: 77px;
+            --icon-size: 23px;
+            --name-size: 5.6px;
+            --ride-size: 4px;
         }
     }
     @media (max-width: 420px) {
         .henshin-carousel {
-            --ring-r: 152px;
-            --cw: 41px;
-            --ch: 59px;
-            --icon-size: 17px;
-            --crest-icon: 6.5px;
-            --name-size: 3.7px;
-            --ride-size: 2.7px;
+            --ring-r: 162px;
+            --cw: 50px;
+            --ch: 72px;
+            --icon-size: 21px;
+            --name-size: 5.2px;
+            --ride-size: 3.7px;
         }
     }
     @media (prefers-reduced-motion: reduce) {
