@@ -1,6 +1,5 @@
 <script>
     import { onMount } from "svelte";
-    import { gsap } from "gsap";
     import {
         ArrowDownRight,
         Zap,
@@ -21,6 +20,19 @@
         "Laravel Engineer",
     ];
 
+    const henshinCards = [
+        { name: "JAVASCRIPT", icon: "devicon-javascript-plain",    accent: "#f7df1e" },
+        { name: "PYTHON",     icon: "devicon-python-plain",        accent: "#4b8bbe" },
+        { name: "REACT",      icon: "devicon-react-original",      accent: "#61dafb" },
+        { name: "GIT",        icon: "devicon-git-plain",           accent: "#f05033" },
+        { name: "TYPESCRIPT", icon: "devicon-typescript-plain",    accent: "#3178c6" },
+        { name: "ML / TF",    icon: "devicon-tensorflow-original", accent: "#ff6f00" },
+        { name: "NODE.JS",    icon: "devicon-nodejs-plain",        accent: "#68a063" },
+        { name: "DOCKER",     icon: "devicon-docker-plain",        accent: "#2496ed" },
+        { name: "MYSQL",      icon: "devicon-mysql-original",      accent: "#00758f" },
+        { name: "TAILWIND",   icon: "devicon-tailwindcss-original", accent: "#38bdf8" },
+    ];
+
     onMount(() => {
         // Phones / reduced-motion: skip the entry timeline and typewriter
         // timers so the hero paints instantly and stays idle while scrolling.
@@ -31,25 +43,6 @@
             typedText = roles[0];
             return;
         }
-
-        // Entry Animation
-        const tl = gsap.timeline();
-        tl.from(".hero-reveal", {
-            y: 40,
-            opacity: 0,
-            duration: 1.2,
-            stagger: 0.15,
-            ease: "power4.out",
-            delay: 0.2
-        });
-
-        tl.from(".hero-orb", {
-            scale: 0.5,
-            opacity: 0,
-            duration: 2,
-            stagger: 0.4,
-            ease: "power2.out"
-        }, "-=1");
 
         function typeLoop() {
             const current = roles[roleIdx];
@@ -78,15 +71,8 @@
     class="hero-wrap min-h-[100svh] flex items-center relative overflow-hidden"
     style="padding-top: 60px;"
 >
-    <!-- ✨ Ambient Orbs (Hardware-Accelerated) ✨ -->
-    <div
-        class="hero-orb absolute top-[-5%] left-[-5%] w-[60vw] h-[60vw] max-w-[600px] max-h-[600px] bg-violet-600/20 dark:bg-violet-600/15 rounded-full blur-[50px] opacity-40 dark:opacity-50 pointer-events-none will-change-transform"
-        style="transform: translate3d(0,0,0);"
-    ></div>
-    <div
-        class="hero-orb absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] max-w-[500px] max-h-[500px] bg-cyan-600/20 dark:bg-cyan-600/12 rounded-full blur-[40px] opacity-40 dark:opacity-50 pointer-events-none will-change-transform"
-        style="transform: translate3d(0,0,0);"
-    ></div>
+    <!-- ✨ Hero ambient backdrop (pure gradient layers — cheap to paint) ✨ -->
+    <div class="hero-bg" aria-hidden="true"></div>
 
     <div
         class="container mx-auto px-6 md:px-12 lg:px-16 flex flex-col lg:flex-row items-center justify-between z-10 relative lg:mt-0 pb-16 lg:pb-0"
@@ -222,41 +208,32 @@
         >
             <!-- Collage Canvas area -->
             <div
-                class="relative w-full sm:w-[400px] lg:w-[480px] aspect-[3.5/4] flex items-center justify-center pointer-events-none group lg:hover:-translate-y-4 transition-transform duration-[1200ms] ease-[cubic-bezier(0.25,1,0.5,1)]"
+                class="hero-visual relative w-full sm:w-[400px] lg:w-[480px] aspect-[3.5/4] flex items-center justify-center pointer-events-none"
             >
-                <!-- Pastel Abstract Shapes -->
-                <div
-                    class="absolute -top-6 -left-8 w-44 h-44 rounded-full bg-[#fcd4a1]/80 dark:bg-[#fcd4a1]/30 mix-blend-multiply dark:mix-blend-screen opacity-90 transition-transform duration-[1500ms] group-hover:-translate-x-6 group-hover:-translate-y-4"
-                ></div>
-                <div
-                    class="absolute -bottom-8 -right-4 w-52 h-52 rounded-full bg-[#fdf2b3]/80 dark:bg-[#fdf2b3]/30 mix-blend-multiply dark:mix-blend-screen opacity-90 transition-transform duration-[1500ms] delay-75 group-hover:translate-x-4 group-hover:translate-y-6"
-                ></div>
+                <div class="hero-aura" aria-hidden="true"></div>
 
-                <!-- Halftone Dots Pattern -->
-                <div
-                    class="absolute top-1/4 -left-12 w-32 h-40 opacity-30 dark:opacity-40 [-webkit-mask-image:radial-gradient(circle,black_50%,transparent_50%)] mask-image:radial-gradient(circle,black_50%,transparent_50%)"
-                    style="background-image: radial-gradient(#64748b 2px, transparent 2px); background-size: 10px 10px; clip-path: polygon(0 0, 100% 0, 100% 70%, 0 100%);"
-                ></div>
-
-                <!-- Tropical Leaf Silhouette SVG -->
-                <div
-                    class="absolute top-0 right-0 w-48 h-48 opacity-[0.06] dark:opacity-[0.1] -rotate-[15deg] transition-transform duration-[2000ms] group-hover:rotate-[5deg] group-hover:-translate-y-4 origin-bottom-right"
-                >
-                    <svg
-                        viewBox="0 0 512 512"
-                        fill="currentColor"
-                        class="text-slate-900 dark:text-white"
-                        xmlns="http://www.w3.org/2000/svg"
-                    >
-                        <path
-                            d="M496.3 35.8c-12-16.5-35.1-23.7-54-16.9-29.2 10.5-62.7 27.6-96.1 52.6-32.9 24.6-64 56.6-88.7 94.6-11.8-8.2-24.1-15.6-36.8-22.3-12.7-6.7-25.9-12.6-39.7-17.6 15.6-34 19.3-71 11-106.8C183.7-3.1 144.3-8.8 112 11c-29.8 18.2-46.8 53-48 94C62.8 141.5 86 173.3 118.8 196.4c-9.6 1.8-19.1 4-28.5 6.6-9.5 2.6-18.9 5.6-28.2 9 8.2-28 3.5-59.4-15.6-83-16.2-20-41.5-29.8-67.9-27.4-24.3 2.1-46.4 17.5-58.4 40.5-11.5 22.1-12.5 49.3-2.6 74.3 22 55.4 75.3 88.5 133 92.5 10.1 77.2 59.8 146.4 135 186l14.4 7.6 13.9-8.4c48-28.8 84.7-77 100.9-132.8 30.6-25 57-55.5 76-90 19-34.5 31-72.7 34.6-113V151c1-39.3-13.4-80-36.2-115.2M172 386.3c-41-31.5-67.3-81.5-72.3-140.2 6.5-2 13-4 19.6-5.8 5.7 6.4 12.3 12.3 19.8 17.6 46.5 32.7 101.4 34.2 144.1 11.2C251 306 210.4 345.5 172 386.3zm121-124.9c-29.6 12.6-65 14-100 2.2-7.5-2.5-15.2-6-23-10.4-5.2-2.9-10.4-6.4-15.5-10.4 37-23 79.5-31 120.3-25.1 11.2 1.6 22 4.4 32.3 8-1.5 12-6 24.3-14.1 35.7zm134.7-28c-18.7 33-44.4 62-75 86.2l-23 18.2V279c17.5-36 21-72.6 10-104-5.3-14.9-14-27.5-25.2-37.2v-27.1c25.4-37 53.6-67.8 83-90.5 28.3-21.7 54.7-36 76.5-44l11 15c20.1 27.5 31.7 58.7 31.7 87v6c-4.4 38.6-16.8 77-36 110z"
-                        />
-                    </svg>
+                <!-- Kamen Rider Decade-style henshin: holographic Rider Cards
+                     orbiting in a 3D ring around the body. Front cards pass
+                     over the portrait, back cards pass behind it. -->
+                <div class="henshin-scene" aria-hidden="true">
+                    <div class="henshin-tilt">
+                        <div class="henshin-carousel">
+                            {#each henshinCards as card, i}
+                                <span class="ride-card" style={`--i:${i}; --accent:${card.accent}`}>
+                                    <span class="rc-barcode"></span>
+                                    <span class="rc-spine"></span>
+                                    <span class="rc-art"><i class={`${card.icon} colored`}></i></span>
+                                    <span class="rc-name">{card.name}</span>
+                                    <span class="rc-ride">TECH RIDE</span>
+                                    <span class="rc-crest"><i class={`${card.icon} colored`}></i></span>
+                                </span>
+                            {/each}
+                        </div>
+                    </div>
                 </div>
 
-                <!-- True Antigravity Organic Cutout (Half-Body Zoom) -->
-                <!-- The image is enlarged to prioritize the upper body, and the lower body smoothly fades out to transparency to simulate a half-body bust shot. -->
-                <div class="hero-portrait-wrap relative w-[110%] sm:w-[125%] lg:w-[140%] pointer-events-auto transform transition-transform duration-[1200ms] hover:-translate-y-4 hover:scale-[1.02] z-20 flex justify-center translate-y-6 lg:translate-y-12">
+                <!-- Cutout portrait -->
+                <div class="hero-portrait-wrap relative w-[110%] sm:w-[125%] lg:w-[140%] pointer-events-auto transform transition-transform duration-[1200ms] hover:-translate-y-4 hover:scale-[1.02] flex justify-center translate-y-6 lg:translate-y-12">
                     <img src="/guweh.webp" srcset="/guweh-700.webp 700w, /guweh.webp 1086w" sizes="(max-width: 640px) 115vw, 480px" alt="Azi Nuryas" width="1086" height="1448" fetchpriority="high" decoding="async" class="w-full h-auto object-cover object-top filter contrast-[1.15] saturate-[1.05] grayscale-[5%] transition-all duration-700 ease-out" style="-webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 98%); mask-image: linear-gradient(to bottom, black 65%, transparent 98%);" />
                 </div>
             </div>
@@ -265,6 +242,328 @@
 </section>
 
 <style>
+    /* ── Hero ambient gradient backdrop (no blur filters = smooth scroll) ── */
+    .hero-bg {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background:
+            radial-gradient(44vw 44vw at 10% 16%, rgba(124, 58, 237, 0.16), transparent 62%),
+            radial-gradient(38vw 38vw at 90% 82%, rgba(6, 182, 212, 0.13), transparent 64%),
+            radial-gradient(28vw 28vw at 74% 6%, rgba(219, 39, 119, 0.07), transparent 66%);
+    }
+    :global(.dark) .hero-bg {
+        background:
+            radial-gradient(44vw 44vw at 10% 16%, rgba(124, 58, 237, 0.26), transparent 62%),
+            radial-gradient(38vw 38vw at 90% 82%, rgba(6, 182, 212, 0.2), transparent 64%),
+            radial-gradient(28vw 28vw at 74% 6%, rgba(219, 39, 119, 0.12), transparent 66%);
+    }
+
+    /* ── Hero visual composition ── */
+    .hero-visual {
+        perspective: 1200px;
+        transform-style: preserve-3d;
+    }
+
+    .hero-aura {
+        position: absolute;
+        top: 58%;
+        left: 50%;
+        width: 96%;
+        aspect-ratio: 1.55;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        background: radial-gradient(
+            ellipse at center,
+            rgba(255, 43, 214, 0.14),
+            rgba(34, 211, 238, 0.07) 42%,
+            transparent 70%
+        );
+    }
+
+    /* ── Decade henshin: 10 holographic Rider Cards orbiting the body ── */
+    .henshin-scene {
+        position: absolute;
+        top: 58%;
+        left: 50%;
+        width: 120%;
+        aspect-ratio: 1;
+        margin-left: -60%;
+        margin-top: -60%;
+        pointer-events: none;
+        transform-style: preserve-3d;
+    }
+    .henshin-tilt {
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+        transform: rotateX(-16deg);
+    }
+    .henshin-carousel {
+        --ring-r: 224px;
+        --cw: 60px;
+        --ch: 86px;
+        --icon-size: 25px;
+        --crest-icon: 9px;
+        --name-size: 5.6px;
+        --ride-size: 3.8px;
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+        transform: rotateY(-18deg);
+    }
+
+    /* Rider-card inspired frame: top barcode band, segmented spine,
+       art panel, name strip, TECH RIDE bar and round crest. */
+    .ride-card {
+        --card-main: #ff2bd6;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: var(--cw);
+        height: var(--ch);
+        margin: calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2);
+        border-radius: 4px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.68);
+        background:
+            linear-gradient(140deg, rgba(255, 255, 255, 0.14), transparent 34%),
+            linear-gradient(180deg, #181226 0%, #0b0818 58%, #06040f 100%);
+        box-shadow:
+            0 0 18px rgba(255, 43, 214, 0.32),
+            0 10px 26px rgba(0, 0, 0, 0.35),
+            inset 0 0 12px rgba(255, 255, 255, 0.08);
+        transform: rotateY(calc(var(--i) * 36deg)) translateZ(var(--ring-r));
+        backface-visibility: visible;
+    }
+    .ride-card:nth-child(3n + 2) {
+        --card-main: #22d3ee;
+        border-color: rgba(200, 250, 255, 0.74);
+        box-shadow:
+            0 0 18px rgba(34, 211, 238, 0.32),
+            0 10px 26px rgba(0, 0, 0, 0.35),
+            inset 0 0 12px rgba(255, 255, 255, 0.08);
+    }
+    .ride-card::after {
+        content: '';
+        position: absolute;
+        inset: 2.5px;
+        border-radius: 2.5px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.28);
+        pointer-events: none;
+        z-index: 8;
+    }
+
+    /* Top barcode band */
+    .rc-barcode {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 15%;
+        background-color: var(--card-main);
+        background-image:
+            repeating-linear-gradient(
+                90deg,
+                rgba(7, 5, 15, 0.92) 0 1px,
+                transparent 1px 2.4px,
+                rgba(7, 5, 15, 0.92) 2.4px 3.8px,
+                transparent 3.8px 5.2px,
+                rgba(7, 5, 15, 0.92) 5.2px 6.2px,
+                transparent 6.2px 8.4px
+            ),
+            linear-gradient(90deg, transparent 55%, rgba(0, 0, 0, 0.28));
+        border-bottom: 1px solid rgba(255, 255, 255, 0.42);
+    }
+
+    /* Left segmented spine */
+    .rc-spine {
+        position: absolute;
+        top: 15%;
+        bottom: 22%;
+        left: 0;
+        width: 9%;
+        background-color: rgba(6, 4, 14, 0.92);
+        background-image: repeating-linear-gradient(
+            180deg,
+            rgba(222, 232, 255, 0.84) 0 2px,
+            transparent 2px 4.6px
+        );
+        border-right: 1px solid rgba(255, 255, 255, 0.22);
+        opacity: 0.9;
+    }
+
+    /* Main holographic logo panel */
+    .rc-art {
+        position: absolute;
+        top: 17%;
+        left: 11%;
+        right: 4%;
+        bottom: 33%;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.17);
+        background:
+            linear-gradient(135deg, rgba(255, 255, 255, 0.11), transparent 42%),
+            radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.12), transparent 68%);
+        clip-path: polygon(0 0, 100% 0, 100% 84%, 90% 100%, 0 100%);
+    }
+    .rc-art::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.045) 0 1px,
+            transparent 1px 3px
+        );
+        pointer-events: none;
+    }
+    .rc-art::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 22%;
+        height: 30%;
+        background: var(--accent);
+        clip-path: polygon(0 0, 100% 0, 0 100%);
+        opacity: 0.9;
+    }
+    .rc-art i {
+        position: relative;
+        z-index: 1;
+        display: block;
+        font-size: var(--icon-size);
+        line-height: 1;
+    }
+
+    /* Tech name strip */
+    .rc-name {
+        position: absolute;
+        top: 67%;
+        left: 11%;
+        right: 4%;
+        height: 9%;
+        display: flex;
+        align-items: center;
+        padding-left: 4px;
+        overflow: hidden;
+        white-space: nowrap;
+        border-left: 2px solid var(--accent);
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02));
+        font-family: 'Outfit', sans-serif;
+        font-size: var(--name-size);
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        line-height: 1;
+        text-transform: uppercase;
+        color: #ffffff;
+    }
+
+    /* Bottom TECH RIDE bar (KAMENRIDE style) */
+    .rc-ride {
+        position: absolute;
+        top: 78%;
+        left: 11%;
+        right: 31%;
+        height: 9%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        white-space: nowrap;
+        border-radius: 1px;
+        background: linear-gradient(90deg, var(--card-main), rgba(255, 255, 255, 0.2));
+        font-family: 'Space Mono', monospace;
+        font-size: var(--ride-size);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        line-height: 1;
+        text-transform: uppercase;
+        color: #ffffff;
+        text-shadow: 0 0 4px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Circular rider crest badge */
+    .rc-crest {
+        position: absolute;
+        right: 4%;
+        bottom: 5%;
+        width: 27%;
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        border: 1px solid var(--accent);
+        background:
+            radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.26), transparent 46%),
+            linear-gradient(160deg, #221b38, #080612);
+        box-shadow:
+            0 0 0 2px rgba(255, 255, 255, 0.18),
+            0 0 10px rgba(255, 43, 214, 0.35),
+            inset 0 0 0 2px rgba(0, 0, 0, 0.5);
+        z-index: 4;
+    }
+    .rc-crest i {
+        display: block;
+        font-size: var(--crest-icon);
+        line-height: 1;
+    }
+
+    /* Orbit only on desktop; mobile keeps the card ring static to stay light. */
+    @media (min-width: 861px) {
+        .henshin-carousel {
+            animation: henshinOrbit 26s linear infinite;
+            will-change: transform;
+        }
+    }
+    @keyframes henshinOrbit {
+        from { transform: rotateY(-18deg); }
+        to   { transform: rotateY(342deg); }
+    }
+
+    @media (max-width: 1023px) {
+        .henshin-carousel {
+            --ring-r: 188px;
+            --cw: 52px;
+            --ch: 74px;
+            --icon-size: 21px;
+            --crest-icon: 8px;
+            --name-size: 4.7px;
+            --ride-size: 3.3px;
+        }
+    }
+    @media (max-width: 860px) {
+        .henshin-scene { top: 56%; }
+        .henshin-carousel {
+            --ring-r: 160px;
+            --cw: 44px;
+            --ch: 63px;
+            --icon-size: 18px;
+            --crest-icon: 7px;
+            --name-size: 4px;
+            --ride-size: 3px;
+        }
+    }
+    @media (max-width: 420px) {
+        .henshin-carousel {
+            --ring-r: 152px;
+            --cw: 41px;
+            --ch: 59px;
+            --icon-size: 17px;
+            --crest-icon: 6.5px;
+            --name-size: 3.7px;
+            --ride-size: 2.7px;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .henshin-carousel { animation: none; }
+    }
+
     .tag-comment {
         color: #a78bfa;
     }
