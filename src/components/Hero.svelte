@@ -1,5 +1,7 @@
 <script>
     import { onMount } from "svelte";
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
     import {
         ArrowDownRight,
         Zap,
@@ -7,6 +9,8 @@
         Component,
         Cpu,
     } from "lucide-svelte";
+
+    gsap.registerPlugin(ScrollTrigger);
 
     let typedText = "";
     let roleIdx = 0,
@@ -32,6 +36,14 @@
         { name: "MYSQL",      icon: "devicon-mysql-original",      accent: "#00758f" },
         { name: "TAILWIND",   icon: "devicon-tailwindcss-original", accent: "#38bdf8" },
     ];
+
+    let heroEl;
+    let bgEl;
+    let visualEl;
+    let tiltEl;
+    let carouselEl;
+    let portraitScrollEl;
+    let auraEl;
 
     onMount(() => {
         // Phones / reduced-motion: skip the entry timeline and typewriter
@@ -63,16 +75,102 @@
             setTimeout(typeLoop, isDeleting ? 32 : 68);
         }
         typeLoop();
+
+        // ── GSAP 3D henshin sequence (desktop only) ───────────────────────
+        // Entry: cards materialize from the center and the ring spins up.
+        // Scroll: the ring keeps orbiting, tilts toward the camera and the
+        // portrait drifts back — a scrubbed "video" tied to scroll progress.
+        const mm = gsap.matchMedia();
+
+        mm.add(
+            "(min-width: 861px) and (prefers-reduced-motion: no-preference)",
+            () => {
+                const cardInner = gsap.utils.toArray(".ride-card-in");
+
+                // Continuous orbit (replaces the old CSS keyframe spin) so
+                // scroll velocity can speed it up.
+                const spin = gsap.to(carouselEl, {
+                    rotateY: "+=360",
+                    duration: 30,
+                    ease: "none",
+                    repeat: -1,
+                    transformOrigin: "50% 50%",
+                });
+
+                // Entry: cards unfold out of the ring. Transforms live on the
+                // inner wrapper so they never overwrite the ring's `transform`.
+                const entry = gsap.timeline({
+                    defaults: { ease: "power3.out" },
+                });
+                entry
+                    .from(visualEl, { opacity: 0, duration: 0.9 })
+                    .from(
+                        cardInner,
+                        {
+                            scale: 0.2,
+                            opacity: 0,
+                            duration: 0.9,
+                            stagger: { amount: 0.5, from: "random" },
+                            ease: "back.out(1.7)",
+                        },
+                        "-=0.6",
+                    )
+                    .from(
+                        portraitScrollEl,
+                        { opacity: 0, duration: 0.9, ease: "power2.out" },
+                        "-=0.8",
+                    )
+                    .from(auraEl, { scale: 0.6, duration: 1.2 }, "-=0.9");
+
+                // Scroll-driven 3D camera move. Each element below is tweened
+                // by exactly one timeline, so nothing fights over transforms.
+                const resetSpeed = () => spin.timeScale(1);
+                const tl = gsap.timeline({
+                    defaults: { ease: "none" },
+                    scrollTrigger: {
+                        trigger: heroEl,
+                        start: "top top",
+                        end: "bottom top",
+                        scrub: 0.6,
+                        invalidateOnRefresh: true,
+                        onUpdate: (self) => {
+                            // Scroll velocity accelerates the ring, like a
+                            // rider card deck whipping past the lens.
+                            const boost =
+                                1 + Math.min(Math.abs(self.getVelocity()) / 2500, 3);
+                            spin.timeScale(boost);
+                        },
+                        onScrubComplete: resetSpeed,
+                        onLeave: resetSpeed,
+                        onLeaveBack: resetSpeed,
+                    },
+                });
+
+                tl.to(tiltEl, { rotateX: -40, rotateZ: 7, duration: 1 }, 0)
+                    .to(visualEl, { scale: 0.9, yPercent: -8, duration: 1 }, 0)
+                    .to(portraitScrollEl, { yPercent: 12, duration: 1 }, 0)
+                    .to(auraEl, { opacity: 0.4, duration: 1 }, 0)
+                    .to(bgEl, { opacity: 0.55, duration: 1 }, 0);
+
+                return () => {
+                    entry.kill();
+                    spin.kill();
+                };
+            },
+        );
+
+        return () => mm.revert();
     });
 </script>
 
 <section
     id="home"
+    bind:this={heroEl}
     class="hero-wrap min-h-[100svh] flex items-center relative overflow-hidden"
     style="padding-top: 60px;"
 >
     <!-- ✨ Hero ambient backdrop (pure gradient layers — cheap to paint) ✨ -->
-    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-bg" bind:this={bgEl} aria-hidden="true"></div>
 
     <div
         class="container mx-auto px-6 md:px-12 lg:px-16 flex flex-col lg:flex-row items-center justify-between z-10 relative lg:mt-0 pb-16 lg:pb-0"
@@ -204,37 +302,42 @@
 
         <!-- ── RIGHT EDITORIAL PHOTO (FASHION COLLAGE) ── -->
         <div
-            class="w-full lg:w-[45%] flex justify-center lg:justify-end gsap-reveal mt-6 lg:mt-0 relative z-20 order-1 lg:order-2 px-4 lg:px-4"
+            class="w-full lg:w-[45%] flex justify-center lg:justify-end mt-6 lg:mt-0 relative z-20 order-1 lg:order-2 px-4 lg:px-4"
         >
             <!-- Collage Canvas area -->
             <div
+                bind:this={visualEl}
                 class="hero-visual relative w-full sm:w-[400px] lg:w-[480px] aspect-[3.5/4] flex items-center justify-center pointer-events-none"
             >
-                <div class="hero-aura" aria-hidden="true"></div>
+                <div class="hero-aura" bind:this={auraEl} aria-hidden="true"></div>
 
                 <!-- Kamen Rider Decade-style henshin: holographic Rider Cards
                      orbiting in a 3D ring around the body. Front cards pass
                      over the portrait, back cards pass behind it. -->
                 <div class="henshin-scene" aria-hidden="true">
-                    <div class="henshin-tilt">
-                        <div class="henshin-carousel">
+                    <div class="henshin-tilt" bind:this={tiltEl}>
+                        <div class="henshin-carousel" bind:this={carouselEl}>
                             {#each henshinCards as card, i}
                                 <span class="ride-card" style={`--i:${i}; --accent:${card.accent}`}>
-                                    <span class="rc-barcode"></span>
-                                    <span class="rc-spine"></span>
-                                    <span class="rc-art"><i class={`${card.icon} colored`}></i></span>
-                                    <span class="rc-name">{card.name}</span>
-                                    <span class="rc-ride">TECH RIDE</span>
-                                    <span class="rc-crest"><i class={`${card.icon} colored`}></i></span>
+                                    <span class="ride-card-in">
+                                        <span class="rc-barcode"></span>
+                                        <span class="rc-spine"></span>
+                                        <span class="rc-art"><i class={`${card.icon} colored`}></i></span>
+                                        <span class="rc-name">{card.name}</span>
+                                        <span class="rc-ride">TECH RIDE</span>
+                                        <span class="rc-crest"><i class={`${card.icon} colored`}></i></span>
+                                    </span>
                                 </span>
                             {/each}
                         </div>
                     </div>
                 </div>
 
-                <!-- Cutout portrait -->
-                <div class="hero-portrait-wrap relative w-[110%] sm:w-[125%] lg:w-[140%] pointer-events-auto transform transition-transform duration-[1200ms] hover:-translate-y-4 hover:scale-[1.02] flex justify-center translate-y-6 lg:translate-y-12">
-                    <img src="/guweh.webp" srcset="/guweh-700.webp 700w, /guweh.webp 1086w" sizes="(max-width: 640px) 115vw, 480px" alt="Azi Nuryas" width="1086" height="1448" fetchpriority="high" decoding="async" class="w-full h-auto object-cover object-top filter contrast-[1.15] saturate-[1.05] grayscale-[5%] transition-all duration-700 ease-out" style="-webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 98%); mask-image: linear-gradient(to bottom, black 65%, transparent 98%);" />
+                <!-- Cutout portrait (GSAP scroll layer keeps the hover lift intact) -->
+                <div class="hero-portrait-scroll" bind:this={portraitScrollEl}>
+                    <div class="hero-portrait-wrap relative w-[110%] sm:w-[125%] lg:w-[140%] pointer-events-auto transform transition-transform duration-[1200ms] hover:-translate-y-4 hover:scale-[1.02] flex justify-center translate-y-6 lg:translate-y-12">
+                        <img src="/guweh.webp" srcset="/guweh-700.webp 700w, /guweh.webp 1086w" sizes="(max-width: 640px) 115vw, 480px" alt="Azi Nuryas" width="1086" height="1448" fetchpriority="high" decoding="async" class="w-full h-auto object-cover object-top filter contrast-[1.15] saturate-[1.05] grayscale-[5%] transition-all duration-700 ease-out" style="-webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 98%); mask-image: linear-gradient(to bottom, black 65%, transparent 98%);" />
+                    </div>
                 </div>
             </div>
         </div>
@@ -262,8 +365,18 @@
 
     /* ── Hero visual composition ── */
     .hero-visual {
-        perspective: 1200px;
+        perspective: 900px;
         transform-style: preserve-3d;
+    }
+
+    /* Wrapper for the GSAP scroll layer — keeps the hover lift on the inner
+       element from fighting the scroll tween. */
+    .hero-portrait-scroll {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        pointer-events: auto;
     }
 
     .hero-aura {
@@ -315,15 +428,25 @@
     }
 
     /* Rider-card inspired frame: top barcode band, segmented spine,
-       art panel, name strip, TECH RIDE bar and round crest. */
+       art panel, name strip, TECH RIDE bar and round crest. The outer
+       `.ride-card` owns the ring transform, the inner wrapper owns the
+       frame + GSAP entry/scroll scaling. */
     .ride-card {
-        --card-main: #ff2bd6;
         position: absolute;
         top: 50%;
         left: 50%;
         width: var(--cw);
         height: var(--ch);
         margin: calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2);
+        transform: rotateY(calc(var(--i) * 36deg)) translateZ(var(--ring-r));
+        backface-visibility: visible;
+        transform-style: preserve-3d;
+    }
+    .ride-card-in {
+        --card-main: #ff2bd6;
+        position: absolute;
+        inset: 0;
+        display: block;
         border-radius: 4px;
         overflow: hidden;
         border: 1px solid rgba(255, 255, 255, 0.68);
@@ -334,10 +457,8 @@
             0 0 18px rgba(255, 43, 214, 0.32),
             0 10px 26px rgba(0, 0, 0, 0.35),
             inset 0 0 12px rgba(255, 255, 255, 0.08);
-        transform: rotateY(calc(var(--i) * 36deg)) translateZ(var(--ring-r));
-        backface-visibility: visible;
     }
-    .ride-card:nth-child(3n + 2) {
+    .ride-card:nth-child(3n + 2) .ride-card-in {
         --card-main: #22d3ee;
         border-color: rgba(200, 250, 255, 0.74);
         box-shadow:
@@ -345,7 +466,7 @@
             0 10px 26px rgba(0, 0, 0, 0.35),
             inset 0 0 12px rgba(255, 255, 255, 0.08);
     }
-    .ride-card::after {
+    .ride-card-in::after {
         content: '';
         position: absolute;
         inset: 2.5px;
@@ -514,16 +635,10 @@
         line-height: 1;
     }
 
-    /* Orbit only on desktop; mobile keeps the card ring static to stay light. */
-    @media (min-width: 861px) {
-        .henshin-carousel {
-            animation: henshinOrbit 26s linear infinite;
-            will-change: transform;
-        }
-    }
-    @keyframes henshinOrbit {
-        from { transform: rotateY(-18deg); }
-        to   { transform: rotateY(342deg); }
+    /* Orbit is driven by GSAP on desktop (see onMount) so scroll velocity can
+       speed it up; mobile keeps the card ring static to stay light. */
+    @media (prefers-reduced-motion: reduce) {
+        .henshin-carousel { animation: none; }
     }
 
     @media (max-width: 1023px) {
