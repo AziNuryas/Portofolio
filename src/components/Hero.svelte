@@ -197,26 +197,27 @@
             <div
                 class="hero-visual relative w-full sm:w-[400px] lg:w-[480px] aspect-[3.5/4] flex items-center justify-center pointer-events-none"
             >
-                <!-- Kamen Rider Decade-style henshin rings circling the body -->
+                <div class="hero-aura" aria-hidden="true"></div>
+
+                <!-- Kamen Rider Decade-style henshin: holographic Rider Cards
+                     orbiting in a 3D ring around the body. Front cards pass
+                     over the portrait, back cards pass behind it. -->
                 <div class="henshin-scene" aria-hidden="true">
-                    <div class="henshin-ring ring-back">
-                        <span class="ring-base"></span>
-                        <span class="ring-beam"></span>
-                        <span class="ring-ticks"></span>
-                        <span class="ring-inner-base"></span>
-                        <span class="ring-beam-inner"></span>
-                    </div>
-                    <div class="henshin-ring ring-front">
-                        <span class="ring-base"></span>
-                        <span class="ring-beam"></span>
-                        <span class="ring-ticks"></span>
-                        <span class="ring-inner-base"></span>
-                        <span class="ring-beam-inner"></span>
+                    <div class="henshin-tilt">
+                        <div class="henshin-carousel">
+                            {#each Array(10) as _, i}
+                                <span class="ride-card" style={`--i:${i}`}>
+                                    <span class="rc-strip"></span>
+                                    <span class="rc-emblem"></span>
+                                    <span class="rc-lines"></span>
+                                </span>
+                            {/each}
+                        </div>
                     </div>
                 </div>
 
                 <!-- Cutout portrait -->
-                <div class="hero-portrait-wrap relative w-[110%] sm:w-[125%] lg:w-[140%] pointer-events-auto transform transition-transform duration-[1200ms] hover:-translate-y-4 hover:scale-[1.02] z-20 flex justify-center translate-y-6 lg:translate-y-12">
+                <div class="hero-portrait-wrap relative w-[110%] sm:w-[125%] lg:w-[140%] pointer-events-auto transform transition-transform duration-[1200ms] hover:-translate-y-4 hover:scale-[1.02] flex justify-center translate-y-6 lg:translate-y-12">
                     <img src="/guweh.webp" srcset="/guweh-700.webp 700w, /guweh.webp 1086w" sizes="(max-width: 640px) 115vw, 480px" alt="Azi Nuryas" width="1086" height="1448" fetchpriority="high" decoding="async" class="w-full h-auto object-cover object-top filter contrast-[1.15] saturate-[1.05] grayscale-[5%] transition-all duration-700 ease-out" style="-webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 98%); mask-image: linear-gradient(to bottom, black 65%, transparent 98%);" />
                 </div>
             </div>
@@ -244,140 +245,202 @@
     }
 
     /* ── Hero visual composition ── */
-    .hero-visual { isolation: isolate; }
+    .hero-visual {
+        perspective: 1200px;
+        transform-style: preserve-3d;
+    }
 
-    /* Kamen Rider Decade-style 3D henshin rings circling the body.
-       The ring plane is tilted into a horizontal ellipse; a full ring sits
-       behind the portrait and a bottom-half clone sits in front of it, so
-       the light passes around the body (front arc over, back arc behind). */
+    .hero-aura {
+        position: absolute;
+        top: 58%;
+        left: 50%;
+        width: 96%;
+        aspect-ratio: 1.55;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        background: radial-gradient(
+            ellipse at center,
+            rgba(255, 43, 214, 0.14),
+            rgba(34, 211, 238, 0.07) 42%,
+            transparent 70%
+        );
+    }
+
+    /* ── Decade henshin: 10 holographic Rider Cards orbiting the body ── */
     .henshin-scene {
         position: absolute;
-        top: 60%;
+        top: 58%;
         left: 50%;
-        width: 124%;
+        width: 120%;
         aspect-ratio: 1;
-        margin-left: -62%;
-        margin-top: -62%;
+        margin-left: -60%;
+        margin-top: -60%;
+        pointer-events: none;
+        transform-style: preserve-3d;
+    }
+    .henshin-tilt {
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+        transform: rotateX(-16deg);
+    }
+    .henshin-carousel {
+        --ring-r: 218px;
+        --cw: 46px;
+        --ch: 64px;
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+        transform: rotateY(-18deg);
+    }
+
+    .ride-card {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: var(--cw);
+        height: var(--ch);
+        margin: calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2);
+        border-radius: 5px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.58);
+        background:
+            repeating-linear-gradient(
+                0deg,
+                rgba(255, 255, 255, 0.07) 0 1px,
+                transparent 1px 3px
+            ),
+            linear-gradient(
+                155deg,
+                rgba(255, 43, 214, 0.3),
+                rgba(9, 7, 22, 0.58) 46%,
+                rgba(34, 211, 238, 0.22)
+            );
+        box-shadow:
+            0 0 0 1px rgba(255, 43, 214, 0.38),
+            0 0 16px rgba(255, 43, 214, 0.3),
+            inset 0 0 12px rgba(255, 255, 255, 0.09);
+        transform: rotateY(calc(var(--i) * 36deg)) translateZ(var(--ring-r));
+        backface-visibility: visible;
+    }
+    .ride-card:nth-child(3n + 2) {
+        border-color: rgba(190, 250, 255, 0.62);
+        background:
+            repeating-linear-gradient(
+                0deg,
+                rgba(255, 255, 255, 0.07) 0 1px,
+                transparent 1px 3px
+            ),
+            linear-gradient(
+                155deg,
+                rgba(34, 211, 238, 0.32),
+                rgba(9, 7, 22, 0.58) 48%,
+                rgba(255, 43, 214, 0.22)
+            );
+        box-shadow:
+            0 0 0 1px rgba(34, 211, 238, 0.38),
+            0 0 16px rgba(34, 211, 238, 0.3),
+            inset 0 0 12px rgba(255, 255, 255, 0.09);
+    }
+    .ride-card::after {
+        content: '';
+        position: absolute;
+        inset: 3px;
+        border-radius: 3px;
+        border: 1px solid rgba(255, 255, 255, 0.26);
         pointer-events: none;
     }
-    .henshin-ring {
+
+    /* Card top barcode strip */
+    .rc-strip {
         position: absolute;
-        inset: 0;
-        border-radius: 50%;
-        transform: rotateX(71deg);
-    }
-    .ring-back { z-index: 5; }
-    .ring-front {
-        z-index: 30;
-        clip-path: inset(50% 0 0 0);
+        top: 6px;
+        left: 5px;
+        right: 5px;
+        height: 8px;
+        opacity: 0.9;
+        background: repeating-linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.92) 0 1px,
+            transparent 1px 2.4px,
+            rgba(255, 43, 214, 0.9) 2.4px 3.4px,
+            transparent 3.4px 4.8px
+        );
     }
 
-    .ring-base {
+    /* Central holographic rider emblem */
+    .rc-emblem {
         position: absolute;
-        inset: 0;
-        border-radius: 50%;
-        border: 2px solid rgba(255, 43, 214, 0.72);
-        box-shadow:
-            0 0 16px rgba(255, 43, 214, 0.55),
-            0 0 42px rgba(255, 43, 214, 0.22),
-            inset 0 0 20px rgba(34, 211, 238, 0.18);
+        top: 45%;
+        left: 50%;
+        width: 16px;
+        height: 16px;
+        margin: -8px 0 0 -8px;
+        background: linear-gradient(135deg, #ff2bd6, #22d3ee);
+        clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+        opacity: 0.95;
     }
-    .ring-beam {
+    .rc-emblem::after {
+        content: '';
         position: absolute;
-        inset: -3%;
-        border-radius: 50%;
-        background: conic-gradient(
-            from 0deg,
-            transparent 0deg 24deg,
-            rgba(255, 43, 214, 0.95) 34deg 76deg,
-            rgba(255, 255, 255, 0.95) 80deg 86deg,
-            rgba(255, 43, 214, 0) 94deg 150deg,
-            rgba(34, 211, 238, 0.9) 160deg 198deg,
-            rgba(255, 255, 255, 0.95) 202deg 208deg,
-            rgba(34, 211, 238, 0) 216deg 278deg,
-            rgba(255, 43, 214, 0.9) 288deg 326deg,
-            rgba(255, 255, 255, 0.95) 330deg 336deg,
-            transparent 344deg 360deg
-        );
-        -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 8px), #000 100%);
-        mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 8px), #000 100%);
-    }
-    .ring-ticks {
-        position: absolute;
-        inset: 5%;
-        border-radius: 50%;
-        background: repeating-conic-gradient(
-            from 0deg,
-            rgba(255, 255, 255, 0.8) 0deg 1.4deg,
-            transparent 1.4deg 9deg
-        );
-        -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 4px), #000 100%);
-        mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 4px), #000 100%);
-        opacity: 0.85;
-    }
-    .ring-inner-base {
-        position: absolute;
-        inset: 12%;
-        border-radius: 50%;
-        border: 1.5px solid rgba(34, 211, 238, 0.62);
-        box-shadow: 0 0 14px rgba(34, 211, 238, 0.5), inset 0 0 16px rgba(255, 43, 214, 0.22);
-    }
-    .ring-beam-inner {
-        position: absolute;
-        inset: 9%;
-        border-radius: 50%;
-        background: conic-gradient(
-            from 0deg,
-            transparent 0deg 40deg,
-            rgba(34, 211, 238, 0.95) 52deg 88deg,
-            rgba(255, 255, 255, 0.95) 92deg 98deg,
-            rgba(34, 211, 238, 0) 106deg 190deg,
-            rgba(255, 43, 214, 0.9) 202deg 238deg,
-            rgba(255, 255, 255, 0.95) 242deg 248deg,
-            rgba(255, 43, 214, 0) 256deg 330deg,
-            rgba(34, 211, 238, 0.85) 340deg 362deg
-        );
-        -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 6px), #000 100%);
-        mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 6px), #000 100%);
+        inset: 4px;
+        background: rgba(9, 7, 22, 0.86);
+        clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
     }
 
-    /* Spin only on desktop; mobile keeps the rings static to stay light. */
+    /* Card bottom ride-code bar */
+    .rc-lines {
+        position: absolute;
+        left: 6px;
+        right: 6px;
+        bottom: 7px;
+        height: 5px;
+        background: linear-gradient(
+            90deg,
+            rgba(255, 43, 214, 0.9) 0 32%,
+            transparent 32% 38%,
+            rgba(255, 255, 255, 0.68) 38% 62%,
+            transparent 62% 68%,
+            rgba(34, 211, 238, 0.88) 68% 100%
+        );
+    }
+
+    /* Orbit only on desktop; mobile keeps the card ring static to stay light. */
     @media (min-width: 861px) {
-        .ring-beam {
-            animation: henshinSpin 5.5s linear infinite;
+        .henshin-carousel {
+            animation: henshinOrbit 26s linear infinite;
             will-change: transform;
         }
-        .ring-ticks {
-            animation: henshinSpinReverse 7s linear infinite;
-            will-change: transform;
-        }
-        .ring-beam-inner {
-            animation: henshinSpinReverse 6.5s linear infinite;
-            will-change: transform;
-        }
+    }
+    @keyframes henshinOrbit {
+        from { transform: rotateY(-18deg); }
+        to   { transform: rotateY(342deg); }
     }
 
-    @keyframes henshinSpin {
-        from { transform: rotate(0deg); }
-        to   { transform: rotate(360deg); }
+    @media (max-width: 1023px) {
+        .henshin-carousel {
+            --ring-r: 182px;
+            --cw: 42px;
+            --ch: 58px;
+        }
     }
-    @keyframes henshinSpinReverse {
-        from { transform: rotate(360deg); }
-        to   { transform: rotate(0deg); }
+    @media (max-width: 860px) {
+        .henshin-scene { top: 56%; }
+        .henshin-carousel {
+            --ring-r: 160px;
+            --cw: 36px;
+            --ch: 50px;
+        }
     }
-
-    @media (max-width: 640px) {
-        .henshin-scene {
-            top: 59%;
-            width: 104%;
-            margin-left: -52%;
-            margin-top: -52%;
+    @media (max-width: 420px) {
+        .henshin-carousel {
+            --ring-r: 148px;
+            --cw: 33px;
+            --ch: 46px;
         }
     }
     @media (prefers-reduced-motion: reduce) {
-        .ring-beam,
-        .ring-ticks,
-        .ring-beam-inner { animation: none; }
+        .henshin-carousel { animation: none; }
     }
 
     .tag-comment {
