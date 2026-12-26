@@ -21,16 +21,16 @@
     ];
 
     const henshinCards = [
-        { name: "JavaScript", label: "JS",     icon: "devicon-javascript-plain" },
-        { name: "Python",     label: "PY",     icon: "devicon-python-plain" },
-        { name: "React",      label: "REACT",  icon: "devicon-react-original" },
-        { name: "Git",        label: "GIT",    icon: "devicon-git-plain" },
-        { name: "TypeScript", label: "TS",     icon: "devicon-typescript-plain" },
-        { name: "Machine Learning", label: "ML", icon: "devicon-tensorflow-original" },
-        { name: "Node.js",    label: "NODE",   icon: "devicon-nodejs-plain" },
-        { name: "Docker",     label: "DOCKER", icon: "devicon-docker-plain" },
-        { name: "MySQL",      label: "SQL",    icon: "devicon-mysql-original" },
-        { name: "Tailwind",   label: "TW",     icon: "devicon-tailwindcss-original" },
+        { name: "JAVASCRIPT", icon: "devicon-javascript-plain",    accent: "#f7df1e" },
+        { name: "PYTHON",     icon: "devicon-python-plain",        accent: "#4b8bbe" },
+        { name: "REACT",      icon: "devicon-react-original",      accent: "#61dafb" },
+        { name: "GIT",        icon: "devicon-git-plain",           accent: "#f05033" },
+        { name: "TYPESCRIPT", icon: "devicon-typescript-plain",    accent: "#3178c6" },
+        { name: "ML / TF",    icon: "devicon-tensorflow-original", accent: "#ff6f00" },
+        { name: "NODE.JS",    icon: "devicon-nodejs-plain",        accent: "#68a063" },
+        { name: "DOCKER",     icon: "devicon-docker-plain",        accent: "#2496ed" },
+        { name: "MYSQL",      icon: "devicon-mysql-original",      accent: "#00758f" },
+        { name: "TAILWIND",   icon: "devicon-tailwindcss-original", accent: "#38bdf8" },
     ];
 
     onMount(() => {
@@ -219,10 +219,13 @@
                     <div class="henshin-tilt">
                         <div class="henshin-carousel">
                             {#each henshinCards as card, i}
-                                <span class="ride-card" style={`--i:${i}`}>
-                                    <span class="rc-strip"></span>
-                                    <span class="rc-icon"><i class={`${card.icon} colored`}></i></span>
-                                    <span class="rc-label">{card.label}</span>
+                                <span class="ride-card" style={`--i:${i}; --accent:${card.accent}`}>
+                                    <span class="rc-barcode"></span>
+                                    <span class="rc-spine"></span>
+                                    <span class="rc-art"><i class={`${card.icon} colored`}></i></span>
+                                    <span class="rc-name">{card.name}</span>
+                                    <span class="rc-ride">TECH RIDE</span>
+                                    <span class="rc-crest"><i class={`${card.icon} colored`}></i></span>
                                 </span>
                             {/each}
                         </div>
@@ -298,137 +301,217 @@
         transform: rotateX(-16deg);
     }
     .henshin-carousel {
-        --ring-r: 222px;
-        --cw: 58px;
-        --ch: 80px;
+        --ring-r: 224px;
+        --cw: 60px;
+        --ch: 86px;
         --icon-size: 25px;
-        --label-size: 7px;
+        --crest-icon: 9px;
+        --name-size: 5.6px;
+        --ride-size: 3.8px;
         position: absolute;
         inset: 0;
         transform-style: preserve-3d;
         transform: rotateY(-18deg);
     }
 
+    /* Rider-card inspired frame: top barcode band, segmented spine,
+       art panel, name strip, TECH RIDE bar and round crest. */
     .ride-card {
+        --card-main: #ff2bd6;
         position: absolute;
         top: 50%;
         left: 50%;
         width: var(--cw);
         height: var(--ch);
         margin: calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2);
-        border-radius: 6px;
+        border-radius: 4px;
         overflow: hidden;
-        border: 1px solid rgba(255, 255, 255, 0.58);
+        border: 1px solid rgba(255, 255, 255, 0.68);
         background:
-            repeating-linear-gradient(
-                0deg,
-                rgba(255, 255, 255, 0.06) 0 1px,
-                transparent 1px 3px
-            ),
-            linear-gradient(
-                155deg,
-                rgba(255, 43, 214, 0.2),
-                rgba(9, 7, 22, 0.72) 48%,
-                rgba(34, 211, 238, 0.17)
-            );
+            linear-gradient(140deg, rgba(255, 255, 255, 0.14), transparent 34%),
+            linear-gradient(180deg, #181226 0%, #0b0818 58%, #06040f 100%);
         box-shadow:
-            0 0 0 1px rgba(255, 43, 214, 0.4),
-            0 0 18px rgba(255, 43, 214, 0.3),
-            inset 0 0 14px rgba(255, 255, 255, 0.08);
+            0 0 18px rgba(255, 43, 214, 0.32),
+            0 10px 26px rgba(0, 0, 0, 0.35),
+            inset 0 0 12px rgba(255, 255, 255, 0.08);
         transform: rotateY(calc(var(--i) * 36deg)) translateZ(var(--ring-r));
         backface-visibility: visible;
     }
     .ride-card:nth-child(3n + 2) {
-        border-color: rgba(190, 250, 255, 0.62);
-        background:
-            repeating-linear-gradient(
-                0deg,
-                rgba(255, 255, 255, 0.06) 0 1px,
-                transparent 1px 3px
-            ),
-            linear-gradient(
-                155deg,
-                rgba(34, 211, 238, 0.2),
-                rgba(9, 7, 22, 0.72) 50%,
-                rgba(255, 43, 214, 0.17)
-            );
+        --card-main: #22d3ee;
+        border-color: rgba(200, 250, 255, 0.74);
         box-shadow:
-            0 0 0 1px rgba(34, 211, 238, 0.4),
-            0 0 18px rgba(34, 211, 238, 0.3),
-            inset 0 0 14px rgba(255, 255, 255, 0.08);
+            0 0 18px rgba(34, 211, 238, 0.32),
+            0 10px 26px rgba(0, 0, 0, 0.35),
+            inset 0 0 12px rgba(255, 255, 255, 0.08);
     }
     .ride-card::after {
         content: '';
         position: absolute;
-        inset: 3px;
-        border-radius: 4px;
-        border: 1px solid rgba(255, 255, 255, 0.24);
+        inset: 2.5px;
+        border-radius: 2.5px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.28);
         pointer-events: none;
+        z-index: 8;
     }
 
-    /* Card top barcode strip */
-    .rc-strip {
+    /* Top barcode band */
+    .rc-barcode {
         position: absolute;
-        top: calc(var(--ch) * 0.085);
-        left: calc(var(--cw) * 0.11);
-        right: calc(var(--cw) * 0.11);
-        height: calc(var(--ch) * 0.095);
-        opacity: 0.9;
-        background: repeating-linear-gradient(
-            90deg,
-            rgba(255, 255, 255, 0.92) 0 1px,
-            transparent 1px 2.4px,
-            rgba(255, 43, 214, 0.9) 2.4px 3.4px,
-            transparent 3.4px 4.8px
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 15%;
+        background-color: var(--card-main);
+        background-image:
+            repeating-linear-gradient(
+                90deg,
+                rgba(7, 5, 15, 0.92) 0 1px,
+                transparent 1px 2.4px,
+                rgba(7, 5, 15, 0.92) 2.4px 3.8px,
+                transparent 3.8px 5.2px,
+                rgba(7, 5, 15, 0.92) 5.2px 6.2px,
+                transparent 6.2px 8.4px
+            ),
+            linear-gradient(90deg, transparent 55%, rgba(0, 0, 0, 0.28));
+        border-bottom: 1px solid rgba(255, 255, 255, 0.42);
+    }
+
+    /* Left segmented spine */
+    .rc-spine {
+        position: absolute;
+        top: 15%;
+        bottom: 22%;
+        left: 0;
+        width: 9%;
+        background-color: rgba(6, 4, 14, 0.92);
+        background-image: repeating-linear-gradient(
+            180deg,
+            rgba(222, 232, 255, 0.84) 0 2px,
+            transparent 2px 4.6px
         );
+        border-right: 1px solid rgba(255, 255, 255, 0.22);
+        opacity: 0.9;
     }
 
-    /* Tech-stack logo in the center */
-    .rc-icon {
+    /* Main holographic logo panel */
+    .rc-art {
         position: absolute;
-        top: 45%;
-        left: 50%;
+        top: 17%;
+        left: 11%;
+        right: 4%;
+        bottom: 33%;
         display: grid;
         place-items: center;
-        width: 72%;
-        height: 46%;
-        transform: translate(-50%, -50%);
-        border-radius: 4px;
-        background: radial-gradient(
-            circle at center,
-            rgba(255, 255, 255, 0.1),
-            transparent 72%
-        );
-        line-height: 1;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.17);
+        background:
+            linear-gradient(135deg, rgba(255, 255, 255, 0.11), transparent 42%),
+            radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.12), transparent 68%);
+        clip-path: polygon(0 0, 100% 0, 100% 84%, 90% 100%, 0 100%);
     }
-    .rc-icon i {
+    .rc-art::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.045) 0 1px,
+            transparent 1px 3px
+        );
+        pointer-events: none;
+    }
+    .rc-art::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 22%;
+        height: 30%;
+        background: var(--accent);
+        clip-path: polygon(0 0, 100% 0, 0 100%);
+        opacity: 0.9;
+    }
+    .rc-art i {
+        position: relative;
+        z-index: 1;
         display: block;
         font-size: var(--icon-size);
         line-height: 1;
     }
 
-    /* Tech name strip at the bottom */
-    .rc-label {
+    /* Tech name strip */
+    .rc-name {
         position: absolute;
-        left: calc(var(--cw) * 0.1);
-        right: calc(var(--cw) * 0.1);
-        bottom: calc(var(--ch) * 0.09);
-        padding: calc(var(--ch) * 0.035) 0;
-        border-radius: 2px;
+        top: 67%;
+        left: 11%;
+        right: 4%;
+        height: 9%;
+        display: flex;
+        align-items: center;
+        padding-left: 4px;
+        overflow: hidden;
+        white-space: nowrap;
+        border-left: 2px solid var(--accent);
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02));
+        font-family: 'Outfit', sans-serif;
+        font-size: var(--name-size);
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        line-height: 1;
+        text-transform: uppercase;
+        color: #ffffff;
+    }
+
+    /* Bottom TECH RIDE bar (KAMENRIDE style) */
+    .rc-ride {
+        position: absolute;
+        top: 78%;
+        left: 11%;
+        right: 31%;
+        height: 9%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        white-space: nowrap;
+        border-radius: 1px;
+        background: linear-gradient(90deg, var(--card-main), rgba(255, 255, 255, 0.2));
         font-family: 'Space Mono', monospace;
-        font-size: var(--label-size);
+        font-size: var(--ride-size);
         font-weight: 700;
         letter-spacing: 0.08em;
         line-height: 1;
-        text-align: center;
         text-transform: uppercase;
-        color: rgba(255, 255, 255, 0.88);
-        background: linear-gradient(
-            90deg,
-            rgba(255, 43, 214, 0.26),
-            rgba(255, 255, 255, 0.08) 50%,
-            rgba(34, 211, 238, 0.26)
-        );
+        color: #ffffff;
+        text-shadow: 0 0 4px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Circular rider crest badge */
+    .rc-crest {
+        position: absolute;
+        right: 4%;
+        bottom: 5%;
+        width: 27%;
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        border: 1px solid var(--accent);
+        background:
+            radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.26), transparent 46%),
+            linear-gradient(160deg, #221b38, #080612);
+        box-shadow:
+            0 0 0 2px rgba(255, 255, 255, 0.18),
+            0 0 10px rgba(255, 43, 214, 0.35),
+            inset 0 0 0 2px rgba(0, 0, 0, 0.5);
+        z-index: 4;
+    }
+    .rc-crest i {
+        display: block;
+        font-size: var(--crest-icon);
+        line-height: 1;
     }
 
     /* Orbit only on desktop; mobile keeps the card ring static to stay light. */
@@ -445,30 +528,36 @@
 
     @media (max-width: 1023px) {
         .henshin-carousel {
-            --ring-r: 186px;
-            --cw: 50px;
-            --ch: 68px;
+            --ring-r: 188px;
+            --cw: 52px;
+            --ch: 74px;
             --icon-size: 21px;
-            --label-size: 6px;
+            --crest-icon: 8px;
+            --name-size: 4.7px;
+            --ride-size: 3.3px;
         }
     }
     @media (max-width: 860px) {
         .henshin-scene { top: 56%; }
         .henshin-carousel {
-            --ring-r: 158px;
-            --cw: 43px;
-            --ch: 58px;
+            --ring-r: 160px;
+            --cw: 44px;
+            --ch: 63px;
             --icon-size: 18px;
-            --label-size: 5.5px;
+            --crest-icon: 7px;
+            --name-size: 4px;
+            --ride-size: 3px;
         }
     }
     @media (max-width: 420px) {
         .henshin-carousel {
-            --ring-r: 150px;
-            --cw: 40px;
-            --ch: 54px;
+            --ring-r: 152px;
+            --cw: 41px;
+            --ch: 59px;
             --icon-size: 17px;
-            --label-size: 5px;
+            --crest-icon: 6.5px;
+            --name-size: 3.7px;
+            --ride-size: 2.7px;
         }
     }
     @media (prefers-reduced-motion: reduce) {
