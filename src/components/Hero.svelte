@@ -177,7 +177,7 @@
     >
         <!-- ── LEFT CONTENT ── -->
         <div
-            class="relative w-full lg:w-[55%] flex flex-col justify-center text-center lg:text-left pt-12 pb-10 lg:py-20 lg:pt-24 order-2 lg:order-1"
+            class="relative w-full lg:w-[50%] flex flex-col justify-center text-center lg:text-left pt-12 pb-10 lg:py-20 lg:pt-24 order-2 lg:order-1"
         >
             <div
                 class="mb-6 lg:mb-8 w-max mx-auto lg:mx-0 gsap-reveal flex items-center gap-2 bg-white/80 dark:bg-white/5 backdrop-blur-sm border border-slate-300/80 dark:border-white/10 px-4 py-2 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-none hover:border-violet-400 dark:hover:border-violet-500/50 transition-colors"
@@ -302,12 +302,12 @@
 
         <!-- ── RIGHT EDITORIAL PHOTO (FASHION COLLAGE) ── -->
         <div
-            class="w-full lg:w-[45%] flex justify-center lg:justify-end mt-6 lg:mt-0 relative z-20 order-1 lg:order-2 px-4 lg:px-4"
+            class="w-full lg:w-[50%] flex justify-center lg:justify-end mt-6 lg:mt-0 relative z-20 order-1 lg:order-2 px-4 lg:px-0"
         >
             <!-- Collage Canvas area -->
             <div
                 bind:this={visualEl}
-                class="hero-visual relative w-full sm:w-[400px] lg:w-[480px] aspect-[3.5/4] flex items-center justify-center pointer-events-none"
+                class="hero-visual relative w-full max-w-[420px] lg:max-w-[600px] aspect-[3.5/4] flex items-center justify-center pointer-events-none"
             >
                 <div class="hero-aura" bind:this={auraEl} aria-hidden="true"></div>
 
@@ -335,8 +335,8 @@
 
                 <!-- Cutout portrait (GSAP scroll layer keeps the hover lift intact) -->
                 <div class="hero-portrait-scroll" bind:this={portraitScrollEl}>
-                    <div class="hero-portrait-wrap relative w-[110%] sm:w-[125%] lg:w-[140%] pointer-events-auto transform transition-transform duration-[1200ms] hover:-translate-y-4 hover:scale-[1.02] flex justify-center translate-y-6 lg:translate-y-12">
-                        <img src="/guweh.webp" srcset="/guweh-700.webp 700w, /guweh.webp 1086w" sizes="(max-width: 640px) 115vw, 480px" alt="Azi Nuryas" width="1086" height="1448" fetchpriority="high" decoding="async" class="w-full h-auto object-cover object-top filter contrast-[1.15] saturate-[1.05] grayscale-[5%] transition-all duration-700 ease-out" style="-webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 98%); mask-image: linear-gradient(to bottom, black 65%, transparent 98%);" />
+                    <div class="hero-portrait-wrap relative w-[116%] sm:w-[118%] lg:w-[116%] shrink-0 pointer-events-auto transform transition-transform duration-[1200ms] hover:-translate-y-4 hover:scale-[1.02] flex justify-center translate-y-6 lg:translate-y-10">
+                        <img src="/guweh.webp" srcset="/guweh-700.webp 700w, /guweh.webp 1086w" sizes="(max-width: 640px) 118vw, (max-width: 1024px) 500px, 700px" alt="Azi Nuryas" width="1086" height="1448" fetchpriority="high" decoding="async" class="w-full h-auto object-cover object-top filter contrast-[1.15] saturate-[1.05] grayscale-[5%] transition-all duration-700 ease-out" style="-webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 98%); mask-image: linear-gradient(to bottom, black 65%, transparent 98%);" />
                     </div>
                 </div>
             </div>
@@ -414,13 +414,15 @@
         transform: rotateX(-16deg);
     }
     .henshin-carousel {
-        --ring-r: 224px;
-        --cw: 60px;
-        --ch: 86px;
-        --icon-size: 25px;
-        --crest-icon: 9px;
-        --name-size: 5.6px;
-        --ride-size: 3.8px;
+        /* Card ring sized for the larger hero visual (≈1.2× the old 480px
+           layout). Breakpoints below scale it back down. */
+        --ring-r: 268px;
+        --cw: 72px;
+        --ch: 103px;
+        --icon-size: 30px;
+        --crest-icon: 10.5px;
+        --name-size: 6.7px;
+        --ride-size: 4.6px;
         position: absolute;
         inset: 0;
         transform-style: preserve-3d;
@@ -641,15 +643,26 @@
         .henshin-carousel { animation: none; }
     }
 
+    @media (max-width: 1279px) {
+        .henshin-carousel {
+            --ring-r: 224px;
+            --cw: 60px;
+            --ch: 86px;
+            --icon-size: 25px;
+            --crest-icon: 9px;
+            --name-size: 5.6px;
+            --ride-size: 3.8px;
+        }
+    }
     @media (max-width: 1023px) {
         .henshin-carousel {
-            --ring-r: 188px;
+            --ring-r: 196px;
             --cw: 52px;
-            --ch: 74px;
-            --icon-size: 21px;
+            --ch: 75px;
+            --icon-size: 22px;
             --crest-icon: 8px;
-            --name-size: 4.7px;
-            --ride-size: 3.3px;
+            --name-size: 5px;
+            --ride-size: 3.4px;
         }
     }
     @media (max-width: 860px) {
