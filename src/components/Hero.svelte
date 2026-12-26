@@ -20,6 +20,19 @@
         "Laravel Engineer",
     ];
 
+    const henshinCards = [
+        { name: "JavaScript", label: "JS",     icon: "devicon-javascript-plain" },
+        { name: "Python",     label: "PY",     icon: "devicon-python-plain" },
+        { name: "React",      label: "REACT",  icon: "devicon-react-original" },
+        { name: "Git",        label: "GIT",    icon: "devicon-git-plain" },
+        { name: "TypeScript", label: "TS",     icon: "devicon-typescript-plain" },
+        { name: "Machine Learning", label: "ML", icon: "devicon-tensorflow-original" },
+        { name: "Node.js",    label: "NODE",   icon: "devicon-nodejs-plain" },
+        { name: "Docker",     label: "DOCKER", icon: "devicon-docker-plain" },
+        { name: "MySQL",      label: "SQL",    icon: "devicon-mysql-original" },
+        { name: "Tailwind",   label: "TW",     icon: "devicon-tailwindcss-original" },
+    ];
+
     onMount(() => {
         // Phones / reduced-motion: skip the entry timeline and typewriter
         // timers so the hero paints instantly and stays idle while scrolling.
@@ -205,11 +218,11 @@
                 <div class="henshin-scene" aria-hidden="true">
                     <div class="henshin-tilt">
                         <div class="henshin-carousel">
-                            {#each Array(10) as _, i}
+                            {#each henshinCards as card, i}
                                 <span class="ride-card" style={`--i:${i}`}>
                                     <span class="rc-strip"></span>
-                                    <span class="rc-emblem"></span>
-                                    <span class="rc-lines"></span>
+                                    <span class="rc-icon"><i class={`${card.icon} colored`}></i></span>
+                                    <span class="rc-label">{card.label}</span>
                                 </span>
                             {/each}
                         </div>
@@ -285,9 +298,11 @@
         transform: rotateX(-16deg);
     }
     .henshin-carousel {
-        --ring-r: 218px;
-        --cw: 46px;
-        --ch: 64px;
+        --ring-r: 222px;
+        --cw: 58px;
+        --ch: 80px;
+        --icon-size: 25px;
+        --label-size: 7px;
         position: absolute;
         inset: 0;
         transform-style: preserve-3d;
@@ -301,25 +316,25 @@
         width: var(--cw);
         height: var(--ch);
         margin: calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2);
-        border-radius: 5px;
+        border-radius: 6px;
         overflow: hidden;
         border: 1px solid rgba(255, 255, 255, 0.58);
         background:
             repeating-linear-gradient(
                 0deg,
-                rgba(255, 255, 255, 0.07) 0 1px,
+                rgba(255, 255, 255, 0.06) 0 1px,
                 transparent 1px 3px
             ),
             linear-gradient(
                 155deg,
-                rgba(255, 43, 214, 0.3),
-                rgba(9, 7, 22, 0.58) 46%,
-                rgba(34, 211, 238, 0.22)
+                rgba(255, 43, 214, 0.2),
+                rgba(9, 7, 22, 0.72) 48%,
+                rgba(34, 211, 238, 0.17)
             );
         box-shadow:
-            0 0 0 1px rgba(255, 43, 214, 0.38),
-            0 0 16px rgba(255, 43, 214, 0.3),
-            inset 0 0 12px rgba(255, 255, 255, 0.09);
+            0 0 0 1px rgba(255, 43, 214, 0.4),
+            0 0 18px rgba(255, 43, 214, 0.3),
+            inset 0 0 14px rgba(255, 255, 255, 0.08);
         transform: rotateY(calc(var(--i) * 36deg)) translateZ(var(--ring-r));
         backface-visibility: visible;
     }
@@ -328,36 +343,36 @@
         background:
             repeating-linear-gradient(
                 0deg,
-                rgba(255, 255, 255, 0.07) 0 1px,
+                rgba(255, 255, 255, 0.06) 0 1px,
                 transparent 1px 3px
             ),
             linear-gradient(
                 155deg,
-                rgba(34, 211, 238, 0.32),
-                rgba(9, 7, 22, 0.58) 48%,
-                rgba(255, 43, 214, 0.22)
+                rgba(34, 211, 238, 0.2),
+                rgba(9, 7, 22, 0.72) 50%,
+                rgba(255, 43, 214, 0.17)
             );
         box-shadow:
-            0 0 0 1px rgba(34, 211, 238, 0.38),
-            0 0 16px rgba(34, 211, 238, 0.3),
-            inset 0 0 12px rgba(255, 255, 255, 0.09);
+            0 0 0 1px rgba(34, 211, 238, 0.4),
+            0 0 18px rgba(34, 211, 238, 0.3),
+            inset 0 0 14px rgba(255, 255, 255, 0.08);
     }
     .ride-card::after {
         content: '';
         position: absolute;
         inset: 3px;
-        border-radius: 3px;
-        border: 1px solid rgba(255, 255, 255, 0.26);
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.24);
         pointer-events: none;
     }
 
     /* Card top barcode strip */
     .rc-strip {
         position: absolute;
-        top: 6px;
-        left: 5px;
-        right: 5px;
-        height: 8px;
+        top: calc(var(--ch) * 0.085);
+        left: calc(var(--cw) * 0.11);
+        right: calc(var(--cw) * 0.11);
+        height: calc(var(--ch) * 0.095);
         opacity: 0.9;
         background: repeating-linear-gradient(
             90deg,
@@ -368,40 +383,51 @@
         );
     }
 
-    /* Central holographic rider emblem */
-    .rc-emblem {
+    /* Tech-stack logo in the center */
+    .rc-icon {
         position: absolute;
         top: 45%;
         left: 50%;
-        width: 16px;
-        height: 16px;
-        margin: -8px 0 0 -8px;
-        background: linear-gradient(135deg, #ff2bd6, #22d3ee);
-        clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-        opacity: 0.95;
+        display: grid;
+        place-items: center;
+        width: 72%;
+        height: 46%;
+        transform: translate(-50%, -50%);
+        border-radius: 4px;
+        background: radial-gradient(
+            circle at center,
+            rgba(255, 255, 255, 0.1),
+            transparent 72%
+        );
+        line-height: 1;
     }
-    .rc-emblem::after {
-        content: '';
-        position: absolute;
-        inset: 4px;
-        background: rgba(9, 7, 22, 0.86);
-        clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    .rc-icon i {
+        display: block;
+        font-size: var(--icon-size);
+        line-height: 1;
     }
 
-    /* Card bottom ride-code bar */
-    .rc-lines {
+    /* Tech name strip at the bottom */
+    .rc-label {
         position: absolute;
-        left: 6px;
-        right: 6px;
-        bottom: 7px;
-        height: 5px;
+        left: calc(var(--cw) * 0.1);
+        right: calc(var(--cw) * 0.1);
+        bottom: calc(var(--ch) * 0.09);
+        padding: calc(var(--ch) * 0.035) 0;
+        border-radius: 2px;
+        font-family: 'Space Mono', monospace;
+        font-size: var(--label-size);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        line-height: 1;
+        text-align: center;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.88);
         background: linear-gradient(
             90deg,
-            rgba(255, 43, 214, 0.9) 0 32%,
-            transparent 32% 38%,
-            rgba(255, 255, 255, 0.68) 38% 62%,
-            transparent 62% 68%,
-            rgba(34, 211, 238, 0.88) 68% 100%
+            rgba(255, 43, 214, 0.26),
+            rgba(255, 255, 255, 0.08) 50%,
+            rgba(34, 211, 238, 0.26)
         );
     }
 
@@ -419,24 +445,30 @@
 
     @media (max-width: 1023px) {
         .henshin-carousel {
-            --ring-r: 182px;
-            --cw: 42px;
-            --ch: 58px;
+            --ring-r: 186px;
+            --cw: 50px;
+            --ch: 68px;
+            --icon-size: 21px;
+            --label-size: 6px;
         }
     }
     @media (max-width: 860px) {
         .henshin-scene { top: 56%; }
         .henshin-carousel {
-            --ring-r: 160px;
-            --cw: 36px;
-            --ch: 50px;
+            --ring-r: 158px;
+            --cw: 43px;
+            --ch: 58px;
+            --icon-size: 18px;
+            --label-size: 5.5px;
         }
     }
     @media (max-width: 420px) {
         .henshin-carousel {
-            --ring-r: 148px;
-            --cw: 33px;
-            --ch: 46px;
+            --ring-r: 150px;
+            --cw: 40px;
+            --ch: 54px;
+            --icon-size: 17px;
+            --label-size: 5px;
         }
     }
     @media (prefers-reduced-motion: reduce) {
